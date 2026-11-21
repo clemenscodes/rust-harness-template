@@ -1,0 +1,35 @@
+# The toolchain
+
+The dev shell of the flake holds every tool of the repository:
+
+```
+nix develop
+```
+
+No tool is installed outside it, and no task of moon reaches a tool the dev shell does not carry.
+
+## Rust
+
+`rust-toolchain.toml` pins the toolchain with `clippy`, `llvm-tools`, `rustfmt`, `rust-analyzer` and
+`rust-src`, and its targets:
+
+| Target | How it is built |
+|---|---|
+| `x86_64-unknown-linux-gnu` | `cargo build` |
+
+## rustfmt
+
+The rustfmt of the repository is the package `nix/flake/packages/rustfmt`: the rustfmt of the same
+release with one patch that adds the option `assignment_rhs_break`. `rustfmt.toml` sets it to
+`"SameLine"`, so no line ends right after an `=`, a `=>` or a `:`; each right-hand side starts on the
+line of its token and breaks only inside itself.
+
+The dev shell puts this rustfmt first on `PATH` and names it in `RUSTFMT`, so `rustfmt`, `cargo fmt`
+and rust-analyzer all use it, and the check `rustfmt` runs `cargo fmt --all --check` with it. A new
+release of Rust needs a new hash of its source tarball in that package and a patch that applies.
+
+## nextest
+
+`.config/nextest.toml` ends every test after 20 seconds. Its default filter leaves out every
+end-to-end crate. The profile `debug` fails fast and is what an agent runs; the profile `release` is
+what `moon ci --downstream deep --include-relations` runs.

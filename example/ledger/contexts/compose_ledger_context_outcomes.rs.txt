@@ -1,0 +1,14 @@
+    fn compose_ledger_context_outcomes(&self) -> impl IntoIterator<Item = Result<Context, Error>> {
+        let products_ledger_core_amount = ProductsLedgerCoreAmountContext;
+        let products_ledger_core_account = ProductsLedgerCoreAccountContext;
+        let products_ledger_application = ProductsLedgerApplicationContext;
+        let products_ledger_adapter_account_repository_memory = ProductsLedgerAdapterAccountRepositoryMemoryContext;
+        let products_ledger_presentation_command_line = ProductsLedgerPresentationCommandLineContext;
+        vec![
+            Context::try_from(products_ledger_core_amount),
+            Context::try_from(products_ledger_core_account),
+            Context::try_from(products_ledger_application),
+            Context::try_from(products_ledger_adapter_account_repository_memory),
+            Context::try_from(products_ledger_presentation_command_line),
+        ]
+    }

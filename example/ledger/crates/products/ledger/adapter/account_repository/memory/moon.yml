@@ -1,0 +1,15 @@
+$schema: '../../../../../../.moon/cache/schemas/project.json'
+
+id: 'products_ledger_adapter_account_repository_memory'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'ledger', 'infrastructure']
+
+dependsOn:
+  - 'products_ledger_application'
+  - 'products_ledger_core_account'
+  - 'stack_domain_driven_design_adapter_repository_memory'
+  - 'stack_domain_driven_design_core'
+  - id: 'products_ledger_core_amount'
+    scope: 'development'

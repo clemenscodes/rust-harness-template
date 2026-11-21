@@ -1,0 +1,16 @@
+[package]
+name = "products_ledger_core_account"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The account of a ledger: its name and its balance."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+products_ledger_core_amount.workspace = true
+stack_domain_driven_design_core.workspace = true

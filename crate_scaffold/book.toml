@@ -1,0 +1,3 @@
+[book]
+title = "{{crate_name}}"
+src = "docs"

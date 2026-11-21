@@ -1,0 +1,12 @@
+$schema: '{{relative path to the root}}/.moon/cache/schemas/project.json'
+
+id: '{{crate_name}}'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', '{{family}}', '{{layer: domain | application | infrastructure | presentation}}']
+
+dependsOn:
+  - 'stack_domain_driven_design_core'
+  - id: '{{a crate only the tests use}}'
+    scope: 'development'

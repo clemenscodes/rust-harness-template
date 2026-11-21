@@ -1,0 +1,22 @@
+[package]
+name = "products_ledger_adapter_account_repository_memory"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The repository of the accounts of the ledger in memory."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+products_ledger_application.workspace = true
+products_ledger_core_account.workspace = true
+stack_domain_driven_design_adapter_repository_memory.workspace = true
+stack_domain_driven_design_core.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+products_ledger_core_amount.workspace = true

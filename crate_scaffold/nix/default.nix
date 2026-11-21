@@ -1,0 +1,3 @@
+{
+  name = "{{crate_name}}";
+}

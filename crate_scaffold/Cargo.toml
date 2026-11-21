@@ -1,0 +1,17 @@
+[package]
+name = "{{crate_name}}"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "{{one sentence: what the crate is}}"
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+stack_domain_driven_design_core.workspace = true
+
+[dev-dependencies]

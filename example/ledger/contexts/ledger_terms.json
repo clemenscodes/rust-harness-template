@@ -1,0 +1,176 @@
+{
+  "products/ledger/core/amount": [
+    [
+      "Products Ledger Core Amount",
+      "The crate products_ledger_core_amount, the amount of money a ledger counts."
+    ],
+    [
+      "Amount",
+      "A signed sum of money in the minor units of its currency; a negative amount is a withdrawal."
+    ],
+    [
+      "Minor Unit Count",
+      "The count of the minor units of a currency, such as cents, an amount holds."
+    ],
+    [
+      "Addend",
+      "The amount added to another amount."
+    ],
+    [
+      "Sum",
+      "The amount two amounts add up to."
+    ],
+    [
+      "Text",
+      "The text a value reads as, such as the text of the name of an account."
+    ]
+  ],
+  "products/ledger/core/account": [
+    [
+      "Products Ledger Core Account",
+      "The crate products_ledger_core_account, the account of a ledger."
+    ],
+    [
+      "Account",
+      "An account of a ledger: its name and its balance, the aggregate root the repository of the accounts keeps."
+    ],
+    [
+      "Account Name",
+      "The name of an account, which is its identity."
+    ],
+    [
+      "Name",
+      "The module of the name of an account."
+    ],
+    [
+      "Balance",
+      "The amount an account holds: the sum of every amount posted to it."
+    ],
+    [
+      "Post Amount",
+      "Add an amount to the balance of an account and return the account it makes."
+    ],
+    [
+      "Opened Account",
+      "An account just opened, with a balance of zero."
+    ],
+    [
+      "Posted Account",
+      "The account an amount was posted to, with its new balance."
+    ]
+  ],
+  "products/ledger/application": [
+    [
+      "Products Ledger Application",
+      "The crate products_ledger_application, the use cases of the ledger."
+    ],
+    [
+      "Ledger",
+      "The application service of the ledger, which posts amounts to accounts."
+    ],
+    [
+      "Ledger Error",
+      "The error of the ledger over a repository of the accounts."
+    ],
+    [
+      "Posting",
+      "The command that posts an amount to the account of a name."
+    ],
+    [
+      "Account Repository",
+      "The driven port that keeps the accounts of the ledger."
+    ],
+    [
+      "Account Repository Type",
+      "The type of the adapter that fills the repository of the accounts."
+    ],
+    [
+      "Account Presence",
+      "Whether the repository keeps the account of a name."
+    ],
+    [
+      "Open Account",
+      "Add a new account of a name to the repository where it keeps none."
+    ]
+  ],
+  "products/ledger/adapter/account_repository/memory": [
+    [
+      "Products Ledger Adapter Account Repository Memory",
+      "The crate products_ledger_adapter_account_repository_memory, the repository of the accounts of the ledger in memory."
+    ],
+    [
+      "Account Names",
+      "The names of the accounts a request reads."
+    ]
+  ],
+  "products/ledger/presentation/command_line": [
+    [
+      "Products Ledger Presentation Command Line",
+      "The crate products_ledger_presentation_command_line, the command line of the ledger."
+    ],
+    [
+      "Account",
+      "The name of the account the command line posts to, as its argument."
+    ],
+    [
+      "Amount",
+      "The amount, in minor units, the command line posts, as its argument."
+    ],
+    [
+      "Arguments",
+      "The module of the arguments of the command line."
+    ],
+    [
+      "Ledger Arguments",
+      "The arguments of the command line of the ledger."
+    ],
+    [
+      "Balance",
+      "The balance of the account the command line prints."
+    ],
+    [
+      "Balance Outcome",
+      "The balance of the account, or the error that kept the program from it."
+    ],
+    [
+      "Posting Future",
+      "The future of the posting the ledger dispatches."
+    ],
+    [
+      "Program Error",
+      "Any error that ends the program with a failure."
+    ],
+    [
+      "Report",
+      "The stream the program prints the balance to."
+    ],
+    [
+      "Runtime",
+      "The runtime of tokio with many threads the program runs the ledger on."
+    ],
+    [
+      "Runtime Context",
+      "The context of the runtime of tokio the repository of the accounts starts in."
+    ],
+    [
+      "Runtime Outcome",
+      "The runtime of tokio, or the error that kept the program from starting it."
+    ],
+    [
+      "Post Amount",
+      "Post the amount to the account through the ledger and yield the balance."
+    ],
+    [
+      "Compose Balance",
+      "Start the runtime and compose the ledger to yield the balance."
+    ],
+    [
+      "Write Balance",
+      "Write the balance to the report or the error to the errors and yield the exit code."
+    ],
+    [
+      "Respond Exit Code",
+      "Respond to the arguments and yield the exit code of the program."
+    ]
+  ]
+}

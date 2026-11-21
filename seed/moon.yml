@@ -1,0 +1,390 @@
+$schema: './.moon/cache/schemas/project.json'
+id: 'workspace'
+taskOptions:
+  outputStyle: 'stream'
+  runFromWorkspaceRoot: true
+tasks:
+  toolchain:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/rust-toolchain.toml'
+      - '/nix/flake/default.nix'
+      - '/nix/flake/overlays/**/*'
+      - '/nix/flake/devShells/harbor/**/*'
+  cargo_setting:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - '/Cargo.toml'
+      - '/Cargo.lock'
+      - '/.cargo/**/*'
+      - '/.config/nextest.toml'
+  flake:
+    toolchain: 'system'
+    command: 'noop'
+    deps:
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  vocabulary_program:
+    toolchain: 'system'
+    command: 'noop'
+    deps:
+      - target: 'gates_vocabulary_gate:program'
+        cacheStrategy: 'hash'
+    inputs: []
+  vocabulary_sources:
+    toolchain: 'system'
+    command: 'noop'
+    deps:
+      - target: 'gates_vocabulary_gate:sources'
+        cacheStrategy: 'hash'
+    inputs: []
+  coverage_program:
+    toolchain: 'system'
+    command: 'noop'
+    deps:
+      - target: 'gates_coverage_command_line:program'
+        cacheStrategy: 'hash'
+    inputs: []
+  coverage_sources:
+    toolchain: 'system'
+    command: 'noop'
+    deps:
+      - target: 'gates_coverage_command_line:sources'
+        cacheStrategy: 'hash'
+    inputs: []
+  nix/build/format:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.format'
+    deps:
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/statix:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.statix'
+    deps:
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/deadnix:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.deadnix'
+    deps:
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/comment:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.comment'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+      - '/.claude/hooks/**/*.sh'
+      - '/nix/**/*.sh'
+      - '/nix/**/*.py'
+  nix/build/unsafe-code:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.unsafe-code'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+      - '/Cargo.toml'
+  nix/build/ubiquitous-language:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.ubiquitous-language'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/Cargo.toml'
+      - '/Cargo.lock'
+      - '/nix/**/*.nix'
+  nix/build/participle:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.participle'
+    deps:
+      - target: 'gates_vocabulary_gate:sources'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/sibling:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.sibling'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/verb:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.verb'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/unused-term:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.unused-term'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/Cargo.toml'
+      - '/nix/**/*.nix'
+  nix/build/rustfmt:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.rustfmt'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/Cargo.toml'
+      - '/Cargo.lock'
+      - '/nix/**/*.nix'
+      - '/nix/flake/packages/rustfmt/**/*'
+      - '/rustfmt.toml'
+  nix/build/word:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.word'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/.claude/hooks/**/*'
+      - '/.claude/settings.json'
+      - '/.vscode/**/*'
+      - '/nix/**/*'
+  nix/build/signature:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.signature'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/interface:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.interface'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/test:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.test'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/.config/nextest.toml'
+      - '/nix/**/*.nix'
+  nix/build/layer:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.layer'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/Cargo.toml'
+      - '/nix/**/*.nix'
+  nix/build/adapter:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.adapter'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/Cargo.toml'
+      - '/nix/**/*.nix'
+  nix/build/dependencies:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.dependencies'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/Cargo.toml'
+      - '/nix/**/*.nix'
+  nix/build/crate-name:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.crate-name'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/pipeline:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.pipeline'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/moon.yml'
+      - '/.moon/*.yml'
+      - '/.moon/tasks/**/*'
+      - '/nix/**/*.nix'
+  nix/build/outputs:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.outputs'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/docs/OUTPUTS.md'
+      - '/nix/**/*.nix'
+  nix/build/book:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.book'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/shell:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.shell'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/.claude/hooks/**/*'
+      - '/.claude/settings.json'
+      - '/.vscode/**/*'
+      - '/nix/**/*.nix'
+  cargo/run/vocabulary/book:
+    toolchain: 'system'
+    command: 'nix develop --command cargo run --quiet --package gates_vocabulary_gate -- --book'
+    deps:
+      - target: 'gates_vocabulary_gate:sources'
+        cacheStrategy: 'hash'
+      - target: '~:toolchain'
+        cacheStrategy: 'hash'
+      - target: '~:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs: []
+    options:
+      cache: false
+      runInCI: false
+  ci:
+    inputs: []
+    deps:
+      - 'nix/build/format'
+      - 'nix/build/statix'
+      - 'nix/build/deadnix'
+      - 'nix/build/comment'
+      - 'nix/build/unsafe-code'
+      - 'nix/build/ubiquitous-language'
+      - 'nix/build/participle'
+      - 'nix/build/sibling'
+      - 'nix/build/verb'
+      - 'nix/build/unused-term'
+      - 'nix/build/rustfmt'
+      - 'nix/build/word'
+      - 'nix/build/signature'
+      - 'nix/build/interface'
+      - 'nix/build/test'
+      - 'nix/build/layer'
+      - 'nix/build/adapter'
+      - 'nix/build/dependencies'
+      - 'nix/build/crate-name'
+      - 'nix/build/pipeline'
+      - 'nix/build/outputs'
+      - 'nix/build/book'
+      - 'nix/build/shell'

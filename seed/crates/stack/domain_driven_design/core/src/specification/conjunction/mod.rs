@@ -4,9 +4,9 @@ use crate::specification::CandidateDecision;
 use crate::specification::Disjunction;
 use crate::specification::Negation;
 use crate::specification::Specification;
-use std::ops::BitAnd;
-use std::ops::BitOr;
-use std::ops::Not;
+use core::ops::BitAnd;
+use core::ops::BitOr;
+use core::ops::Not;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Default)]
 pub struct Conjunction<LeftSpecification, RightSpecification> {

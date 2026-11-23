@@ -1,6 +1,7 @@
 use crate::layer::DomainLayer;
 use crate::layer::Layer;
-use std::slice::Iter;
+use alloc::vec::Vec;
+use core::slice::Iter;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Identities<Identity> {

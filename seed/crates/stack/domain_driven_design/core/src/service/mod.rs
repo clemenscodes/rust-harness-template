@@ -8,7 +8,7 @@ use crate::dispatch::Dispatch;
 use crate::entity::Entity;
 use crate::repository::OutcomePresence;
 use crate::repository::Repository;
-use std::future::Future;
+use core::future::Future;
 
 pub use error::Error;
 pub use synchronous_service::SynchronousService;

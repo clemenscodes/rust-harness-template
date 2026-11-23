@@ -98,10 +98,12 @@ and the tag of its family:
 | `domain_driven_design` | every crate under `crates/stack/domain_driven_design` |
 | `tool` | every crate under `crates/gates` |
 | the name of a product | every crate under `crates/products/<product>`, one tag for every product |
+| `nostd` | every crate built without the standard library, `stack_domain_driven_design_core` among them |
 
 `.moon/workspace.yml` admits for a crate of each tag only the dependencies tagged as follows, and
 moon refuses to build its graph where a dependency breaks that. A dependency with the same tag is
-always admitted, and `domain_driven_design` and `tool` are admitted everywhere:
+always admitted, and `domain_driven_design` and `tool` are admitted everywhere, but by `nostd`, which
+admits `tool` and nothing else of them:
 
 | A crate tagged | may depend only on a crate tagged |
 |---|---|
@@ -110,6 +112,7 @@ always admitted, and `domain_driven_design` and `tool` are admitted everywhere:
 | `infrastructure` | `infrastructure`, `application`, `domain` |
 | `presentation` | `presentation`, `application`, `infrastructure` |
 | a product | the product itself and the families of the stack it composes |
+| `nostd` | `nostd`, so a crate built without the standard library never reaches a crate built with it |
 
 A family of the stack never admits the tag of a product. The dependencies of the scopes
 `development` and `build` count as well, so a test of the domain names no adapter.
@@ -464,6 +467,20 @@ Broken by a development dependency of `products_ledger_core_amount`, a crate of 
   │ #domain cannot depend on project products_ledger_application. The tag
   │ #domain requires a dependency to have one of the following tags: #domain,
   │ #domain_driven_design, #tool, #domain.
+```
+
+### `the tag nostd of moon`
+
+Broken on the seed by `gates_coverage_core_span`, tagged `nostd` for the probe, depending on
+`stack_domain_driven_design_adapter_repository_memory`, a crate built with the standard library,
+which every tag of a layer would admit.
+
+```
+  × Invalid tag relationship: Project gates_coverage_core_span with tag #nostd
+  │ cannot depend on project
+  │ stack_domain_driven_design_adapter_repository_memory. The tag #nostd
+  │ requires a dependency to have one of the following tags: #nostd, #tool,
+  │ #nostd.
 ```
 
 ### `the hook commit-msg`

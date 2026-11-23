@@ -8,7 +8,7 @@ mod synchronous_repository;
 use crate::aggregate_root::AggregateRoot;
 use crate::command::Command;
 use crate::dispatch::Dispatch;
-use std::future::Future;
+use core::future::Future;
 
 pub use addition::Addition;
 pub use aggregate_presence::AggregatePresence;
@@ -78,7 +78,7 @@ pub(super) mod tests {
         use crate::repository::Repository;
         use crate::repository::SynchronousRepository;
         use crate::value_object::ValueObject;
-        use std::fmt;
+        use core::fmt;
 
         pub(crate) mod repository {
             use crate::adapter::Adapter;
@@ -94,8 +94,12 @@ pub(super) mod tests {
             use crate::repository::SynchronousRepository;
             use crate::repository::tests::fixture::Aggregate;
             use crate::repository::tests::fixture::Identity;
-            use std::collections::BTreeMap;
-            use std::fmt;
+            extern crate std;
+
+            use alloc::boxed::Box;
+            use alloc::collections::BTreeMap;
+            use core::fmt;
+            use std::eprintln;
             use std::thread;
             use tokio::runtime::Builder;
             use tokio::sync::mpsc;
@@ -131,7 +135,7 @@ pub(super) mod tests {
                 }
             }
 
-            impl std::error::Error for Error {}
+            impl core::error::Error for Error {}
 
             impl From<SendError<Command>> for Error {
                 fn from(_: SendError<Command>) -> Self {
@@ -518,7 +522,7 @@ pub(super) mod tests {
             }
         }
 
-        impl std::error::Error for Error {}
+        impl core::error::Error for Error {}
 
         #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Default)]
         pub(crate) struct ErrorRepository;
@@ -631,12 +635,13 @@ pub(super) mod tests {
     }
 
     pub(crate) mod helper {
-        use std::future::Future;
-        use std::iter;
-        use std::pin::pin;
-        use std::task::Context;
-        use std::task::Poll;
-        use std::task::Waker;
+        use alloc::boxed::Box;
+        use core::future::Future;
+        use core::iter;
+        use core::pin::pin;
+        use core::task::Context;
+        use core::task::Poll;
+        use core::task::Waker;
 
         pub(crate) fn future_output<FutureType: Future>(future: FutureType) -> FutureType::Output {
             let waker = Waker::noop();

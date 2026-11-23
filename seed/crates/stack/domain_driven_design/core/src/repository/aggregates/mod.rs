@@ -1,6 +1,7 @@
 use crate::layer::DomainLayer;
 use crate::layer::Layer;
-use std::vec::IntoIter;
+use alloc::vec::IntoIter;
+use alloc::vec::Vec;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Aggregates<Aggregate> {

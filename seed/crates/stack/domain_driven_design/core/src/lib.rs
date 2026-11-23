@@ -1,3 +1,7 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod adapter;
 pub mod aggregate_root;
 pub mod anti_corruption_layer;

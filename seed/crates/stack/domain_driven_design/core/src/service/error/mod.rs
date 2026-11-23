@@ -1,9 +1,9 @@
 use crate::layer::ApplicationLayer;
 use crate::layer::Layer;
-use std::fmt::Debug;
-use std::fmt::Display;
-use std::fmt::Formatter;
-use std::fmt::Result as FormatResult;
+use core::fmt::Debug;
+use core::fmt::Display;
+use core::fmt::Formatter;
+use core::fmt::Result as FormatResult;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub enum Error<Identity, RepositoryError> {
@@ -41,7 +41,7 @@ where
     }
 }
 
-impl<Identity, RepositoryError> std::error::Error for Error<Identity, RepositoryError>
+impl<Identity, RepositoryError> core::error::Error for Error<Identity, RepositoryError>
 where
     Identity: Debug + Display,
     RepositoryError: Debug + Display,
@@ -51,6 +51,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
 
     #[test]
     fn an_absence_names_the_identity_the_repository_does_not_keep() {

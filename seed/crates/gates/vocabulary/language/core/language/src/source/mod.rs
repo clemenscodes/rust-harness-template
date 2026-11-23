@@ -16,6 +16,7 @@ use stack_domain_driven_design_core::value_object::ValueObject;
 pub struct Source {
     production_code: Code,
     production_tokens: CodeTokens,
+    text_tokens: CodeTokens,
     test_code: Code,
     defects: Defects,
 }
@@ -35,6 +36,10 @@ impl Source {
         &self.production_tokens
     }
 
+    pub fn text_tokens(&self) -> &CodeTokens {
+        &self.text_tokens
+    }
+
     pub fn test_code(&self) -> &Code {
         match self {
             Self { test_code, .. } => test_code,
@@ -48,13 +53,20 @@ impl Source {
     }
 }
 
-impl From<(Code, CodeTokens, Code, Defects)> for Source {
+impl From<(Code, CodeTokens, CodeTokens, Code, Defects)> for Source {
     fn from(
-        (production_code, production_tokens, test_code, defects): (Code, CodeTokens, Code, Defects),
+        (production_code, production_tokens, text_tokens, test_code, defects): (
+            Code,
+            CodeTokens,
+            CodeTokens,
+            Code,
+            Defects,
+        ),
     ) -> Self {
         Self {
             production_code,
             production_tokens,
+            text_tokens,
             test_code,
             defects,
         }
@@ -66,7 +78,7 @@ mod tests {
     use crate::tests::fixture;
 
     #[test]
-    fn a_source_lends_the_code_in_front_of_its_test_module() {
+    fn a_source_lends_the_code_before_its_test_module() {
         let identifier_texts: &[&str] = &["source"];
         let source = fixture::identifier_source_factory(identifier_texts);
 
@@ -78,7 +90,7 @@ mod tests {
     }
 
     #[test]
-    fn a_source_lends_the_tokens_in_front_of_its_test_module() {
+    fn a_source_lends_the_tokens_before_its_test_module() {
         let source = fixture::token_source_factory();
 
         let production_tokens = source.production_tokens();
@@ -89,7 +101,18 @@ mod tests {
     }
 
     #[test]
-    fn a_source_lends_the_code_of_its_test_module() {
+    fn a_source_lends_every_token_in_its_text() {
+        let source = fixture::token_source_factory();
+
+        let text_tokens = source.text_tokens();
+
+        let token_count = text_tokens.into_iter().count();
+        let expectation: usize = 1;
+        assert_eq!(token_count, expectation);
+    }
+
+    #[test]
+    fn a_source_lends_the_code_in_its_test_module() {
         let identifier_texts: &[&str] = &["source"];
         let source = fixture::test_identifier_source_factory(identifier_texts);
 
@@ -101,7 +124,7 @@ mod tests {
     }
 
     #[test]
-    fn a_source_lends_the_defects_it_holds() {
+    fn a_source_lends_the_defects_it_contains() {
         let identifier_texts: &[&str] = &[];
         let source = fixture::comment_source_factory(identifier_texts);
 

@@ -125,7 +125,7 @@ mod tests {
     }
 
     #[test]
-    fn the_gaps_of_a_report_follow_the_order_of_their_spans() {
+    fn the_gaps_in_a_report_are_sorted_by_their_spans() {
         let start_lines: [usize; 2] = [5, 3];
         let spans = start_lines.map(fixture::span_factory);
         let execution_count: usize = 0;
@@ -174,15 +174,15 @@ mod tests {
     }
 
     #[test]
-    fn a_region_of_a_main_is_no_gap() {
+    fn a_region_in_a_main_is_no_gap() {
         let path_text = "crates/harbor/src/main.rs";
         let path = PathBuf::from(path_text);
         let line: usize = 3;
         let start_column: usize = 1;
         let end_column: usize = 2;
-        let start = Position::try_from((line, start_column)).unwrap();
-        let end = Position::try_from((line, end_column)).unwrap();
-        let span = Span::try_from((path, start, end)).unwrap();
+        let start_position = Position::try_from((line, start_column)).unwrap();
+        let end_position = Position::try_from((line, end_column)).unwrap();
+        let span = Span::try_from((path, start_position, end_position)).unwrap();
         let execution_count: usize = 0;
         let region = Region::from((span, execution_count));
         let regions = [region];
@@ -196,7 +196,7 @@ mod tests {
     }
 
     #[test]
-    fn a_region_of_the_test_module_is_no_gap() {
+    fn a_region_in_the_test_module_is_no_gap() {
         let start_line: usize = 3;
         let span = fixture::span_factory(start_line);
         let execution_count: usize = 0;

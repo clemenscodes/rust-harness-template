@@ -18,12 +18,12 @@ impl GatesCoverageCoreGapsContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Gaps"];
-            let definition = "The crate gates_coverage_core_gaps, the crate of the domain of the coverage that holds the gaps, the regions outside the test modules that no test reaches.";
+            let definition = "The crate gates_coverage_core_gaps, the crate of the domain of the coverage that contains the gaps, the regions outside the test modules that no test reaches.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Gap"];
-            let definition = "A span of a source that no test reaches, that lies outside a main path and in the production of that source.";
+            let definition = "A span of a source that no test reaches, that is outside a main path and in the production of that source.";
             TermText::new(spelling, definition)
         },
         {
@@ -57,7 +57,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_gaps_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_gaps_context_is_a_term() {
         let gates_coverage_core_gaps_context = GatesCoverageCoreGapsContext;
 
         let context = Context::try_from(gates_coverage_core_gaps_context);

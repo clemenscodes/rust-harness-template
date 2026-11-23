@@ -73,7 +73,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_name_of_serde_is_a_name() {
+    fn every_name_in_serde_is_a_name() {
         let serde = Serde;
 
         let foreign_language = ForeignLanguage::try_from(serde);

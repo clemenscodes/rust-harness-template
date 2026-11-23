@@ -18,7 +18,8 @@ pub(super) struct SourceOccurrences<'syntax> {
     production_occurrences: CodeOccurrences<'syntax>,
     test_occurrences: CodeOccurrences<'syntax>,
     defect_list: Vec<Defect>,
-    code_tokens: CodeTokens,
+    production_tokens: CodeTokens,
+    text_tokens: CodeTokens,
 }
 
 impl Layer for SourceOccurrences<'_> {
@@ -59,13 +60,15 @@ impl<'syntax>
         &'syntax AttributeVisitor,
         &'syntax DeclarationVisitor,
         CodeTokens,
+        CodeTokens,
     )> for SourceOccurrences<'syntax>
 {
     fn from(
-        (production_end, attribute_visitor, declaration_visitor, code_tokens): (
+        (production_end, attribute_visitor, declaration_visitor, production_tokens, text_tokens): (
             LineColumn,
             &'syntax AttributeVisitor,
             &'syntax DeclarationVisitor,
+            CodeTokens,
             CodeTokens,
         ),
     ) -> Self {
@@ -82,7 +85,8 @@ impl<'syntax>
             production_occurrences,
             test_occurrences,
             defect_list,
-            code_tokens,
+            production_tokens,
+            text_tokens,
         }
     }
 }
@@ -93,12 +97,19 @@ impl From<SourceOccurrences<'_>> for Source {
             production_occurrences,
             test_occurrences,
             defect_list,
-            code_tokens,
+            production_tokens,
+            text_tokens,
             ..
         } = source_occurrences;
         let production_code = Code::from(production_occurrences);
         let test_code = Code::from(test_occurrences);
         let defects = defect_list.into_iter().collect();
-        Self::from((production_code, code_tokens, test_code, defects))
+        Self::from((
+            production_code,
+            production_tokens,
+            text_tokens,
+            test_code,
+            defects,
+        ))
     }
 }

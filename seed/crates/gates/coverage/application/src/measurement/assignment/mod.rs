@@ -96,7 +96,7 @@ mod tests {
     }
 
     #[test]
-    fn an_assignment_keeps_its_profile_directory_and_the_path_of_its_report() {
+    fn an_assignment_keeps_its_profile_directory_and_its_report_path() {
         let word_texts = ["target/moon/coverage/harbor.json", "--"];
 
         let assignment = fixture::assignment_factory(&word_texts);

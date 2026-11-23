@@ -41,7 +41,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_publication_names_its_book_and_the_count_of_its_terms() {
+    fn a_publication_names_its_book_and_its_term_count() {
         let path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
         let path = PathBuf::from(path_text);
         let term_count: usize = 2;

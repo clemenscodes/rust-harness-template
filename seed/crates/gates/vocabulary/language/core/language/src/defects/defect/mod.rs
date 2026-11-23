@@ -77,7 +77,7 @@ mod tests {
     }
 
     #[test]
-    fn an_identifier_of_no_words_is_shown_with_its_line_its_column_and_its_text() {
+    fn an_identifier_without_words_is_shown_with_its_line_its_column_and_its_text() {
         let line: usize = 1;
         let column: usize = 5;
         let text_literal = "letter_2";

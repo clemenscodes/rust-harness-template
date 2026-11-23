@@ -56,7 +56,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_name_of_the_serde_java_script_object_notation_is_a_name() {
+    fn every_name_in_the_serde_java_script_object_notation_is_a_name() {
         let serde_java_script_object_notation = SerdeJavaScriptObjectNotation;
 
         let foreign_language = ForeignLanguage::try_from(serde_java_script_object_notation);

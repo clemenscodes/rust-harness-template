@@ -6,7 +6,7 @@
 | Compose Gate | To compose the gate of a session over the vocabulary, the file system, the decoder of manifests and the parser of sources, or the errors that the vocabulary cannot form its languages with. |
 | Edition | The report of the edition of a press: every book entry that went out or was passed over on the report, and every error on the errors. |
 | Error Stream | The stream every error of a session is reported on. |
-| Examine Session | To examine the paths of a session that publishes no book: to report their production tokens, or to judge them. |
+| Examine Session | To examine the paths of a session that publishes no book: to report their tokens, or to judge them. |
 | Exit Code | The status the process exits with. |
 | Flush Stream | To flush the report and the errors of an edition, so every line written to them goes out. |
 | Gates Vocabulary Language Adapter Command Line | The crate gates_vocabulary_language_adapter_command_line, the command line of the vocabulary gate and the session that serves it. |
@@ -20,7 +20,7 @@
 | Report Book Entry | To write a book entry to the report where its book went out or was passed over, and to the errors where an error refused it. |
 | Report Edition | To write every book entry of an edition to the report or to the errors, or the error that refused the edition, flush both and respond with the outcome. |
 | Report Judgment | To write every error of the judgment of a gate to the errors, flush them and respond with the outcome of the judgment. |
-| Report Production Tokens | To write the production tokens of the sources to the report, one token on a line, so a gate reads the names and the signs of the code and no text of it. |
+| Report Tokens | To write the tokens of the sources to the report, one token on a line, so a gate reads the names and the signs of the code and no text of it. |
 | Respond Exit Code | To judge the paths or their terms or to publish the books the command line names, through a session, and to respond with the exit code. |
 | Session | The vocabulary a command line is served with, and the report and the errors it writes to; it composes the adapters of the gate and the press and runs their use cases. |
 | Success | The outcome of a command line whose every judgment and every book succeeded. |

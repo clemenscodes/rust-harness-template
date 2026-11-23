@@ -50,7 +50,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
-    fn an_edition_yields_every_entry_it_holds_by_value_and_by_reference() {
+    fn an_edition_yields_every_entry_it_contains_by_value_and_by_reference() {
         let path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
         let path = PathBuf::from(path_text);
         let omission = BookEntry::Omission { path };

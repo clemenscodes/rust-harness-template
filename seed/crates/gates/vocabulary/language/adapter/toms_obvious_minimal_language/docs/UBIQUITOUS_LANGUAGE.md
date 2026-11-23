@@ -10,7 +10,7 @@
 | Dependency Table | The table of the dependencies of a manifest or of its workspace. |
 | Development Dependency Table | The table dev-dependencies of a manifest. |
 | Error Kind | The kind of an io::Error, such as the invalid data of a manifest that is no TOML. |
-| Gate | The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms hold an unused term. |
+| Gate | The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms contain an unused term. |
 | Gates Vocabulary Language Adapter Toms Obvious Minimal Language | The crate gates_vocabulary_language_adapter_toms_obvious_minimal_language, the adapter of the decoder over TOML. |
 | Infrastructure | The layer of the library whose adapters, the file system, the decoder over TOML and the parser over syn, fill its ports. |
 | Manifest Table | The table the text of a manifest parses into. |
@@ -25,6 +25,6 @@
 | Table Entries | The entries one dependency table of a manifest decodes into, before the entries that two tables share are kept once. |
 | Table Error Text | The text of the error with which the decoder refuses a manifest whose dependencies are no table. |
 | Table Name | The name of a table of a manifest. |
-| Target | The table target of a manifest, which holds a platform table for every platform whose own dependencies the manifest names. |
+| Target | The table target of a manifest, which contains a platform table for every platform whose own dependencies the manifest names. |
 | Toms Obvious Minimal Language | The adapter of the decoder over TOML, the language Tom's Obvious, Minimal Language of the manifests of Cargo. |
 | Workspace Table | The table of the workspace of a root manifest. |

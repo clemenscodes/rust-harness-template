@@ -121,7 +121,7 @@ mod tests {
     }
 
     #[test]
-    fn a_path_under_another_root_is_admitted_by_the_directory_of_that_root() {
+    fn a_path_under_another_root_is_admitted_by_the_directory_for_that_root() {
         let root_text = "packages";
         let directory = fixture::directory_factory(root_text);
         let path_text = "packages/harbor/src/main/java/Lamp.java";
@@ -147,7 +147,7 @@ mod tests {
     }
 
     #[test]
-    fn a_directory_of_two_folders_admits_a_path_beneath_both() {
+    fn a_directory_with_two_folders_admits_a_path_beneath_both() {
         let directory_name = "ship/deck";
         let directory = Directory::from(directory_name);
         let path_text = "crates/ship/deck/src/lib.rs";
@@ -186,7 +186,7 @@ mod tests {
     }
 
     #[test]
-    fn only_the_last_root_of_a_path_leads_to_its_directory() {
+    fn only_the_last_root_in_a_path_leads_to_its_directory() {
         let directory_name = "harbor";
         let directory = Directory::from(directory_name);
         let path_text = "crates/harbor/crates/ship/lib.rs";
@@ -199,7 +199,7 @@ mod tests {
     }
 
     #[test]
-    fn a_directory_of_no_path_at_all_rejects_every_path() {
+    fn a_directory_without_any_path_rejects_every_path() {
         let directory = Directory::default();
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);

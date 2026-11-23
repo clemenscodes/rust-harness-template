@@ -45,7 +45,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_occurrence_without_a_word_is_no_identifier_of_the_identifiers() {
+    fn an_occurrence_without_a_word_is_no_identifier_among_the_identifiers() {
         let text = "_";
         let line: usize = 1;
         let column: usize = 5;
@@ -59,7 +59,7 @@ mod tests {
     }
 
     #[test]
-    fn the_identifiers_hold_every_occurrence_of_words_once() {
+    fn the_identifiers_contain_every_word_occurrence_once() {
         let text = "treasure";
         let line: usize = 1;
         let column: usize = 5;

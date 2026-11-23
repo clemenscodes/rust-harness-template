@@ -3,17 +3,17 @@ mod code_occurrences;
 mod declaration_visitor;
 mod error;
 mod identifier_tokens;
-mod production_tokens;
 mod source_occurrences;
 mod test_attribute_presence;
+mod token_prefix;
 
 use crate::attribute_visitor::AttributeVisitor;
 use crate::declaration_visitor::DeclarationVisitor;
 use crate::error::Error;
 use crate::identifier_tokens::IdentifierTokens;
-use crate::production_tokens::ProductionTokens;
 use crate::source_occurrences::SourceOccurrences;
 use crate::test_attribute_presence::TestAttributePresence;
+use crate::token_prefix::TokenPrefix;
 use gates_vocabulary_language_core_language::code::tokens::CodeTokens;
 use gates_vocabulary_language_core_language::parser::Parser;
 use gates_vocabulary_language_core_language::source::{Source, SourceText};
@@ -21,6 +21,7 @@ use proc_macro2::{LineColumn, TokenStream};
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use stack_domain_driven_design_core::port::{DrivenPort, Port};
+use std::collections::BTreeSet;
 use std::io::{self, ErrorKind};
 use std::str::FromStr;
 use syn::visit::Visit;
@@ -62,16 +63,27 @@ impl Syntax {
         let mut declaration_visitor = DeclarationVisitor::default();
         declaration_visitor.visit_file(file);
         let declaration_starts = declaration_visitor.starts();
-        let mut production_tokens = ProductionTokens::from((production_end, declaration_starts));
+        let mut production_prefix = TokenPrefix::from((production_end, declaration_starts));
         let production_token_stream = token_stream.clone();
-        production_tokens.insert_tokens(production_token_stream);
+        production_prefix.insert_tokens(production_token_stream);
+        let text_end = Self::TEXT_END;
+        let test_function_starts = declaration_visitor.test_function_starts();
+        let text_declaration_starts: BTreeSet<LineColumn> = declaration_starts
+            .union(test_function_starts)
+            .copied()
+            .collect();
+        let mut text_prefix = TokenPrefix::from((text_end, &text_declaration_starts));
+        let text_token_stream = token_stream.clone();
+        text_prefix.insert_tokens(text_token_stream);
         let identifier_tokens = IdentifierTokens::from(token_stream);
-        let code_tokens = CodeTokens::from(production_tokens);
+        let production_tokens = CodeTokens::from(production_prefix);
+        let text_tokens = CodeTokens::from(text_prefix);
         let mut source_occurrences = SourceOccurrences::from((
             production_end,
             &attribute_visitor,
             &declaration_visitor,
-            code_tokens,
+            production_tokens,
+            text_tokens,
         ));
         for identifier_token in &identifier_tokens {
             source_occurrences.insert_token(identifier_token);
@@ -121,7 +133,7 @@ mod tests {
     use gates_vocabulary_language_core_language::defects::Defects;
 
     #[test]
-    fn a_name_the_code_uses_is_an_identifier_of_the_source() {
+    fn a_name_the_code_uses_is_an_identifier_in_the_source() {
         let syntax = Syntax;
         let text = "fn harbor() { let anchor = chain.length(); }";
         let source_text = SourceText::from(text);
@@ -144,7 +156,7 @@ mod tests {
     }
 
     #[test]
-    fn the_production_tokens_of_a_source_keep_their_order_and_leave_its_prose_out() {
+    fn the_production_tokens_in_a_source_keep_their_order_and_leave_its_prose_out() {
         let syntax = Syntax;
         let text = r#"fn harbor() -> u8 {
     let anchor = 0xFF;
@@ -191,7 +203,7 @@ mod tests {
     }
 
     #[test]
-    fn a_bracket_of_the_code_is_punctuation_of_its_tokens() {
+    fn a_bracket_in_the_code_is_punctuation_among_its_tokens() {
         let syntax = Syntax;
         let text = "const ANCHORS: [u8; 2] = [0, 1];";
         let source_text = SourceText::from(text);
@@ -205,7 +217,7 @@ mod tests {
     }
 
     #[test]
-    fn a_name_the_code_declares_is_a_declaration_of_the_source() {
+    fn a_name_the_code_declares_is_a_declaration_in_the_source() {
         let syntax = Syntax;
         let text = "fn harbor() { let anchor = chain.length(); }";
         let source_text = SourceText::from(text);
@@ -241,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    fn every_kind_of_item_declares_its_name() {
+    fn every_item_kind_declares_its_name() {
         let syntax = Syntax;
         let text = r#"mod harbor {}
 #[derive(Clone)]
@@ -289,7 +301,7 @@ use pier::Dock as Berth;
     }
 
     #[test]
-    fn a_trait_and_an_impl_of_no_trait_declare_the_names_of_their_items() {
+    fn a_trait_and_an_impl_without_a_trait_declare_their_item_names() {
         let syntax = Syntax;
         let text = r#"trait Vessel { fn sail(); const HULL: Wood; type Mast; }
 impl Ship { fn steer() {} const RUDDER: Iron = Iron; type Canvas = Cloth; signal!(); }
@@ -317,7 +329,7 @@ impl Ship { fn steer() {} const RUDDER: Iron = Iron; type Canvas = Cloth; signal
     }
 
     #[test]
-    fn the_items_of_an_impl_of_a_trait_are_names_the_trait_declares() {
+    fn the_items_in_a_trait_impl_are_names_the_trait_declares() {
         let syntax = Syntax;
         let text = r#"impl Display for Ship { fn fmt(&self, formatter: Formatter) {} const HULL: Wood = Wood; type Mast = Pine; signal!(); }
 trait Vessel { signal!(); }
@@ -370,7 +382,7 @@ trait Vessel { signal!(); }
     }
 
     #[test]
-    fn a_capitalized_binding_of_a_let_a_parameter_a_closure_or_a_loop_is_a_declaration() {
+    fn a_capitalized_binding_in_a_let_a_parameter_a_closure_or_a_loop_is_a_declaration() {
         let syntax = Syntax;
         let text = r#"fn sail(Crew: Hand) {
     let Vec = 1;
@@ -428,7 +440,7 @@ trait Vessel { signal!(); }
     }
 
     #[test]
-    fn the_items_of_a_foreign_block_declare_their_names() {
+    fn the_items_in_a_foreign_block_declare_their_names() {
         let syntax = Syntax;
         let text = r#"extern "C" { fn hoist(); static FLAG: Cloth; type Pennant; }"#;
         let source_text = SourceText::from(text);
@@ -497,7 +509,7 @@ trait Vessel { signal!(); }
     }
 
     #[test]
-    fn the_suffix_of_a_literal_is_an_identifier_and_the_literal_is_none() {
+    fn a_literal_suffix_is_an_identifier_and_the_literal_itself_is_none() {
         let syntax = Syntax;
         let text = r#"signal!(1zonk 1.5flarn "text" 'a' 20);"#;
         let source_text = SourceText::from(text);
@@ -515,7 +527,7 @@ trait Vessel { signal!(); }
     }
 
     #[test]
-    fn the_test_module_at_the_bottom_is_no_part_of_the_production_code() {
+    fn the_trailing_test_module_is_outside_the_production_code() {
         let syntax = Syntax;
         let text = r#"struct Harbor;
 
@@ -537,7 +549,7 @@ mod tests { fn unlisted() {} }
     }
 
     #[test]
-    fn the_test_module_at_the_bottom_names_the_identifiers_of_the_test_code() {
+    fn the_trailing_test_module_names_the_identifiers_in_the_test_code() {
         let syntax = Syntax;
         let text = r#"struct Harbor;
 #[cfg(test)]
@@ -564,7 +576,7 @@ mod tests { use super::*; }
     }
 
     #[test]
-    fn the_test_module_at_the_bottom_declares_the_identifiers_of_the_test_code() {
+    fn the_trailing_test_module_declares_the_identifiers_in_the_test_code() {
         let syntax = Syntax;
         let text = r#"struct Harbor;
 #[cfg(test)]
@@ -585,12 +597,12 @@ mod tests { fn anchor_factory() { let anchor = 1; } }
     }
 
     #[test]
-    fn the_name_of_a_test_function_is_neither_named_nor_declared() {
+    fn a_test_function_name_is_neither_named_nor_declared() {
         let syntax = Syntax;
         let text = r#"#[cfg(test)]
 mod tests {
     #[test]
-    fn a_harbor_holds_a_ship() {}
+    fn a_harbor_feeds_a_ship() {}
 }
 "#;
         let source_text = SourceText::from(text);
@@ -614,12 +626,12 @@ mod tests {
     }
 
     #[test]
-    fn the_name_of_a_test_function_of_the_browser_is_neither_named_nor_declared() {
+    fn a_browser_test_function_name_is_neither_named_nor_declared() {
         let syntax = Syntax;
         let text = r#"#[cfg(test)]
 mod tests {
     #[wasm_bindgen_test]
-    async fn a_harbor_holds_a_ship() {}
+    async fn a_harbor_feeds_a_ship() {}
 }
 "#;
         let source_text = SourceText::from(text);
@@ -644,7 +656,7 @@ mod tests {
     }
 
     #[test]
-    fn a_module_tests_without_the_test_attribute_is_a_part_of_the_source() {
+    fn a_module_tests_without_the_test_attribute_belongs_to_the_source() {
         let syntax = Syntax;
         let text = "mod tests { struct Harbor; }";
         let source_text = SourceText::from(text);
@@ -662,7 +674,7 @@ mod tests {
     }
 
     #[test]
-    fn a_whole_pattern_that_destructures_declares_the_identifiers_inside_it() {
+    fn a_pattern_that_destructures_declares_the_identifiers_inside_it() {
         let syntax = Syntax;
         let text = "fn hoist(_: Rope) { let (anchor, Chain) = rope; }";
         let source_text = SourceText::from(text);
@@ -680,7 +692,7 @@ mod tests {
     }
 
     #[test]
-    fn a_module_of_another_name_at_the_bottom_is_a_part_of_the_source() {
+    fn a_trailing_module_with_another_name_belongs_to_the_source() {
         let syntax = Syntax;
         let text = r#"struct Harbor;
 #[cfg(unix)]
@@ -759,7 +771,7 @@ fn zonk_flarn() {}
     }
 
     #[test]
-    fn a_test_attribute_of_the_whole_source_is_a_defect() {
+    fn a_test_attribute_on_the_entire_source_is_a_defect() {
         let syntax = Syntax;
         let text = r#"#![cfg(test)]
 struct Harbor;
@@ -832,7 +844,7 @@ struct Harbor;
     }
 
     #[test]
-    fn a_module_tests_at_the_bottom_under_another_condition_than_the_test_is_a_defect() {
+    fn a_trailing_module_tests_under_another_condition_than_the_test_is_a_defect() {
         let syntax = Syntax;
         let text = r#"struct Harbor;
 #[cfg(any(test))]
@@ -851,7 +863,7 @@ mod tests {}
     }
 
     #[test]
-    fn a_configuration_of_another_condition_is_no_test_attribute() {
+    fn a_configuration_with_another_condition_is_no_test_attribute() {
         let syntax = Syntax;
         let text = r#"#[cfg(unix)]
 struct Harbor;
@@ -886,7 +898,7 @@ struct Harbor;
     }
 
     #[test]
-    fn a_doc_comment_of_the_whole_source_is_a_defect() {
+    fn a_doc_comment_on_the_entire_source_is_a_defect() {
         let syntax = Syntax;
         let text = r#"//! A harbor.
 struct Harbor;
@@ -926,7 +938,7 @@ mod tests {
     }
 
     #[test]
-    fn an_identifier_with_a_piece_of_digits_is_a_defect() {
+    fn an_identifier_with_a_digits_only_piece_is_a_defect() {
         let syntax = Syntax;
         let text = "fn harbor() { let letter_2 = 1; }";
         let source_text = SourceText::from(text);
@@ -940,7 +952,7 @@ mod tests {
     }
 
     #[test]
-    fn an_identifier_with_a_letter_outside_the_alphabet_of_english_is_a_defect() {
+    fn an_identifier_with_a_letter_outside_the_english_alphabet_is_a_defect() {
         let syntax = Syntax;
         let text = "fn harbor() { let слово = 1; }";
         let source_text = SourceText::from(text);
@@ -954,7 +966,7 @@ mod tests {
     }
 
     #[test]
-    fn a_source_of_several_defects_holds_every_one_of_them() {
+    fn a_source_with_several_defects_contains_every_defect() {
         let syntax = Syntax;
         let text = r#"/// A harbor.
 #[test]
@@ -989,7 +1001,7 @@ fn harbor() { let letter_2 = 1; }
     }
 
     #[test]
-    fn a_sequence_of_tokens_that_is_no_item_is_an_error() {
+    fn a_token_sequence_that_is_no_item_is_an_error() {
         let syntax = Syntax;
         let text = "struct Harbor; 1";
         let source_text = SourceText::from(text);

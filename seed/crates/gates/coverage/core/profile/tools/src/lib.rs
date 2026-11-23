@@ -163,7 +163,8 @@ mod tests {
     }
 
     #[test]
-    fn the_export_names_the_first_executable_then_every_other_as_an_object_and_the_sources() {
+    fn the_export_names_the_first_executable_then_every_further_executable_as_an_object_and_the_sources()
+     {
         let profile_tools = fixture::profile_tools_factory();
         let first_executable = PathBuf::from("/target/debug/deps/harbor-0a1b");
         let last_executable = PathBuf::from("/target/debug/deps/quay-2c3d");
@@ -191,7 +192,7 @@ mod tests {
     }
 
     #[test]
-    fn the_inspection_lists_the_section_headers_of_every_executable() {
+    fn the_inspection_lists_the_section_headers_for_every_executable() {
         let profile_tools = fixture::profile_tools_factory();
         let first_executable = PathBuf::from("/target/debug/deps/harbor-0a1b");
         let last_executable = PathBuf::from("/target/debug/deps/quay-2c3d");

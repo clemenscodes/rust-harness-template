@@ -261,7 +261,7 @@ mod tests {
     }
 
     #[test]
-    fn a_manifest_decodes_into_the_entries_of_its_dependencies() {
+    fn a_manifest_decodes_into_the_entries_for_its_dependencies() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[package]
 name = "harbor"
@@ -303,7 +303,7 @@ rope = "=0.13.0"
     }
 
     #[test]
-    fn a_manifest_decodes_into_the_entries_of_its_development_dependencies() {
+    fn a_manifest_decodes_into_the_entries_for_its_development_dependencies() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[package]
 name = "proc-macro2"
@@ -335,7 +335,7 @@ tokio.workspace = true
     }
 
     #[test]
-    fn a_manifest_decodes_into_the_entries_of_the_dependencies_of_its_platforms() {
+    fn a_manifest_decodes_into_the_entries_for_its_platform_dependencies() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[package]
 name = "harbor"
@@ -382,7 +382,7 @@ tokio.workspace = true
     }
 
     #[test]
-    fn a_root_manifest_decodes_into_the_entries_of_its_workspace() {
+    fn a_root_manifest_decodes_into_the_entries_for_its_workspace() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[workspace.dependencies]
 ship = { path = "crates/ship" }
@@ -410,7 +410,7 @@ ship = { path = "crates/ship" }
     }
 
     #[test]
-    fn a_package_without_a_name_decodes_into_an_identifier_of_no_word() {
+    fn a_package_without_a_name_decodes_into_an_identifier_without_a_word() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[package]
 version = "0.0.0"
@@ -593,7 +593,7 @@ name = 5
     }
 
     #[test]
-    fn a_manifest_whose_package_name_is_no_identifier_of_words_is_an_error() {
+    fn a_manifest_whose_package_name_is_not_made_from_words_is_an_error() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[package]
 name = "harbor-2"
@@ -611,7 +611,7 @@ name = "harbor-2"
     }
 
     #[test]
-    fn a_manifest_with_a_path_of_a_dependency_that_is_no_text_is_an_error() {
+    fn a_manifest_with_a_dependency_path_that_is_no_text_is_an_error() {
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let text = r#"[dependencies]
 port = { path = 5 }

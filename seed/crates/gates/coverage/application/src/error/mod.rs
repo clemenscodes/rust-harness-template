@@ -195,7 +195,7 @@ mod tests {
     }
 
     #[test]
-    fn an_invocation_error_is_the_error_of_the_invocation() {
+    fn an_invocation_error_is_the_error_from_the_invocation() {
         let invocation_error = gates_coverage_core_invocation::Error::ProgramAbsence;
         let error = Error::from(invocation_error);
 
@@ -234,7 +234,7 @@ mod tests {
     }
 
     #[test]
-    fn a_test_build_error_is_the_text_of_its_decoder() {
+    fn a_test_build_error_is_the_text_from_its_decoder() {
         let text = String::from("[COVERAGE] the build made no executable of a test.");
         let error = Error::TestBuild { text };
 
@@ -245,7 +245,7 @@ mod tests {
     }
 
     #[test]
-    fn a_profile_tools_error_is_the_error_of_the_profile_tools() {
+    fn a_profile_tools_error_is_the_error_from_the_profile_tools() {
         let profile_tools_error = gates_coverage_core_profile_tools::Error::LibraryDirectoryAbsence;
         let error = Error::from(profile_tools_error);
 
@@ -256,7 +256,7 @@ mod tests {
     }
 
     #[test]
-    fn a_profile_absence_says_that_the_build_was_not_instrumented() {
+    fn a_profile_absence_states_that_the_build_was_not_instrumented() {
         let error = Error::ProfileAbsence;
 
         let text = error.to_string();
@@ -296,7 +296,7 @@ mod tests {
     }
 
     #[test]
-    fn a_source_that_cannot_be_read_names_its_path_and_the_error_of_the_reader() {
+    fn an_unreadable_source_names_its_path_and_the_reader_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let reader_error_text = "permission denied";
@@ -313,7 +313,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_that_cannot_be_read_names_its_path_and_the_error_of_the_reader() {
+    fn an_unreadable_report_names_its_path_and_the_reader_error() {
         let path_text = "target/moon/coverage/harbor.json";
         let path = PathBuf::from(path_text);
         let reader_error_text = "entity not found";
@@ -330,7 +330,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_the_decoder_refuses_and_a_source_that_is_no_rust_are_the_texts_of_their_errors() {
+    fn a_report_the_decoder_refuses_and_a_source_that_is_no_rust_are_their_error_texts() {
         let report_text = String::from("[COVERAGE] the report is no export of llvm-cov.");
         let syntax_text = String::from(
             "[COVERAGE] crates/harbor/src/lib.rs:1:13: the source is not valid Rust: unexpected token.",

@@ -18,7 +18,7 @@ impl GatesCoverageCoreCompilerContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Compiler"];
-            let definition = "The crate gates_coverage_core_compiler, the crate of the domain of the coverage that holds the compiler, which composes the invocation that names its library.";
+            let definition = "The crate gates_coverage_core_compiler, the crate of the domain of the coverage that contains the compiler, which composes the invocation that names its library.";
             TermText::new(spelling, definition)
         },
         {
@@ -28,7 +28,7 @@ impl GatesCoverageCoreCompilerContext {
         },
         {
             let spelling: &[&str] = &["Compiler"];
-            let definition = "The compiler of Rust, rustc, which names the directory of its library, beside which the profile tools lie.";
+            let definition = "The compiler of Rust, rustc, which names the directory of its library, beside which the profile tools are located.";
             TermText::new(spelling, definition)
         },
         {
@@ -67,7 +67,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_compiler_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_compiler_context_is_a_term() {
         let gates_coverage_core_compiler_context = GatesCoverageCoreCompilerContext;
 
         let context = Context::try_from(gates_coverage_core_compiler_context);

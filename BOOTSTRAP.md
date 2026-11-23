@@ -3,8 +3,8 @@
 The playbook for an agent that starts a new repository from this template. `$TEMPLATE` is this
 directory, `$TARGET` the new repository.
 
-`seed/` is a complete repository whose `moon ci --downstream deep --include-relations` and `nix flake check` are green as it stands. It
-is named Harbor, so it can be built and checked as it is; Phase 1 renames it. It holds every gate,
+`seed/` is a complete repository whose `moon ci --downstream deep --include-relations` and `nix flake check` are green as it is. It
+is named Harbor, so it can be built and checked as it is; Phase 1 renames it. It contains every gate,
 the dev shell, the building blocks of domain driven design, the repository in memory and the tools
 of the vocabulary and the coverage, and no product.
 
@@ -100,7 +100,7 @@ of the vocabulary and the three quick gates of `CLAUDE.md`. The lead runs `moon 
    prints when it refuses" of `docs/GATES.md` with the output of your own product.
 3. Prove the commit hook with a message it refuses: `git commit --message "start"`.
 4. Hand the first commit to the owner: `feat: start <project> with its harness`. The owner may sign
-   commits with a hardware key, and the hook refuses a trailer, so the message carries none. The
+   commits with a hardware key, and the hook refuses a trailer, so the message has none. The
    hook is installed through `git config hook.<name>.event`, which needs git 2.54 or newer.
 5. `.github/workflows/ci.yml` runs `moon ci --downstream deep --include-relations` on a self-hosted runner with `fetch-depth: 0` and the
    cache of moon. Registering the runner is the owner's.
@@ -113,13 +113,13 @@ Lift these from `~/.local/src/duskrequiem` only when the product needs them:
 |---|---|
 | checks for the browser, for Cargo features and for other targets | the generators `browserChecks`, `featureChecks` and `compilationChecks` of `nix/flake/checks/default.nix`, the check `compilation`, and the tasks `cargo/build/browser`, `cargo/feature/<feature>` and `cargo/compilation/<target>` of the crates that use them |
 | static executables for musl | `nix/lib/static_link_environment`, the packages `static_executables`, `memory_functions`, `library_bridge` and `solo`, the root task `cargo/build/static`, `docs/TOOLCHAIN.md` "Static Linux" |
-| the one module that may hold `unsafe` | the check `unsafe-code` names it; it is a decision of the owner |
+| the one module that may contain `unsafe` | the check `unsafe-code` names it; it is a decision of the owner |
 | Python scripts | the check `python`, the rules of Python in `docs/STYLE.md` |
 
 ## What the owner decides, and nothing else does
 
 - every name of a directory, a crate and a term of a vocabulary
-- every exception to a rule of `docs/STYLE.md`, such as a module that may hold `unsafe`
+- every exception to a rule of `docs/STYLE.md`, such as a module that may contain `unsafe`
 - the families of the stack and their tag relationships
 - a noun that ends in -ing or -ed and joins the nouns of `participle`
 - the real path and the performance target

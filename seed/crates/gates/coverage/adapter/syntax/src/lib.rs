@@ -83,7 +83,7 @@ mod tests {
     }
 
     #[test]
-    fn the_test_module_a_test_attribute_stands_on_runs_from_the_attribute_to_its_closing_brace() {
+    fn the_test_module_under_a_test_attribute_spans_from_the_attribute_to_its_closing_brace() {
         let text = r#"struct Treasure;
 #[cfg(test)]
 mod tests {
@@ -221,7 +221,7 @@ mod tests {} */
     }
 
     #[test]
-    fn a_sequence_of_tokens_that_is_no_item_is_an_error() {
+    fn a_token_sequence_that_is_no_item_is_an_error() {
         let text = "struct Harbor; 1";
         let source = fixture::source_factory(text);
         let syntax = Syntax;

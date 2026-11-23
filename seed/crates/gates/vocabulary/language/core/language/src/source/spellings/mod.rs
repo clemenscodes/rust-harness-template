@@ -71,7 +71,7 @@ mod tests {
     }
 
     #[test]
-    fn a_spelling_one_source_spells_is_accepted() {
+    fn a_spelling_a_single_source_spells_is_accepted() {
         let source_spellings = fixture::source_spellings_factory();
         let spelling_texts: &[&str] = &["Treasure"];
         let spelling = Spelling::try_from(spelling_texts).unwrap();

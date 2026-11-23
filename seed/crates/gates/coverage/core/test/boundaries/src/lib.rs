@@ -83,7 +83,7 @@ mod tests {
     }
 
     #[test]
-    fn a_span_in_a_test_module_of_its_source_lies_in_the_test_module() {
+    fn a_span_inside_a_test_module_in_its_source_belongs_to_the_test_module() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let opening_line: usize = 7;
@@ -103,7 +103,7 @@ mod tests {
     }
 
     #[test]
-    fn a_span_outside_every_test_module_of_its_source_lies_in_production() {
+    fn a_span_outside_every_test_module_in_its_source_belongs_to_production() {
         let test_boundary = test_boundary::tests::fixture::test_boundary_factory();
         let test_boundary_sequence = [test_boundary];
         let test_boundaries = TestBoundaries::from_iter(test_boundary_sequence);
@@ -117,7 +117,7 @@ mod tests {
     }
 
     #[test]
-    fn a_span_of_a_source_without_a_test_boundary_lies_in_production() {
+    fn a_span_in_a_source_without_a_test_boundary_belongs_to_production() {
         let test_boundaries = TestBoundaries::default();
         let start_line: usize = 3;
         let span = fixture::span_factory(start_line);

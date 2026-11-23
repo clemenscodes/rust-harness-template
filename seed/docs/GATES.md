@@ -2,7 +2,7 @@
 
 Every gate is a task of moon, and `moon ci --downstream deep --include-relations` is the gate of the
 tree. Only its exit code says whether the tree is green: no single crate, no single gate and no run
-of tests stands in for it. It runs locally in the dev shell and on every push to `main` and every
+of tests replaces it. It runs locally in the dev shell and on every push to `main` and every
 pull request through `.github/workflows/ci.yml`:
 
 ```
@@ -68,7 +68,7 @@ that crate and runs `target/moon/crate/release/<program>`, which Cargo builds in
 `nix build` of the package, which builds every crate again on every change. A task names the
 environment of its command in its `env`, never inline in the command.
 
-The environment the tests of a crate need stands in the `env` of its tasks in its `moon.yml`, and is
+The environment the tests of a crate need is set in the `env` of its tasks in its `moon.yml`, and is
 the environment its `nix/default.nix` names in its attribute `check`. An end-to-end crate names
 `endToEnd = true` there, is left out by the `default-filter` of `.config/nextest.toml`, and runs
 under the runner its check names.
@@ -78,11 +78,12 @@ under the runner its check names.
 The message of a commit is judged when the commit is made, by the hook `commit-msg`. The dev shell
 installs the package `commit_gate` as that hook. It refuses a subject that is no Conventional Commit
 of the types `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`
-and `test`, and a message that carries a trailer.
+and `test`, a message that has a trailer, and a message that contains a word
+`nix/flake/checks/word/refused_forms.txt` lists.
 
 ## The tags
 
-Every crate carries the tag of its layer, which the check `layer` derives from its path:
+Every crate has the tag of its layer, which the check `layer` derives from its path:
 
 | Tag | Crates |
 |---|---|
@@ -130,13 +131,13 @@ A family of the stack never admits the tag of a product. The dependencies of the
 | `nix/build/shell` | a shell script shellcheck refuses |
 | `<crate>:cargo/crate` | a crate that does not build, and a test of it that fails |
 | `<crate>:cargo/vocabulary` | an identifier not made, without a gap, of whole terms of its languages: its own context, the contexts of its path dependencies, the foreign languages its manifest names, and Rust; a comment; a test attribute anywhere but in front of the test module at the bottom; an identifier with digits or letters outside ASCII. A name the code declares, a binding, a field or an item, passes only on the terms of the contexts; a name a foreign language lists may be used but not declared again, so a parameter `runtime` needs the term `Runtime` |
-| `<crate>:cargo/coverage` | a region of production code that no test reaches; `src/main.rs` and the test module are not judged. Only the regions under the `src` of the crate count: the measurement hands `llvm-cov export` that directory, and where none of its sources holds a region, `llvm-cov` exports every file the tests reach instead, so the measurement then writes the empty report |
+| `<crate>:cargo/coverage` | a region of production code that no test reaches; `src/main.rs` and the test module are not judged. Only the regions under the `src` of the crate count: the measurement hands `llvm-cov export` that directory, and where none of its sources contains a region, `llvm-cov` exports every file the tests reach instead, so the measurement then writes the empty report |
 | `nix/build/ubiquitous-language` | a book `docs/UBIQUITOUS_LANGUAGE.md` that differs from what the vocabulary prints, a crate with a context and no book, a context that names no crate |
 | `nix/build/participle` | a term whose head, its last word, is a participle, the nouns of its list excepted; a noun of a product that ends in -ing or -ed, such as `Posting`, joins that list with a dated decision of the owner |
 | `nix/build/unused-term` | a term no package name and no identifier of production code spells |
 | `nix/build/sibling` | two sibling directories, crates or modules whose names begin with the same word |
 | `nix/build/verb` | a function named for a thing whose body is no getter |
-| `nix/build/word` | a name that holds a word `docs/STYLE.md` refuses, in Rust, Nix and shell, prose and test names excepted |
+| `nix/build/word` | in every file of the tree, a text or a name that contains a word `nix/flake/checks/word/refused_forms.txt` lists, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
 | `nix/build/signature` | an `as` cast outside `From` or `TryFrom`, a function that returns a `Result` and is not named `try_`, a numeric literal with a suffix or underscores, lower-case hexadecimal |
 | `nix/build/interface` | a glob import, a `pub use` past its own child, a `pub use` of another crate's item, a second publication of what a child published |
 | `nix/build/test` | a source that starts a program in a crate that is not end-to-end, a unit-tested source that names a library behind infrastructure, an end-to-end crate nextest's default filter leaves in, a file under `tests` outside `tests/assets`, a decision inside a `src/main.rs` |
@@ -151,13 +152,13 @@ A family of the stack never admits the tag of a product. The dependencies of the
 ## What each gate prints when it refuses
 
 Every gate has failed once on purpose, on a throwaway change that was taken back at once, and its
-output stands here, so a reader knows a refusal on sight. The outputs below were recorded on the
+output is recorded here, so a reader knows a refusal on sight. The outputs below were recorded on the
 example product `ledger` of the harness template, so their paths name its crates. Add a section
 for every gate when it is wired.
 
 ### `nix/build/format`
 
-Broken by `nix/probe/default.nix` holding `probe   =   1;`.
+Broken by `nix/probe/default.nix` containing `probe   =   1;`.
 
 ```
 ERRO file has changed path=nix/probe/default.nix prev_size=21 prev_mod_time="1970-01-01 00:00:01 +0000 UTC" current_size=17 current_mod_time="2026-11-17 13:59:36 +0000 UTC"
@@ -169,7 +170,7 @@ Error: unexpected changes detected, --fail-on-change is enabled
 
 ### `nix/build/statix`
 
-Broken by `nix/probe/default.nix` holding `{ probe }: { probe = probe; }`.
+Broken by `nix/probe/default.nix` containing `{ probe }: { probe = probe; }`.
 
 ```
 [03] Warning: Assignment instead of inherit
@@ -183,7 +184,7 @@ Broken by `nix/probe/default.nix` holding `{ probe }: { probe = probe; }`.
 
 ### `nix/build/deadnix`
 
-Broken by `nix/probe/default.nix` holding `{ probe, rest }: probe`.
+Broken by `nix/probe/default.nix` containing `{ probe, rest }: probe`.
 
 ```
 Warning: Unused declarations were found.
@@ -194,7 +195,7 @@ Warning: Unused declarations were found.
 
 ### `nix/build/comment`
 
-Broken by `nix/probe/default.nix` holding `# probe`.
+Broken by `nix/probe/default.nix` containing `# probe`.
 
 ```
 ./nix/probe/default.nix:1:# probe
@@ -295,10 +296,9 @@ Diff in /build/rustfmt/crates/products/ledger/core/amount/src/lib.rs:31:
 Broken by a value named `found`.
 
 ```
-[WORD] word reads the names of every source under `crates`, of every manifest, of the Nix and of the shell.
-[WORD] ./crates/products/ledger/core/amount/src/lib.rs:33:13: `found` holds a word that names nothing. State what the value is.
-[WORD] 1 names hold a word this repository does not admit, as docs/STYLE.md states.
-[WORD] the gate reads names and leaves prose alone: a document, a string, a definition and the sentence of a test.
+[WORD] word reads every word of every file, and the names of every source under `crates`, of every manifest, of the Nix and of the shell.
+[WORD] ./crates/products/ledger/core/amount/src/lib.rs:33:13: `found` contains a word that names nothing. State what the value is.
+[WORD] 1 names contain a word this repository does not admit, as docs/STYLE.md states.
 ```
 
 ### `nix/build/signature`
@@ -319,7 +319,7 @@ Broken by `pub use stack_domain_driven_design_core::value_object::ValueObject;` 
 ```
 [INTERFACE] interface reads the production code of every source under `crates`.
 [INTERFACE] ./crates/products/ledger/core/amount/src/lib.rs:1:5: `stack_domain_driven_design_core::value_object::ValueObject` reaches past the own child of this module.
-[INTERFACE] 1 imports break the interface of a layer: a layer publishes its own children once, passes on nothing another crate or module holds, and no import is a glob.
+[INTERFACE] 1 imports break the interface of a layer: a layer publishes its own children once, passes on nothing another crate or module contains, and no import is a glob.
 ```
 
 ### `nix/build/test`
@@ -327,7 +327,7 @@ Broken by `pub use stack_domain_driven_design_core::value_object::ValueObject;` 
 Broken by a file `tests/probe.rs` in `products_ledger_core_amount`.
 
 ```
-[TEST] a test lives inline in the source it proves, and the directory `tests` holds only `tests/assets`.
+[TEST] a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets`.
 ./crates/products/ledger/core/amount/tests/probe.rs
 [TEST] test reads the production code of 3 programs.
 ```
@@ -404,7 +404,7 @@ Broken by the page of the name taken out of the summary of `products_ledger_core
 
 ### `nix/build/shell`
 
-Broken by a script `.claude/hooks/probe.sh` holding `echo $1`.
+Broken by a script `.claude/hooks/probe.sh` containing `echo $1`.
 
 ```
 In ./.claude/hooks/probe.sh line 2:

@@ -47,7 +47,7 @@ mod tests {
     use std::error::Error as _;
 
     #[test]
-    fn a_path_that_is_the_directory_of_no_context_is_named_in_the_error() {
+    fn a_path_that_is_no_context_directory_is_named_in_the_error() {
         let path_text = "crates/nowhere";
         let path = PathBuf::from(path_text);
         let error = Error::Context { path };
@@ -59,7 +59,7 @@ mod tests {
     }
 
     #[test]
-    fn languages_state_the_error_of_a_language() {
+    fn languages_state_the_error_from_a_language() {
         const TERM_TEXT: language::TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "A thing.";
@@ -76,7 +76,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_an_error_of_a_language_is_that_error() {
+    fn the_source_for_a_language_error_is_that_language_error() {
         const TERM_TEXT: language::TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "A thing.";
@@ -96,7 +96,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_context_has_no_source() {
+    fn a_context_error_has_no_source() {
         let path_text = "crates/nowhere";
         let path = PathBuf::from(path_text);
         let error = Error::Context { path };

@@ -90,7 +90,7 @@ mod tests {
     }
 
     #[test]
-    fn a_captured_invocation_yields_the_output_of_its_program() {
+    fn a_captured_invocation_yields_its_program_output() {
         let argument_texts = ["--print", "crate-name", "src/lib.rs"];
         let stream = Stream::Capture;
         let invocation = fixture::compiler_invocation_factory(&argument_texts, stream);

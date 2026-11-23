@@ -54,7 +54,7 @@ mod tests {
     }
 
     #[test]
-    fn every_error_of_a_judgment_reaches_the_errors_and_is_an_error() {
+    fn every_judgment_error_reaches_the_errors_and_is_an_error() {
         let judgment_outcome = helper::judgment_errors();
         let mut errors: Vec<u8> = Vec::new();
         let judgment = Judgment::from(&mut errors);

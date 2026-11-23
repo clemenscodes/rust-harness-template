@@ -34,7 +34,7 @@ from `stack_domain_driven_design_core`. A layer marker alone is never enough.
 | the creation of a whole with its invariants | `Factory` |
 | a rule that accepts or refuses a candidate | `Specification`, combined with `&`, `\|` and `!` |
 | something that happened in the domain | `DomainEvent`; the reaction of the domain to it is a `Policy` |
-| a use case that changes state | a `Command`, carried by a `Dispatch` and run by a `Service` or `SynchronousService`, or by a `CommandHandler` |
+| a use case that changes state | a `Command`, sent in a `Dispatch` and run by a `Service` or `SynchronousService`, or by a `CommandHandler` |
 | a use case that only reads | a `Query` with its `QueryHandler` |
 | a reaction of the application to an event | an `EventHandler`; events travel over an `EventBus` and are kept in an `EventStore`, both driven ports |
 | a flow over several aggregates | a `Saga`; the changes that commit together are a `WorkUnit` |
@@ -46,16 +46,16 @@ A type that is one of these and does not implement its trait is a defect.
 
 ## The kinds of crates
 
-`crates` holds three kinds of things, each in a directory of its own, so every child of a directory
+`crates` contains three kinds of things, each in a directory of its own, so every child of a directory
 is the same kind of thing as its siblings:
 
-| Directory | What it holds |
+| Directory | What it contains |
 |---|---|
-| `crates/stack` | the technology every product is built from, each family standing on its own and knowing no product; `domain_driven_design` is always one of them |
+| `crates/stack` | the technology every product is built from, each family independent and knowing no product; `domain_driven_design` is always one of them |
 | `crates/products` | the products, each composed from the stack |
 | `crates/gates` | what checks the code and refuses it: `vocabulary` and `coverage` |
 
-A crate is named for its full path, so the crates carry `stack_`, `products_` and `gates_` in front.
+A crate is named for its full path, so the crates have `stack_`, `products_` and `gates_` in front.
 
 ## The shape of every family
 
@@ -65,16 +65,16 @@ Every family of crates has the same shape:
   concept of a core is a crate of its own, named for its path, its concept in its `lib.rs`,
   publishing only its ports and what crosses them, and reaching only the concepts before it. A
   concept that only one other concept uses stays inside it as a module.
-- **`application` is one library, one crate.** It holds only the use cases, each built from the
+- **`application` is one library, one crate.** It contains only the use cases, each built from the
   core. Its `lib.rs` publishes only its ports and types of its own, and its parts are private
   modules. It is never a bare anti-corruption layer that only passes types along: it implements its
   use cases. Each use case takes the driven ports it needs, runs its steps built from the core, and
   gives back an outcome in the application's own language. Every order of steps, decision, loop or
   composition of concepts of the core found in a presentation or an adapter is a use case and
   belongs to the application.
-- **`adapter` holds the adapters**, each a crate beneath the directory named for the port it fills,
+- **`adapter` contains the adapters**, each a crate beneath the directory named for the port it fills,
   `adapter/<port>/<tool>`.
-- **`presentation` holds the programs**, each running the application in one setting. A presentation
+- **`presentation` contains the programs**, each running the application in one setting. A presentation
   is always a program and a library is never a presentation. A library that serves a program, such
   as a composition of ports, is an adapter. No presentation reaches another presentation, and a
   presentation reaches the application of its family and the adapters it composes, never a crate of
@@ -87,7 +87,7 @@ needs an exception changes its tree, never this rule.
 
 ## The domain is its model and nothing else
 
-A crate of the domain holds data types, structures, enums, the rules of the business and its ports.
+A crate of the domain contains data types, structures, enums, the rules of the business and its ports.
 It does no IO and keeps no state between two calls. What it knows arrives as an input and leaves as
 an output, and the same inputs yield the same output every time. So a test of the domain needs no
 world, and every line of the domain is read through by its tests.
@@ -95,9 +95,9 @@ world, and every line of the domain is read through by its tests.
 ## State lives in the infrastructure
 
 The program avoids state wherever a value can be computed or read again instead. Where state is
-unavoidable, it is held by an adapter behind a port, and the domain only computes the next state
+unavoidable, an adapter keeps it behind a port, and the domain only computes the next state
 from the current one. Shared state is owned by exactly one adapter, an actor, and reached through
-messages or a database, never through a lock a caller holds.
+messages or a database, never through a lock a caller acquires.
 
 ## Many threads from the first day
 
@@ -110,7 +110,7 @@ a program whose throughput one thread caps while the other cores idle has a defe
 No crate outside an adapter names a technology. A second tool for the same port is a second adapter
 beside the first, and no caller changes.
 
-The async runtime is the one exception, because everything asynchronous stands on it. It appears
+The async runtime is the one exception, because everything asynchronous builds on it. It appears
 only in adapters and in the `main` that composes a program. The domain and the application know only
 `Future`.
 
@@ -125,9 +125,9 @@ its path below the directory of its port. In the code the adapter is named for t
 lives in the `lib.rs` of its crate, because the crate already says which adapter it is.
 
 A program composes its adapters. A composition is a trait whose associated types name the adapter of
-every port, one trait for every concern, so a composition is a list of types and holds no code.
+every port, one trait for every concern, so a composition is a list of types and contains no code.
 Every adapter starts itself from what it needs, through a `From` or a `TryFrom` of its own
-configuration type, of the runtime it runs on, of both, or of `()`. No core holds the configuration
+configuration type, of the runtime it runs on, of both, or of `()`. No core contains the configuration
 of an adapter.
 
 The command line is a presentation: only a program declares arguments, with clap, and turns them
@@ -139,9 +139,9 @@ against the real thing in its own end-to-end tests.
 ## A feature is an adapter
 
 Only a program declares Cargo features, and every feature takes one adapter into the composition of
-that program. No library holds a feature or a `#[cfg(feature = ...)]`, so every library is always
+that program. No library declares a feature or a `#[cfg(feature = ...)]`, so every library is always
 compiled and tested whole. A capability a release leaves out is an adapter of a port, never a branch
-inside the code that holds the port.
+inside the code that contains the port.
 
 ## Every product runs headless
 
@@ -152,7 +152,7 @@ exactly as the real program does. A change of what a person sees still lives the
 ## Who knows whom
 
 The tag relationships of moon in `.moon/workspace.yml` enforce who knows whom, and `docs/GATES.md`
-lists them with an edge each refuses. Every crate carries the tag of its layer and the tag of its
+lists them with an edge each refuses. Every crate has the tag of its layer and the tag of its
 family, and the tags of the families encode only what the layers cannot. A product knows the
 families of the stack it composes, and no family of the stack knows a product, so a second product
 reuses the stack unchanged.

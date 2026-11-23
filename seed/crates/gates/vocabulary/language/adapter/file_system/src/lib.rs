@@ -248,7 +248,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_the_file_system_replaces_holds_the_text_put_into_it() {
+    fn a_file_the_file_system_replaces_contains_the_text_put_into_it() {
         let file_system = FileSystem;
         let directory_text = "language-replacement";
         let directory = fixture::directory_factory(directory_text);
@@ -271,7 +271,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_the_file_system_replaces_twice_holds_what_came_last() {
+    fn a_file_the_file_system_replaces_twice_contains_the_newest_text() {
         let file_system = FileSystem;
         let directory_text = "language-second-replacement";
         let directory = fixture::directory_factory(directory_text);
@@ -295,7 +295,7 @@ mod tests {
     }
 
     #[test]
-    fn the_temporary_path_of_a_file_is_beside_the_file() {
+    fn the_temporary_path_for_a_file_is_beside_the_file() {
         let file_system = FileSystem;
         let path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
         let path = Path::new(path_text);
@@ -308,7 +308,7 @@ mod tests {
     }
 
     #[test]
-    fn a_directory_in_the_place_of_a_temporary_file_is_an_error() {
+    fn a_directory_where_the_temporary_file_belongs_is_an_error() {
         let file_system = FileSystem;
         let directory_text = "language-blocked-creation";
         let directory = fixture::directory_factory(directory_text);
@@ -332,7 +332,7 @@ mod tests {
     }
 
     #[test]
-    fn a_replacement_over_a_directory_is_an_error() {
+    fn a_replacement_onto_a_directory_is_an_error() {
         let file_system = FileSystem;
         let directory_text = "language-blocked-replacement";
         let directory = fixture::directory_factory(directory_text);

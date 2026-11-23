@@ -89,8 +89,8 @@ impl GatesVocabularyLanguageAdapterCommandLineContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Report", "Production", "Tokens"];
-            let definition = "To write the production tokens of the sources to the report, one token on a line, so a gate reads the names and the signs of the code and no text of it.";
+            let spelling: &[&str] = &["Report", "Tokens"];
+            let definition = "To write the tokens of the sources to the report, one token on a line, so a gate reads the names and the signs of the code and no text of it.";
             TermText::new(spelling, definition)
         },
         {
@@ -105,7 +105,7 @@ impl GatesVocabularyLanguageAdapterCommandLineContext {
         },
         {
             let spelling: &[&str] = &["Examine", "Session"];
-            let definition = "To examine the paths of a session that publishes no book: to report their production tokens, or to judge them.";
+            let definition = "To examine the paths of a session that publishes no book: to report their tokens, or to judge them.";
             TermText::new(spelling, definition)
         },
         {
@@ -164,7 +164,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_adapter_command_line_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_adapter_command_line_context_is_a_term() {
         let gates_vocabulary_language_adapter_command_line_context = GatesVocabularyLanguageAdapterCommandLineContext;
 
         let context = Context::try_from(gates_vocabulary_language_adapter_command_line_context);

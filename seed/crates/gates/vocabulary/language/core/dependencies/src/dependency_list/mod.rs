@@ -130,7 +130,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dependency_of_another_name_than_the_workspace_names_leads_nowhere() {
+    fn a_dependency_with_a_name_the_workspace_does_not_name_leads_nowhere() {
         let foreign_name_text = "ship";
         let crate_path_text = "crates/lighthouse";
         let foreign_name_entry = entry_fixture::foreign_name_entry_factory(foreign_name_text);
@@ -148,7 +148,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dependency_list_of_paths_names_no_foreign_name() {
+    fn a_dependency_list_with_only_paths_names_no_foreign_name() {
         let crate_path_text = "crates/ship";
         let crate_path = PathBuf::from(crate_path_text);
         let path_list = [crate_path];
@@ -161,7 +161,7 @@ mod tests {
     }
 
     #[test]
-    fn two_joined_dependency_lists_hold_the_foreign_names_and_the_paths_of_both() {
+    fn two_joined_dependency_lists_contain_the_foreign_names_and_the_paths_from_both() {
         let foreign_name_text = "syn";
         let crate_path_text = "crates/ship";
         let foreign_name_entry = entry_fixture::foreign_name_entry_factory(foreign_name_text);

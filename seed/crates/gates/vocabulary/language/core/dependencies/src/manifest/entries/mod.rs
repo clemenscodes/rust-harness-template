@@ -100,7 +100,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_entries_yield_the_entry_of_a_foreign_name() {
+    fn the_entries_yield_the_entry_for_a_foreign_name() {
         let parser_name_text = "syn";
         let decoder_name_text = "toml";
         let parser_entry = fixture::foreign_name_entry_factory(parser_name_text);
@@ -117,7 +117,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_second_entry_of_one_foreign_name_is_an_error() {
+    fn a_second_entry_for_the_same_foreign_name_is_an_error() {
         let foreign_name_text = "language";
         let foreign_name_entry = fixture::foreign_name_entry_factory(foreign_name_text);
         let crate_path_text = "crates/language";
@@ -133,7 +133,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_entries_of_a_directory_lead_to_their_paths_inside_that_directory() {
+    fn the_entries_in_a_directory_lead_to_their_paths_inside_that_directory() {
         let crate_path_text = "crates/language";
         let directory_text = "/workspace";
         let path_entry = fixture::path_entry_factory(crate_path_text);

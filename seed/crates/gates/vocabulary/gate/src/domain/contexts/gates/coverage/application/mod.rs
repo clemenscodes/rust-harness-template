@@ -18,7 +18,7 @@ impl GatesCoverageApplicationContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Select", "Export"];
-            let definition = "To keep the export of a measurement where it holds a region of the source directory of its test build, and to put the empty export in its place where it holds none.";
+            let definition = "To keep the export of a measurement where it contains a region of the source directory of its test build, and to put the empty export in its place where it contains none.";
             TermText::new(spelling, definition)
         },
         {
@@ -33,7 +33,7 @@ impl GatesCoverageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Export"];
-            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, holding the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which carries the error of serde_json.";
+            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, with the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which contains the error of serde_json.";
             TermText::new(spelling, definition)
         },
         {
@@ -43,7 +43,7 @@ impl GatesCoverageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Syntax"];
-            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and carries the error of syn, and the error of the gate that carries that error of the parser.";
+            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser.";
             TermText::new(spelling, definition)
         },
         {
@@ -153,7 +153,7 @@ impl GatesCoverageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Instrumentation", "Variable", "Name"];
-            let definition = "The name CARGO_BUILD_RUSTFLAGS of the variable that carries the instrumentation.";
+            let definition = "The name CARGO_BUILD_RUSTFLAGS of the variable that contains the instrumentation.";
             TermText::new(spelling, definition)
         },
         {
@@ -233,7 +233,7 @@ impl GatesCoverageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Gap", "Count"];
-            let definition = "How many gaps the gaps of a report hold, 0 for the outcome success.";
+            let definition = "How many gaps the gaps of a report contain, 0 for the outcome success.";
             TermText::new(spelling, definition)
         },
         {
@@ -258,7 +258,7 @@ impl GatesCoverageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Application"];
-            let definition = "The layer of the coverage that holds its use cases, the judgment of a report by the gate and the measurement of a package, and their outcome.";
+            let definition = "The layer of the coverage that contains its use cases, the judgment of a report by the gate and the measurement of a package, and their outcome.";
             TermText::new(spelling, definition)
         },
         {
@@ -337,7 +337,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_application_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_application_context_is_a_term() {
         let gates_coverage_application_context = GatesCoverageApplicationContext;
 
         let context = Context::try_from(gates_coverage_application_context);

@@ -38,7 +38,7 @@ impl ProductsLedgerCoreAccountContext {
         },
         {
             let spelling: &[&str] = &["Balance"];
-            let definition = "The amount an account holds: the sum of every amount posted to it.";
+            let definition = "The amount in an account: the sum of every amount posted to it.";
             TermText::new(spelling, definition)
         },
         {
@@ -77,7 +77,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_products_ledger_core_account_context_is_a_term() {
+    fn every_definition_in_the_products_ledger_core_account_context_is_a_term() {
         let context = ProductsLedgerCoreAccountContext;
 
         let outcome = Context::try_from(context);

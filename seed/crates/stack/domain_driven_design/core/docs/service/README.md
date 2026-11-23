@@ -1,6 +1,6 @@
 # The service
 
-A service holds no aggregate of its own. `Service::try_dispatch_command` takes one `Dispatch`,
+A service keeps no aggregate of its own. `Service::try_dispatch_command` takes one `Dispatch`,
 made by `Dispatch::from((identity, command))`, hands it to `try_change_aggregate` of its
 repository and returns the outcome of the command. The state lives in the adapter of the
 repository, and the adapter reads the aggregate, has the command compute the change and saves

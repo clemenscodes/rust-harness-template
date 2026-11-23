@@ -31,7 +31,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_position_below_one_names_its_line_and_its_column() {
+    fn an_invalid_position_names_its_line_and_its_column() {
         let line: usize = 0;
         let column: usize = 9;
         let error = Error::Position { line, column };

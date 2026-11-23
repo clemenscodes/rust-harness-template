@@ -34,7 +34,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn section_headers_with_the_coverage_mapping_of_an_elf_executable_are_its_presence() {
+    fn section_headers_with_the_coverage_mapping_in_an_elf_executable_are_its_presence() {
         let inspection_text = r#"/target/debug/deps/harbor-0a1b:	file format elf64-x86-64
 Sections:
 Idx Name               Size     VMA              Type
@@ -49,7 +49,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn section_headers_with_the_coverage_mapping_of_a_coff_executable_are_its_presence() {
+    fn section_headers_with_the_coverage_mapping_in_a_coff_executable_are_its_presence() {
         let inspection_text = r#"C:\target\debug\deps\harbor-0a1b.exe:	file format coff-x86-64
 Sections:
 Idx Name          Size     VMA              Type
@@ -63,7 +63,7 @@ Idx Name          Size     VMA              Type
     }
 
     #[test]
-    fn section_headers_of_an_executable_without_a_region_are_the_absence_of_its_mapping() {
+    fn section_headers_from_an_executable_without_a_region_are_a_mapping_absence() {
         let inspection_text = r#"/target/debug/deps/harbor-0a1b:	file format elf64-x86-64
 Sections:
 Idx Name               Size     VMA              Type
@@ -78,7 +78,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn an_empty_inspection_is_the_absence_of_a_mapping() {
+    fn an_empty_inspection_is_a_mapping_absence() {
         let inspection_output: &[u8] = &[];
 
         let mapping_presence = MappingPresence::from(inspection_output);

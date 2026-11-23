@@ -35,7 +35,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_success_leaves_the_status_of_a_success() {
+    fn a_success_leaves_the_success_status() {
         let outcome = Outcome::Success;
 
         let exit_code = ExitCode::from(outcome);
@@ -45,7 +45,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_leaves_the_status_of_a_failure() {
+    fn an_error_leaves_the_failure_status() {
         let outcome = Outcome::Error;
 
         let exit_code = ExitCode::from(outcome);
@@ -55,7 +55,7 @@ mod tests {
     }
 
     #[test]
-    fn a_measurement_that_wrote_its_report_is_a_success_and_one_that_failed_is_an_error() {
+    fn a_measurement_that_writes_its_report_is_a_success_and_a_failing_measurement_is_an_error() {
         let success_measurement = Ok(());
         let error_measurement = Err(Error::Words);
 

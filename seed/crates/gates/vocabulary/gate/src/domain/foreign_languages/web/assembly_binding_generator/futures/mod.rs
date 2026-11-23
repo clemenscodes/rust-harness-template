@@ -35,7 +35,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_name_of_web_assembly_binding_generator_futures_is_a_name() {
+    fn every_name_in_web_assembly_binding_generator_futures_is_a_name() {
         let web_assembly_binding_generator_futures = WebAssemblyBindingGeneratorFutures;
 
         let foreign_language = ForeignLanguage::try_from(web_assembly_binding_generator_futures);

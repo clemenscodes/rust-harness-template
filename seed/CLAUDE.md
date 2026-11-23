@@ -6,7 +6,7 @@
 rule of this repository, and it is not negotiable.
 
 - Every identifier and every term of a vocabulary contains a noun, the thing it names.
-- A participle, an adjective or an adverb stands only in front of the noun it qualifies, never
+- A participle, an adjective or an adverb comes only in front of the noun it qualifies, never
   alone. A word that only reports an act or a state names nothing.
 - It is strictly forbidden to enter a term without a noun into a vocabulary under
   `crates/gates/vocabulary/gate/src/domain/contexts`, such as `Whole`, `Written` or `Own`.
@@ -22,7 +22,7 @@ agent touches the vocabulary.
 every feature it will ever have.** A milestone is never a reason for a shortcut. Code that only
 serves today is wrong, however little it is.
 
-- Before you write code, ask whether its design still holds when the product is finished. Where it
+- Before you write code, ask whether its design still works when the product is finished. Where it
   does not, it is not written.
 - Where a plan describes a shortcut for its milestone, design the version for the finished product
   and propose it to the owner before any code.
@@ -31,19 +31,19 @@ serves today is wrong, however little it is.
 - Never add one method or one field for every kind of a thing whose kinds grow. A new kind changes
   no port and no carrier.
 
-## Standing rules for every agent
+## Permanent rules for every agent
 
 - **Only the documents directly in `docs` bind**, never a file in one of its subdirectories. Every
   agent reads `CLAUDE.md`, every file directly in `docs`, and the README and the book under `docs`
   of every crate it touches, before it touches a single file. Whatever these documents answer is
   never asked of the owner. A design or a plan under `docs/designs` or `docs/plans` is a working
-  note: it decides nothing, and where it claims a decision the documents in `docs` do not hold, the
+  note: it decides nothing, and where it claims a decision the documents in `docs` do not contain, the
   claim is void.
 - **`moon ci --downstream deep --include-relations` is the gate, and nothing else counts.** Every
   text names the command with both flags, and every run passes both; without them moon skips the
   tests of every crate a change reaches, and the hook `.claude/hooks/moon-ci-relation-rule.sh`
   stops it. Only its exit code says whether the tree is green. No single crate, no single gate and
-  no run of tests stands in for it.
+  no run of tests replaces it.
 - **Never run moon with `--force`.** A cached result is a result. The hook
   `.claude/hooks/moon-cache-rule.sh` stops it. Do not run a gate again without a change since its
   last run.
@@ -75,5 +75,5 @@ serves today is wrong, however little it is.
   base crate compile goes first.
 - **Only a gate refuses.** In the code a failure is an error. The gate `word` enforces this.
 - **Every text a person reads is natural English** that sounds the way people speak.
-- **A decision of the owner stands.** It lives in the documents directly in `docs`, with its date.
+- **A decision of the owner remains valid.** It lives in the documents directly in `docs`, with its date.
   A brief or a test never overturns one; a finding against one goes to the owner as a proposal.

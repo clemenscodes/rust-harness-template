@@ -65,7 +65,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_the_repository_shows_the_error_it_carries() {
+    fn a_repository_error_shows_the_error_it_contains() {
         let repository_error = "the disk is full";
         let error: Error<u32, &str> = Error::Repository {
             error: repository_error,
@@ -78,7 +78,7 @@ mod tests {
     }
 
     #[test]
-    fn the_error_of_a_repository_converts_into_a_service_error_that_is_an_error() {
+    fn a_repository_error_converts_into_a_service_error_that_is_an_error() {
         let repository_error = "the disk is full";
 
         let error: Error<u32, &str> = Error::from(repository_error);

@@ -7,7 +7,7 @@ tool_vocabulary --tokens crates
 tool_vocabulary --book
 ```
 
-The first form judges the sources passed to it, where a directory stands for every Rust file under
+The first form judges the sources passed to it, where a directory covers every Rust file under
 it, and names every occurrence of an identifier
 that is not made, without a gap, of whole terms of their languages, with its line and its column.
 In the production code of a source a name the code declares has to be spelled by the terms of its

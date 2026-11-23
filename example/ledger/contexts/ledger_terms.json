@@ -10,7 +10,7 @@
     ],
     [
       "Minor Unit Count",
-      "The count of the minor units of a currency, such as cents, an amount holds."
+      "The count of the minor units of a currency, such as cents, in an amount."
     ],
     [
       "Addend",
@@ -44,7 +44,7 @@
     ],
     [
       "Balance",
-      "The amount an account holds: the sum of every amount posted to it."
+      "The amount in an account: the sum of every amount posted to it."
     ],
     [
       "Post Amount",

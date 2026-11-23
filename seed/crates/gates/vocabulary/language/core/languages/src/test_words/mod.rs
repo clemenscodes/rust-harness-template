@@ -68,7 +68,7 @@ mod tests {
     }
 
     #[test]
-    fn the_test_words_spell_the_identifiers_a_test_module_declares_of_them() {
+    fn the_test_words_spell_the_identifiers_a_test_module_declares_from_them() {
         let test_words = TestWords::from(());
         let declaration_texts: &[&str] = &[
             "tests",

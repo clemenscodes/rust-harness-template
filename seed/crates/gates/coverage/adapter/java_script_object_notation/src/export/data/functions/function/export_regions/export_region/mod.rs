@@ -119,7 +119,7 @@ mod tests {
     }
 
     #[test]
-    fn an_export_region_is_a_region_of_the_filename_of_its_file_index() {
+    fn an_export_region_is_a_region_in_the_file_its_file_index_names() {
         let text = "[3, 1, 3, 2, 7, 0, 0, 0]";
         let export_region: ExportRegion = serde_json::from_str(text).unwrap();
         let filenames = fixture::filenames_factory();
@@ -134,7 +134,7 @@ mod tests {
     }
 
     #[test]
-    fn an_export_region_of_a_file_index_past_the_filenames_is_an_error() {
+    fn an_export_region_with_a_file_index_past_the_filenames_is_an_error() {
         let text = "[3, 1, 3, 2, 7, 1, 0, 0]";
         let export_region: ExportRegion = serde_json::from_str(text).unwrap();
         let filenames = fixture::filenames_factory();

@@ -8,8 +8,8 @@ the command that runs them, or `Error::Words`.
 The measurement creates a profile directory of its own beside the report, compiles the tests
 instrumented and decodes their executables, runs the tests, locates the profile tools beside the
 library of the compiler, inspects the executables for a coverage mapping, merges and exports the
-profiles where there is one, keeps the export where it holds a region of the sources of the crate and
-writes the empty export in its place where it holds none, as `SourcePresence` of
+profiles where there is one, keeps the export where it contains a region of the sources of the crate and
+writes the empty export in its place where it contains none, as `SourcePresence` of
 `gates_coverage_core_report` decides, removes the profile directory whatever happened, and writes the report
 file. Every step that fails is an `Error`, and the error of the steps comes before the error of the
 removal.

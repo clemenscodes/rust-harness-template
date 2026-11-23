@@ -5,7 +5,7 @@ The use cases of the ledger. `ledger::Ledger` is the application service: it han
 does not exist yet, and gives back the new `balance::Balance` of the account in the language of
 the application, so no presentation names a crate of the core.
 
-It belongs to the layer of the application and carries the tags `ledger` and `application`. It
+It belongs to the layer of the application and has the tags `ledger` and `application`. It
 declares the driven port `repository::AccountRepository`, the repository of the accounts, which an
 adapter under `crates/products/ledger/adapter/account_repository` fills. Its tests fill that port
 with a fixed repository of their own and run on a runtime of tokio of one thread, run by

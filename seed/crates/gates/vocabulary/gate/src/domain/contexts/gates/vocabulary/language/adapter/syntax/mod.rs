@@ -28,7 +28,7 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms hold an unused term.";
+            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms contain an unused term.";
             TermText::new(spelling, definition)
         },
         {
@@ -38,17 +38,17 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Presence"];
-            let definition = "The state of a directory that is there, of a manifest a directory holds and of an attribute that is exactly cfg(test).";
+            let definition = "The state of a directory that is there, of a manifest a directory contains and of an attribute that is exactly cfg(test).";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Absence"];
-            let definition = "The state of a directory that is not there, of a manifest a directory does not hold and of an attribute that is anything else than cfg(test).";
+            let definition = "The state of a directory that is not there, of a manifest a directory does not contain and of an attribute that is anything else than cfg(test).";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Suffix"];
-            let definition = "The end that follows the part of a text: the suffix separator and the process identifier that a temporary path carries behind the path of its file, and the name behind the digits or the quotes of a literal.";
+            let definition = "The end that follows the part of a text: the suffix separator and the process identifier that a temporary path has behind the path of its file, and the name behind the digits or the quotes of a literal.";
             TermText::new(spelling, definition)
         },
         {
@@ -118,7 +118,7 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Insert", "Signature"];
-            let definition = "To insert the name of a function, which its signature holds, unless it is the constant constructor.";
+            let definition = "To insert the name of a function, which its signature contains, unless it is the constant constructor.";
             TermText::new(spelling, definition)
         },
         {
@@ -158,7 +158,7 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Test", "Module"];
-            let definition = "The module tests at the bottom of a source that holds its tests, whose code is the test code of the source.";
+            let definition = "The module tests at the bottom of a source that contains its tests, whose code is the test code of the source.";
             TermText::new(spelling, definition)
         },
         {
@@ -188,17 +188,17 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Attribute", "Content"];
-            let definition = "What an attribute holds behind its hash mark, its path and its tokens or its value.";
+            let definition = "What an attribute contains behind its hash mark, its path and its tokens or its value.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Configuration"];
-            let definition = "The attribute cfg of Rust, which compiles what it stands on only under its condition.";
+            let definition = "The attribute cfg of Rust, which compiles what it applies to only under its condition.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Condition"];
-            let definition = "The predicate of a configuration or of the attribute cfg_attr, under which Rust compiles what it stands on.";
+            let definition = "The predicate of a configuration or of the attribute cfg_attr, under which Rust compiles what it applies to.";
             TermText::new(spelling, definition)
         },
         {
@@ -238,7 +238,7 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Test", "Function"];
-            let definition = "A function that carries the attribute test or, in the browser, wasm_bindgen_test, whose name is the sentence of its test and is not judged.";
+            let definition = "A function that has the attribute test or, in the browser, wasm_bindgen_test, whose name is the sentence of its test and is not judged.";
             TermText::new(spelling, definition)
         },
         {
@@ -258,7 +258,7 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Insert", "Test", "Attribute"];
-            let definition = "To insert the defect of a test attribute that stands in front of the end of the production code.";
+            let definition = "To insert the defect of a test attribute that comes before the end of the production code.";
             TermText::new(spelling, definition)
         },
         {
@@ -273,17 +273,37 @@ impl GatesVocabularyLanguageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Punctuation", "Token"];
-            let definition = "A sign of the code with the position it starts at, which turns into the punctuation among the production tokens.";
+            let definition = "A sign of the code with the position it starts at, which turns into the punctuation among the tokens of a token prefix.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Insert", "Punctuation", "Token"];
-            let definition = "To insert a punctuation token into the production tokens.";
+            let definition = "To insert a punctuation token into a token prefix.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Insert", "Comment"];
             let definition = "To insert the comment defect of a comment attribute at its start position and to keep that start position among the comment starts.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Token", "Prefix"];
+            let definition = "The tokens of a source in front of a prefix end, each identifier a declaration where a declaration starts at it.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Prefix", "End"];
+            let definition = "The position in front of which a token prefix takes the tokens of a source.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Production", "Prefix"];
+            let definition = "The token prefix that ends at the production end, the production tokens of a source.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Text", "Prefix"];
+            let definition = "The token prefix that ends after the text, the text tokens of a source, in which the names of the test functions are declarations too.";
             TermText::new(spelling, definition)
         },
     ];
@@ -307,7 +327,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_adapter_syntax_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_adapter_syntax_context_is_a_term() {
         let gates_vocabulary_language_adapter_syntax_context = GatesVocabularyLanguageAdapterSyntaxContext;
 
         let context = Context::try_from(gates_vocabulary_language_adapter_syntax_context);

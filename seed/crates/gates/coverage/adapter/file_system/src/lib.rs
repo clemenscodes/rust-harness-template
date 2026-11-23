@@ -178,7 +178,7 @@ mod tests {
     }
 
     #[test]
-    fn a_profile_directory_left_by_an_earlier_process_of_the_same_number_starts_empty() {
+    fn a_profile_directory_left_by_an_earlier_process_with_the_same_identifier_starts_empty() {
         let profile_root = fixture::profile_root_factory("stale");
         let profile_directory_name = process::id().to_string();
         let profile_directory_path = profile_root.join(profile_directory_name);
@@ -195,7 +195,7 @@ mod tests {
     }
 
     #[test]
-    fn a_profile_directory_whose_place_holds_a_file_is_an_error() {
+    fn a_profile_directory_whose_path_is_a_file_is_an_error() {
         let profile_root = fixture::profile_root_factory("file");
         let profile_directory_name = process::id().to_string();
         fs::write(profile_root.join(profile_directory_name), b"no directory").unwrap();
@@ -208,7 +208,7 @@ mod tests {
     }
 
     #[test]
-    fn the_profiles_of_a_directory_are_its_raw_profiles_in_their_order() {
+    fn the_profiles_in_a_directory_are_its_raw_profiles_in_their_order() {
         let profile_root = fixture::profile_root_factory("listing");
         let file_system = FileSystem;
         let profile_directory = file_system
@@ -243,7 +243,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_file_is_written_into_its_directory_with_its_export() {
+    fn a_report_file_is_stored_in_its_directory_with_its_export() {
         let profile_root = fixture::profile_root_factory("report");
         let report_path = profile_root.join("reports").join("harbor.json");
         let export = b"{\"data\":[]}".to_vec();
@@ -257,7 +257,7 @@ mod tests {
     }
 
     #[test]
-    fn a_profile_directory_whose_root_cannot_be_written_is_an_error() {
+    fn a_profile_directory_whose_root_is_read_only_is_an_error() {
         let profile_root = fixture::profile_root_factory("locked");
         let permissions = fs::Permissions::from_mode(0o555);
         fs::set_permissions(&profile_root, permissions).unwrap();
@@ -270,7 +270,7 @@ mod tests {
     }
 
     #[test]
-    fn the_profiles_of_a_directory_that_is_not_here_are_an_error() {
+    fn the_profiles_in_a_missing_directory_are_an_error() {
         let path = PathBuf::from("nowhere/profiles");
         let profile_directory = ProfileDirectory::from(path);
         let file_system = FileSystem;
@@ -282,7 +282,7 @@ mod tests {
     }
 
     #[test]
-    fn an_entry_of_a_directory_that_cannot_be_read_is_an_error() {
+    fn an_unreadable_directory_entry_is_an_error() {
         let entry_error = io::Error::from(ErrorKind::PermissionDenied);
         let directory_entries: [io::Result<DirEntry>; 1] = [Err(entry_error)];
         let file_system = FileSystem;

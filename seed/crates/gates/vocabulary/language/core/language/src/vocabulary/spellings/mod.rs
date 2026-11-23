@@ -234,7 +234,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_the_spellings_is_admitted() {
+    fn a_word_in_the_spellings_is_admitted() {
         let word_texts: &[&str] = &["treasure"];
         let identifier_text = "Treasure";
         let spellings = fixture::word_spellings_factory(word_texts);
@@ -247,7 +247,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn an_identifier_of_admitted_words_alone_is_admitted() {
+    fn an_identifier_with_only_admitted_words_is_admitted() {
         let word_texts: &[&str] = &["anchor", "chain"];
         let identifier_text = "anchor_chain";
         let spellings = fixture::word_spellings_factory(word_texts);
@@ -273,7 +273,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_term_admits_the_identifier_spelled_by_all_of_its_words() {
+    fn a_term_admits_the_identifier_spelled_by_all_its_words() {
         let spelling_text: &'static [&'static str] = &["Harbor", "Master"];
         let identifier_text = "HarborMaster";
         let spellings = fixture::term_spellings_factory(spelling_text);
@@ -286,7 +286,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_term_admits_none_of_its_words_alone() {
+    fn a_term_never_admits_its_words_alone() {
         let spelling_text: &'static [&'static str] = &["Harbor", "Master"];
         let identifier_text = "harbor";
         let spellings = fixture::term_spellings_factory(spelling_text);
@@ -312,7 +312,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_last_word_of_a_term_may_stand_in_the_plural() {
+    fn the_last_word_in_a_term_may_appear_in_the_plural() {
         let spelling_text: &'static [&'static str] = &["Treasure", "Chest"];
         let identifier_text = "treasure_chests";
         let spellings = fixture::term_spellings_factory(spelling_text);
@@ -325,7 +325,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_inside_a_term_may_not_stand_in_the_plural() {
+    fn a_word_inside_a_term_may_not_appear_in_the_plural() {
         let spelling_text: &'static [&'static str] = &["Treasure", "Chest"];
         let identifier_text = "treasures_chest";
         let spellings = fixture::term_spellings_factory(spelling_text);
@@ -338,7 +338,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn an_admitted_word_may_stand_in_the_plural() {
+    fn an_admitted_word_may_appear_in_the_plural() {
         let word_texts: &[&str] = &["entry"];
         let identifier_text = "entries";
         let spellings = fixture::word_spellings_factory(word_texts);
@@ -351,7 +351,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn an_identifier_may_be_spelled_by_several_terms_one_after_another() {
+    fn an_identifier_may_be_spelled_by_several_terms_in_sequence() {
         let term_spelling_text: &'static [&'static str] = &["Treasure", "Chest"];
         let word_spelling_text: &'static [&'static str] = &["Anchor"];
         let identifier_text = "anchor_treasure_chest";
@@ -380,7 +380,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_same_word_in_two_writings_is_one_spelling() {
+    fn the_same_word_in_two_writings_is_a_single_spelling() {
         let word_texts: &[&str] = &["seat", "Seat"];
         let word_texts_copy: &[&str] = &["SEAT"];
         let spellings = fixture::word_spellings_factory(word_texts);
@@ -392,7 +392,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_spellings_of_a_code_are_those_that_spell_an_identifier_of_it_without_a_gap() {
+    fn the_spellings_for_a_code_are_those_that_spell_an_identifier_in_it_without_a_gap() {
         let word_texts: &[&str] = &["treasure", "chest", "anchor"];
         let identifier_texts: &[&str] = &["treasure_chest", "anchor_zonk"];
         let spellings = fixture::word_spellings_factory(word_texts);
@@ -407,7 +407,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_names_of_a_vocabulary_spell_a_compound_of_them() {
+    fn the_names_in_a_vocabulary_spell_a_compound_from_them() {
         let name_texts: &[&str] = &["is_empty"];
         let identifier_text = "is_empty_is_empty";
         let names = Names::try_from(name_texts).unwrap();

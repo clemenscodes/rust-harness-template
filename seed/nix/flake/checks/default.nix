@@ -169,10 +169,25 @@ let
       inherit vocabulary;
       source = sourceTree "word" [
         ".claude"
+        ".config"
+        ".envrc"
+        ".github"
+        ".gitignore"
+        ".moon"
+        ".taplo"
+        ".taplo.toml"
         ".vscode"
+        "CLAUDE.md"
+        "Cargo.lock"
+        "Cargo.toml"
         "crates"
+        "docs"
+        "flake.lock"
         "flake.nix"
+        "moon.yml"
         "nix"
+        "rust-toolchain.toml"
+        "rustfmt.toml"
       ];
     };
     signature = callPackage ./signature {

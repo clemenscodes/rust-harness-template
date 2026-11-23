@@ -69,7 +69,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_a_removal_error_is_the_error_of_the_removal() {
+    fn a_removal_error_has_the_error_from_the_removal_as_its_source() {
         let replacement_error_text = "no room";
         let replacement_error = io::Error::other(replacement_error_text);
         let temporary_path_text = "crates/harbor/mod.rs.7";

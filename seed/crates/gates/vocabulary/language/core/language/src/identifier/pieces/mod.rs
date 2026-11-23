@@ -45,7 +45,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_text_falls_apart_into_its_pieces_at_the_underscore() {
+    fn a_text_falls_apart_into_its_pieces_on_the_underscore() {
         let text = "is_empty";
 
         let pieces = Pieces::from(text);
@@ -56,7 +56,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_falls_apart_into_its_pieces_at_an_upper_case_letter() {
+    fn a_text_falls_apart_into_its_pieces_before_an_upper_case_letter() {
         let text = "IntoIterator";
 
         let pieces = Pieces::from(text);
@@ -67,7 +67,7 @@ mod tests {
     }
 
     #[test]
-    fn upper_case_letters_are_one_piece_until_a_lower_case_letter_opens_the_next() {
+    fn upper_case_letters_are_a_single_piece_until_a_lower_case_letter_opens_the_next() {
         let text = "MMRLeaderboard";
 
         let pieces = Pieces::from(text);
@@ -89,7 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn a_digit_after_an_underscore_opens_a_piece_of_its_own() {
+    fn a_digit_after_an_underscore_opens_a_new_piece() {
         let text = "level_2";
 
         let pieces = Pieces::from(text);
@@ -100,7 +100,7 @@ mod tests {
     }
 
     #[test]
-    fn a_letter_outside_the_alphabet_of_a_word_stays_inside_its_piece() {
+    fn a_letter_outside_the_word_alphabet_stays_inside_its_piece() {
         let text = "größe_slot";
 
         let pieces = Pieces::from(text);

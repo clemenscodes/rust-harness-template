@@ -61,7 +61,7 @@ mod tests {
     }
 
     #[test]
-    fn unused_terms_of_a_spelling_reject_their_context() {
+    fn unused_terms_with_a_spelling_reject_their_context() {
         let word_text = "Source";
         let word = Word::try_from(word_text).unwrap();
         let spelling = Spelling::from(word);

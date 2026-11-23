@@ -14,7 +14,7 @@ use crate::Error;
 use crate::gate::crate_examination::CrateExamination;
 use crate::gate::examination::Examination;
 use crate::gate::manifest::{ManifestFile, ManifestPresence};
-use crate::gate::token::{TokenReport, TokenSelection};
+use crate::gate::token::{TokenReport, TokenScope, TokenSelection};
 use crate::vocabulary::Vocabulary;
 use gates_vocabulary_language_core_dependencies::decoder::Decoder;
 use gates_vocabulary_language_core_dependencies::manifest::Manifest;
@@ -73,7 +73,8 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
 {
     fn resolve_query(&self, token_selection: TokenSelection) -> Result<TokenReport, Errors> {
         let paths = token_selection.paths();
-        let source_tokens = self.try_select_production_tokens(paths)?;
+        let token_scope = token_selection.token_scope();
+        let source_tokens = self.try_select_tokens(paths, token_scope)?;
         let token_report = TokenReport::from(source_tokens);
         Ok(token_report)
     }
@@ -121,16 +122,23 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         self.try_compose_judgment(error_list)
     }
 
-    fn try_select_production_tokens(&self, paths: &[PathBuf]) -> Result<SourceTokens, Errors> {
+    fn try_select_tokens(
+        &self,
+        paths: &[PathBuf],
+        token_scope: TokenScope,
+    ) -> Result<SourceTokens, Errors> {
         let source_paths = self.try_list_sources(paths)?;
         let mut error_list = Vec::new();
         let mut path_tokens = BTreeMap::new();
         for source_path in &source_paths {
             match self.try_read_source(source_path) {
                 Ok(source) => {
-                    let production_tokens = source.production_tokens().clone();
+                    let code_tokens = match token_scope {
+                        TokenScope::ProductionCode => source.production_tokens(),
+                        TokenScope::SourceText => source.text_tokens(),
+                    };
                     let path = source_path.clone();
-                    path_tokens.insert(path, production_tokens);
+                    path_tokens.insert(path, code_tokens.clone());
                 }
                 Err(error) => error_list.push(error),
             }
@@ -482,7 +490,13 @@ pub(crate) mod tests {
             let test_code = Code::default();
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn declaration_source_factory(declaration_texts: &[&str]) -> Source {
@@ -493,7 +507,13 @@ pub(crate) mod tests {
             let test_code = Code::default();
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn test_declaration_source_factory(declaration_texts: &[&str]) -> Source {
@@ -504,7 +524,13 @@ pub(crate) mod tests {
             let test_code = Code::from((identifiers, declarations));
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn token_source_factory() -> Source {
@@ -514,10 +540,16 @@ pub(crate) mod tests {
             let text = String::from("Treasure");
             let code_token = CodeToken::Declaration { line, column, text };
             let code_token_list = [code_token];
-            let production_tokens = code_token_list.into_iter().collect();
+            let production_tokens: CodeTokens = code_token_list.into_iter().collect();
             let test_code = Code::default();
             let defects = Defects::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn comment_source_factory(identifier_texts: &[&str]) -> Source {
@@ -532,7 +564,13 @@ pub(crate) mod tests {
             let defect_list = [comment];
             let defects = defect_list.into_iter().collect();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn foreign_name_entry_factory(foreign_name_text: &str) -> Entry {
@@ -835,7 +873,7 @@ pub(crate) mod tests {
                 },
                 {
                     let spelling: &[&str] = &["Chest"];
-                    let definition = "A box that holds a treasure.";
+                    let definition = "A box that contains a treasure.";
                     TermText::new(spelling, definition)
                 },
             ];
@@ -1179,7 +1217,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_source_in_the_language_of_its_context_is_let_through() {
+    fn a_source_in_its_context_language_is_let_through() {
         let declaration_texts: &[&str] = &["Treasure", "chest"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1197,7 +1235,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_source_with_words_of_no_language_named_with_their_lines_and_columns_is_an_error() {
+    fn a_source_with_words_from_no_language_named_with_their_lines_and_columns_is_an_error() {
         let declaration_texts: &[&str] = &["Zonk", "flarn", "Kwib"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1219,7 +1257,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_source_with_words_of_no_language_and_defects_named_on_a_line_each_is_an_error() {
+    fn a_source_with_words_from_no_language_and_defects_named_on_a_line_each_is_an_error() {
         let identifier_texts: &[&str] = &["Zonk", "Treasure"];
         let source = source_fixture::comment_source_factory(identifier_texts);
         let source_file = fixture::File::Source { source };
@@ -1240,7 +1278,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_one_context_in_a_source_of_another_is_an_error() {
+    fn a_word_from_a_context_in_a_source_from_another_context_is_an_error() {
         let declaration_texts: &[&str] = &["Treasure"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1260,7 +1298,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_crate_the_root_manifest_leads_to_is_let_through() {
+    fn a_word_from_a_crate_the_root_manifest_leads_to_is_let_through() {
         let declaration_texts: &[&str] = &["Treasure"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1278,7 +1316,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_crate_a_dependency_depends_on_by_path_is_let_through() {
+    fn a_word_from_a_crate_a_dependency_depends_on_by_path_is_let_through() {
         let directory_path_text = "../lighthouse";
         let directory_entry = entry_fixture::path_entry_factory(directory_path_text);
         let dependency_list = vec![directory_entry];
@@ -1298,7 +1336,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_crate_no_dependency_leads_to_is_an_error() {
+    fn a_word_from_a_crate_no_dependency_leads_to_is_an_error() {
         let manifest_file = fixture::File::Absence;
         let gate = fixture::closure_gate_factory(manifest_file);
         let source_path_text = fixture::SOURCE_PATH;
@@ -1332,7 +1370,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_crate_the_manifest_names_is_let_through() {
+    fn a_word_from_a_crate_the_manifest_names_is_let_through() {
         let identifier_texts: &[&str] = &["anchor", "Anchor"];
         let source = source_fixture::identifier_source_factory(identifier_texts);
         let source_file = fixture::File::Source { source };
@@ -1350,7 +1388,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_crate_no_manifest_names_at_every_occurrence_is_an_error() {
+    fn a_word_from_a_crate_no_manifest_names_is_an_error_on_every_occurrence() {
         let identifier_texts: &[&str] = &["anchor", "Anchor"];
         let source = source_fixture::identifier_source_factory(identifier_texts);
         let source_file = fixture::File::Source { source };
@@ -1371,7 +1409,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_source_that_declares_a_name_of_a_foreign_language_is_an_error() {
+    fn a_source_that_declares_a_foreign_language_name_is_an_error() {
         let declaration_texts: &[&str] = &["Anchor"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1391,7 +1429,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_test_module_passes_foreign_names_and_test_words_in_compounds_and_any_other_word_is_an_error()
+    fn a_test_module_passes_foreign_names_and_test_words_in_compounds_and_any_word_beyond_them_is_an_error()
      {
         let declaration_texts: &[&str] = &[
             "anchor_factory",
@@ -1453,7 +1491,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_development_dependency_spells_the_test_code() {
+    fn a_word_from_a_development_dependency_spells_the_test_code() {
         let declaration_texts: &[&str] = &["treasure_chest"];
         let source = source_fixture::test_declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1471,7 +1509,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_word_of_a_development_dependency_in_the_production_code_is_an_error() {
+    fn a_word_from_a_development_dependency_in_the_production_code_is_an_error() {
         let declaration_texts: &[&str] = &["treasure_chest"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1648,7 +1686,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_term_the_package_identifier_of_its_crate_spells_is_in_use() {
+    fn a_term_the_package_identifier_for_its_crate_spells_is_in_use() {
         let declaration_texts: &[&str] = &["treasure"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1687,7 +1725,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_term_the_production_code_of_a_crate_that_depends_on_it_spells_is_in_use() {
+    fn a_term_the_production_code_in_a_crate_that_depends_on_it_spells_is_in_use() {
         let declaration_texts: &[&str] = &["treasure_chest"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1707,7 +1745,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_term_only_a_crate_outside_the_run_spells_is_an_error() {
+    fn a_term_only_a_crate_outside_the_judgment_spells_is_an_error() {
         let declaration_texts: &[&str] = &["treasure_chest"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1727,7 +1765,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_terms_of_a_context_no_source_of_the_run_lies_in_are_not_judged() {
+    fn the_terms_for_a_context_without_a_source_in_the_judgment_are_not_judged() {
         let declaration_texts: &[&str] = &["Zonk"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1837,7 +1875,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_terms_of_a_directory_that_cannot_be_listed_are_an_error() {
+    fn the_terms_in_a_directory_that_cannot_be_listed_are_an_error() {
         let directory_file = fixture::File::DirectoryError;
         let gate = fixture::source_directory_gate_factory(directory_file);
         let directory_path_text = fixture::DIRECTORY_PATH;
@@ -1853,14 +1891,14 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_production_tokens_of_a_directory_that_cannot_be_listed_are_an_error() {
+    fn the_production_tokens_in_a_directory_that_cannot_be_listed_are_an_error() {
         let directory_file = fixture::File::DirectoryError;
         let gate = fixture::source_directory_gate_factory(directory_file);
         let directory_path_text = fixture::DIRECTORY_PATH;
         let directory_path = PathBuf::from(directory_path_text);
         let paths = [directory_path];
 
-        let source_tokens = gate.try_select_production_tokens(&paths);
+        let source_tokens = gate.try_select_tokens(&paths, TokenScope::ProductionCode);
 
         let errors = source_tokens.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
@@ -1869,7 +1907,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_production_tokens_of_a_source_are_named_with_its_path() {
+    fn the_production_tokens_in_a_source_are_named_with_its_path() {
         let source = source_fixture::token_source_factory();
         let source_file = fixture::File::Source { source };
         let gate = fixture::crate_gate_factory(source_file);
@@ -1877,7 +1915,7 @@ pub(crate) mod tests {
         let source_path = PathBuf::from(source_path_text);
         let paths = [source_path];
 
-        let source_tokens = gate.try_select_production_tokens(&paths);
+        let source_tokens = gate.try_select_tokens(&paths, TokenScope::ProductionCode);
 
         let token_text = source_tokens.unwrap().to_string();
         let expectation = r#"/workspace/crates/ship/src/lib.rs	1	4	declaration	Treasure
@@ -1886,14 +1924,31 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_production_tokens_of_a_source_that_could_not_be_opened_are_an_error() {
+    fn every_text_token_names_its_source_path() {
+        let source = source_fixture::token_source_factory();
+        let source_file = fixture::File::Source { source };
+        let gate = fixture::crate_gate_factory(source_file);
+        let source_path_text = fixture::SOURCE_PATH;
+        let source_path = PathBuf::from(source_path_text);
+        let paths = [source_path];
+
+        let source_tokens = gate.try_select_tokens(&paths, TokenScope::SourceText);
+
+        let token_text = source_tokens.unwrap().to_string();
+        let expectation = r#"/workspace/crates/ship/src/lib.rs	1	4	declaration	Treasure
+"#;
+        assert_eq!(token_text, expectation);
+    }
+
+    #[test]
+    fn the_production_tokens_in_a_source_that_could_not_be_opened_are_an_error() {
         let source_file = fixture::File::OpenError;
         let gate = fixture::crate_gate_factory(source_file);
         let source_path_text = fixture::SOURCE_PATH;
         let source_path = PathBuf::from(source_path_text);
         let paths = [source_path];
 
-        let source_tokens = gate.try_select_production_tokens(&paths);
+        let source_tokens = gate.try_select_tokens(&paths, TokenScope::ProductionCode);
 
         let errors = source_tokens.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
@@ -1918,7 +1973,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_sources_of_one_crate_share_the_examination_of_their_crate() {
+    fn the_sources_in_a_single_crate_share_the_examination_for_that_crate() {
         let dependency_list = Vec::new();
         let manifest = fixture::manifest_factory(dependency_list);
         let manifest_file = fixture::File::Manifest { manifest };
@@ -1936,7 +1991,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_path_judgment_judges_the_sources_of_its_paths() {
+    fn a_path_judgment_judges_the_sources_in_its_paths() {
         let declaration_texts: &[&str] = &["Zonk"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1957,7 +2012,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_term_judgment_judges_the_terms_of_the_contexts_of_its_paths() {
+    fn a_term_judgment_judges_the_context_terms_for_its_paths() {
         let declaration_texts: &[&str] = &["Treasure", "Chest"];
         let source = source_fixture::declaration_source_factory(declaration_texts);
         let source_file = fixture::File::Source { source };
@@ -1976,14 +2031,15 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_token_selection_answers_with_the_token_report_of_its_paths() {
+    fn a_token_selection_responds_with_the_token_report_for_its_paths() {
         let source = source_fixture::token_source_factory();
         let source_file = fixture::File::Source { source };
         let gate = fixture::crate_gate_factory(source_file);
         let source_path_text = fixture::SOURCE_PATH;
         let source_path = PathBuf::from(source_path_text);
         let paths = vec![source_path];
-        let token_selection = TokenSelection::from(paths);
+        let token_scope = TokenScope::ProductionCode;
+        let token_selection = TokenSelection::from((paths, token_scope));
 
         let token_report = gate.resolve_query(token_selection);
 
@@ -1994,13 +2050,14 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_token_selection_of_a_source_that_cannot_be_read_answers_with_its_errors() {
+    fn a_token_selection_for_a_source_that_cannot_be_read_responds_with_its_errors() {
         let source_file = fixture::File::OpenError;
         let gate = fixture::crate_gate_factory(source_file);
         let source_path_text = fixture::SOURCE_PATH;
         let source_path = PathBuf::from(source_path_text);
         let paths = vec![source_path];
-        let token_selection = TokenSelection::from(paths);
+        let token_scope = TokenScope::ProductionCode;
+        let token_selection = TokenSelection::from((paths, token_scope));
 
         let token_report = gate.resolve_query(token_selection);
 

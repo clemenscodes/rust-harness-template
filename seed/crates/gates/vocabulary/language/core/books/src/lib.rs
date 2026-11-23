@@ -45,7 +45,7 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn books_yield_every_book_they_are_made_of_in_their_order() {
+    fn books_yield_every_book_they_contain_in_their_order() {
         const TERM_TEXTS: &[TermText] = &[{
             let spelling: &[&str] = &["Treasure"];
             let definition = "A thing.";

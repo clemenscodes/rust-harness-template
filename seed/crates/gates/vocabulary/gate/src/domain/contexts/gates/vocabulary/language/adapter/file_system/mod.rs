@@ -30,7 +30,7 @@ impl GatesVocabularyLanguageAdapterFileSystemContext {
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms hold an unused term.";
+            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms contain an unused term.";
             TermText::new(spelling, definition)
         },
         {
@@ -55,12 +55,12 @@ impl GatesVocabularyLanguageAdapterFileSystemContext {
         },
         {
             let spelling: &[&str] = &["Process", "Identifier"];
-            let definition = "The identifier the operating system gives the running process, which a temporary path carries in its suffix.";
+            let definition = "The identifier the operating system gives the running process, which a temporary path has in its suffix.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Suffix"];
-            let definition = "The end that follows the part of a text: the suffix separator and the process identifier that a temporary path carries behind the path of its file, and the name behind the digits or the quotes of a literal.";
+            let definition = "The end that follows the part of a text: the suffix separator and the process identifier that a temporary path has behind the path of its file, and the name behind the digits or the quotes of a literal.";
             TermText::new(spelling, definition)
         },
         {
@@ -119,7 +119,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_adapter_file_system_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_adapter_file_system_context_is_a_term() {
         let gates_vocabulary_language_adapter_file_system_context = GatesVocabularyLanguageAdapterFileSystemContext;
 
         let context = Context::try_from(gates_vocabulary_language_adapter_file_system_context);

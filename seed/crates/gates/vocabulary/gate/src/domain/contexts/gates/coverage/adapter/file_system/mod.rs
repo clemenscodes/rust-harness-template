@@ -43,7 +43,7 @@ impl GatesCoverageAdapterFileSystemContext {
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service of the application that holds the decoder, the reader, the parser, the input, the output and the errors, judges a report and names every gap of it.";
+            let definition = "The service of the application that has the decoder, the reader, the parser, the input, the output and the errors, judges a report and names every gap of it.";
             TermText::new(spelling, definition)
         },
         {
@@ -102,7 +102,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_adapter_file_system_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_adapter_file_system_context_is_a_term() {
         let gates_coverage_adapter_file_system_context = GatesCoverageAdapterFileSystemContext;
 
         let context = Context::try_from(gates_coverage_adapter_file_system_context);

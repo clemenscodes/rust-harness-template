@@ -96,7 +96,7 @@ mod tests {
     }
 
     #[test]
-    fn an_export_of_llvm_cov_is_a_report_of_its_regions() {
+    fn an_llvm_cov_export_is_a_report_with_its_regions() {
         let text = r#"{"data": [{"files": [{"filename": "crates/harbor/src/lib.rs"}], "functions": [
             {"filenames": ["crates/harbor/src/lib.rs"], "regions": [[3, 1, 3, 2, 0, 0, 0, 0]]}
         ]}]}"#;
@@ -155,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn the_test_executables_of_a_build_and_the_manifest_of_their_package_are_its_test_build() {
+    fn a_test_build_has_the_test_executables_and_the_package_manifest_from_the_build_output() {
         let text = r#"{"reason":"compiler-artifact","manifest_path":"/workspace/crates/harbor/Cargo.toml","profile":{"test":false},"executable":null}
 {"reason":"compiler-artifact","manifest_path":"/workspace/crates/harbor/Cargo.toml","profile":{"test":true},"executable":"/target/debug/deps/harbor-0a1b"}
 
@@ -190,7 +190,7 @@ mod tests {
     }
 
     #[test]
-    fn a_build_output_that_is_no_message_of_cargo_is_an_error() {
+    fn a_build_output_that_is_no_cargo_message_is_an_error() {
         let text = "Compiling harbor";
         let output = text.as_bytes();
         let java_script_object_notation = JavaScriptObjectNotation;

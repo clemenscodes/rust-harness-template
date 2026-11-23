@@ -6,7 +6,7 @@ which refuses every region outside the test module of a source that no test reac
 with `--no-tests=warn`, because a crate without a test, such as a crate that only declares traits, would
 otherwise end nextest with a failure before any export. Its binaries still run to list their tests
 and write their profiles. The program counts the regions no test reaches and passes where that
-count is zero, so the export of a crate without code, which holds no region, passes with no case of
+count is zero, so the export of a crate without code, which has no region, passes with no case of
 its own. The tests run with the inputs and in the environment the attribute `check` of the crate names, as for the
 check `<crate>`.
 
@@ -21,11 +21,11 @@ browser alone, adds what the coverage of `wasm-bindgen-test` needs:
   reads the regions from the `.wasm` of the tests itself.
 - `RUSTC_BOOTSTRAP` admits these flags on the toolchain of `rust-toolchain.toml`, so the profile
   and `llvm-cov` keep one LLVM and no second toolchain exists.
-- The build of `minicov` compiles C for WebAssembly, so the check holds the unwrapped clang of the
+- The build of `minicov` compiles C for WebAssembly, so the check keeps the unwrapped clang of the
   LLVM of rustc, because the wrapper of nixpkgs adds the hardening and the headers of the host. The
   option `-resource-dir` gives it the headers of the compiler, and `llvm-ar` packs the objects.
 - `wasm-bindgen-test` demands `minicov` 0.3.8, whose runtime writes the raw profile of LLVM 22, so
-  `rust-toolchain.toml` holds rustc 1.98.1, whose LLVM is 22, until upstream follows a newer LLVM.
+  `rust-toolchain.toml` pins rustc 1.98.1, whose LLVM is 22, until upstream follows a newer LLVM.
 
 The tests run in the headless Chromium the attribute `check` names, in one session for the crate,
 and `WASM_BINDGEN_TEST_TIMEOUT` of that attribute bounds the session at 15 minutes. Past it the
@@ -35,7 +35,7 @@ nextest runs pure unit tests alone. A page that writes no profile can only leave
 where no page writes one `cargo llvm-cov` fails, so a lost profile can refuse the crate but never
 passes it.
 
-A crate whose code runs only in the browser builds native test binaries that carry no coverage mapping,
+A crate whose code runs only in the browser builds native test binaries that have no coverage mapping,
 and `cargo llvm-cov` then ends with "no coverage data found". The check matches exactly that error, writes
 the empty report, as the measurement of `cargo/coverage/report` does for the same case, and judges it;
 every other error of `cargo llvm-cov` still fails the check.

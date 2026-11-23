@@ -84,7 +84,7 @@ mod tests {
     }
 
     #[test]
-    fn an_occurrence_of_a_text_with_a_piece_that_is_no_word_is_an_error() {
+    fn an_occurrence_for_a_text_with_a_piece_that_is_no_word_is_an_error() {
         let text = "letter_2";
         let line: usize = 4;
         let column: usize = 9;

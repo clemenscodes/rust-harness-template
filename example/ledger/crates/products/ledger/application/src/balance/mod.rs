@@ -35,7 +35,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_balance_keeps_the_minor_units_of_its_amount_and_reads_as_them() {
+    fn a_balance_keeps_the_minor_units_in_its_amount_and_reads_as_them() {
         let amount = Amount::from(-1250);
 
         let balance = Balance::from(amount);

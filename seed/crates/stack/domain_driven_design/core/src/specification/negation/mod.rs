@@ -99,7 +99,7 @@ mod tests {
     }
 
     #[test]
-    fn a_negation_and_a_specification_are_the_conjunction_of_both() {
+    fn a_negation_and_a_specification_are_a_conjunction_joining_both() {
         let inner_specification = specification::tests::fixture::Rejection;
         let next_specification = specification::tests::fixture::Acceptance;
         let negation = Negation::from(inner_specification);
@@ -111,7 +111,7 @@ mod tests {
     }
 
     #[test]
-    fn a_negation_or_a_specification_is_the_disjunction_of_both() {
+    fn a_negation_or_a_specification_is_a_disjunction_joining_both() {
         let inner_specification = specification::tests::fixture::Rejection;
         let next_specification = specification::tests::fixture::Acceptance;
         let negation = Negation::from(inner_specification);
@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn the_negation_of_a_negation_is_the_negation_of_it() {
+    fn a_negated_negation_is_a_negation_wrapping_it() {
         let inner_specification = specification::tests::fixture::Rejection;
         let negation = Negation::from(inner_specification);
 

@@ -30,7 +30,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_manifest_text_keeps_the_text_it_is_made_of() {
+    fn a_manifest_text_keeps_its_text() {
         let file_text = "[package]";
         let manifest_text = ManifestText::from(file_text);
 

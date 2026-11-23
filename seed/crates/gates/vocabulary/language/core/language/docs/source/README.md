@@ -21,4 +21,4 @@ something follows, refuses the source, because a test lives in its test module a
 nowhere else. A test attribute is `#[test]`, and a `cfg` or a `cfg_attr` whose condition names
 `test` anywhere, so `#[cfg(not(test))]` and `#[cfg(any(test))]` are test attributes as well, and
 only `#[cfg(test)]` opens the test module at the bottom. A comment refuses the source wherever it
-stands, in the test module as well.
+appears, in the test module as well.

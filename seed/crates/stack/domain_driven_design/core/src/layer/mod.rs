@@ -31,7 +31,7 @@ mod tests {
     }
 
     #[test]
-    fn a_type_of_the_domain_layer_names_the_domain_layer_as_its_layer() {
+    fn a_domain_layer_type_names_the_domain_layer_as_its_layer() {
         let expectation = DomainLayer;
 
         let layer: DomainLayer = <fixture::DomainEvent as Layer>::Layer::default();

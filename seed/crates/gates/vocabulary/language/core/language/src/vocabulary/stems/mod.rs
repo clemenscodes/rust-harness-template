@@ -36,7 +36,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stems_yield_every_word_they_are_made_of_in_their_order() {
+    fn stems_yield_every_word_they_contain_in_their_order() {
         let sibilant_stem_text = "match";
         let singular_text = "matche";
         let sibilant_stem = Word::try_from(sibilant_stem_text).unwrap();

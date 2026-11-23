@@ -68,7 +68,7 @@ impl GatesVocabularyLanguageCoreDependenciesContext {
         },
         {
             let spelling: &[&str] = &["Root"];
-            let definition = "The directory the directories of the contexts lie under, crates unless a context names another; and the manifest of the workspace, which a crate reads beside its own.";
+            let definition = "The directory the directories of the contexts are under, crates unless a context names another; and the manifest of the workspace, which a crate reads beside its own.";
             TermText::new(spelling, definition)
         },
         {
@@ -93,12 +93,12 @@ impl GatesVocabularyLanguageCoreDependenciesContext {
         },
         {
             let spelling: &[&str] = &["Manifest", "Text"];
-            let definition = "The text of a file that holds a manifest, which the decoder decodes.";
+            let definition = "The text of a file that contains a manifest, which the decoder decodes.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Entry", "Path"];
-            let definition = "The path an entry leads to, which a manifest resolves against its directory, each parent step against the component in front of it, and which keeps a parent step no component stands in front of.";
+            let definition = "The path an entry leads to, which a manifest resolves against its directory, each parent step against the component in front of it, and which keeps a parent step that no component precedes.";
             TermText::new(spelling, definition)
         },
         {
@@ -137,7 +137,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_core_dependencies_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_core_dependencies_context_is_a_term() {
         let gates_vocabulary_language_core_dependencies_context = GatesVocabularyLanguageCoreDependenciesContext;
 
         let context = Context::try_from(gates_vocabulary_language_core_dependencies_context);

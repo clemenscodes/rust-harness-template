@@ -56,7 +56,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_products_ledger_adapter_account_repository_memory_context_is_a_term()
+    fn every_definition_in_the_products_ledger_adapter_account_repository_memory_context_is_a_term()
     {
         let context = ProductsLedgerAdapterAccountRepositoryMemoryContext;
 

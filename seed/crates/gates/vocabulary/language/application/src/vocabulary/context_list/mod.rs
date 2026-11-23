@@ -39,7 +39,7 @@ mod tests {
     use gates_vocabulary_language_core_language::Language;
 
     #[test]
-    fn the_contexts_of_a_list_compose_the_languages_of_their_directories() {
+    fn the_contexts_in_a_list_compose_the_languages_for_their_directories() {
         let language = Language::default();
         let directory_name = "harbor";
         let context = Context::from((directory_name, language));

@@ -108,7 +108,8 @@ mod tests {
     }
 
     #[test]
-    fn a_judgment_of_no_gap_reads_as_the_success_and_of_gaps_as_a_line_for_each() {
+    fn a_judgment_without_a_gap_reads_as_the_success_and_a_judgment_with_gaps_as_a_line_for_each_gap()
+     {
         let gaps = Gaps::default();
         let success_judgment = Judgment::from(gaps);
         let regions = [3, 5].map(|start_line| {

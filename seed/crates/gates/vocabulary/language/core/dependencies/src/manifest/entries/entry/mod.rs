@@ -55,7 +55,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_entry_of_a_path_leads_to_that_path() {
+    fn an_entry_with_a_path_leads_to_that_path() {
         let path_text = "../port";
         let foreign_name_text = "port";
         let path = PathBuf::from(path_text);
@@ -71,7 +71,7 @@ mod tests {
     }
 
     #[test]
-    fn an_entry_of_a_directory_leads_to_its_path_inside_that_directory() {
+    fn an_entry_in_a_directory_leads_to_its_path_inside_that_directory() {
         let path_text = "../port";
         let foreign_name_text = "port";
         let directory_text = "/workspace/crates/language";
@@ -107,7 +107,7 @@ mod tests {
     }
 
     #[test]
-    fn an_entry_of_a_relative_directory_keeps_the_parent_steps_it_cannot_resolve() {
+    fn an_entry_in_a_relative_directory_keeps_the_parent_steps_it_cannot_resolve() {
         let path_text = "../port";
         let foreign_name_text = "port";
         let directory_text = ".";

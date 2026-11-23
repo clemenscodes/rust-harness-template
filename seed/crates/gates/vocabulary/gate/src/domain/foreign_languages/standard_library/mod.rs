@@ -293,7 +293,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_name_of_the_standard_library_is_a_name() {
+    fn every_name_in_the_standard_library_is_a_name() {
         let standard_library = StandardLibrary;
 
         let foreign_language = ForeignLanguage::try_from(standard_library);

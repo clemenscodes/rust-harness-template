@@ -165,7 +165,7 @@ mod tests {
     use std::collections::HashSet;
 
     #[test]
-    fn the_same_word_in_two_writings_reaches_one_entry_of_a_table() {
+    fn the_same_word_in_two_writings_reaches_a_single_table_entry() {
         let lower_case_word_text = "seat";
         let lower_case_word = Word::try_from(lower_case_word_text).unwrap();
         let spelling_word_text = "Seat";
@@ -180,7 +180,7 @@ mod tests {
     }
 
     #[test]
-    fn two_writings_of_the_same_word_are_the_same_word() {
+    fn two_writings_for_the_same_word_are_the_same_word() {
         let spelling_word_text = "TREASURE";
         let lower_case_word_text = "treasure";
         let spelling_word = Word::try_from(spelling_word_text).unwrap();
@@ -202,17 +202,17 @@ mod tests {
     }
 
     #[test]
-    fn two_writings_of_the_same_word_are_ordered_together() {
+    fn two_writings_for_the_same_word_are_ordered_together() {
         let spelling_word_text = "TREASURE";
         let spelling_word = Word::try_from(spelling_word_text).unwrap();
         let lower_case_word_text = "treasure";
         let lower_case_word = Word::try_from(lower_case_word_text).unwrap();
 
-        let ordering = spelling_word.partial_cmp(&lower_case_word);
+        let order = spelling_word.partial_cmp(&lower_case_word);
 
-        let ordering_expectation = Ordering::Equal;
-        let expectation = Some(ordering_expectation);
-        assert_eq!(ordering, expectation);
+        let order_expectation = Ordering::Equal;
+        let expectation = Some(order_expectation);
+        assert_eq!(order, expectation);
     }
 
     #[test]
@@ -222,10 +222,10 @@ mod tests {
         let next_word_text = "treasure";
         let next_word = Word::try_from(next_word_text).unwrap();
 
-        let ordering = first_word.cmp(&next_word);
+        let order = first_word.cmp(&next_word);
 
         let expectation = Ordering::Less;
-        assert_eq!(ordering, expectation);
+        assert_eq!(order, expectation);
     }
 
     #[test]
@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_of_digits_alone_is_an_error() {
+    fn a_text_with_only_digits_is_an_error() {
         let text = "40135";
 
         let word = Word::try_from(text);
@@ -275,7 +275,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_of_two_words_apart_by_a_space_is_an_error() {
+    fn a_text_with_two_words_separated_by_a_space_is_an_error() {
         let text = "clan tag";
 
         let word = Word::try_from(text);
@@ -301,7 +301,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_with_a_letter_outside_the_alphabet_of_a_word_is_an_error() {
+    fn a_text_with_a_letter_outside_the_word_alphabet_is_an_error() {
         let text = "café";
 
         let word = Word::try_from(text);

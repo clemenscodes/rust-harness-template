@@ -67,7 +67,7 @@ mod tests {
     use std::error::Error as _;
 
     #[test]
-    fn a_language_states_the_error_of_the_term_it_is_defined_with() {
+    fn a_language_states_the_error_for_the_term_it_is_defined_with() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &[];
             let definition = "A definition.";
@@ -88,7 +88,7 @@ mod tests {
     }
 
     #[test]
-    fn a_language_states_the_error_of_the_name_it_admits() {
+    fn a_language_states_the_error_for_the_name_it_admits() {
         let text_literal = "is empty";
         let text = String::from(text_literal);
         let name_error = name::Error::Name { text };
@@ -101,7 +101,7 @@ mod tests {
     }
 
     #[test]
-    fn a_language_states_the_error_of_the_word_it_admits() {
+    fn a_language_states_the_error_for_the_word_it_admits() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
         let word_error = word::Error::Word { text };
@@ -130,7 +130,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_an_error_of_a_term_is_that_error() {
+    fn the_source_for_a_term_error_is_that_term_error() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &[];
             let definition = "A definition.";
@@ -154,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_an_error_of_a_name_is_that_error() {
+    fn the_source_for_a_name_error_is_that_name_error() {
         let text_literal = "_";
         let text = String::from(text_literal);
         let name_error = name::Error::Name { text };
@@ -170,7 +170,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_an_error_of_a_word_is_that_error() {
+    fn the_source_for_a_word_error_is_that_word_error() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
         let word_error = word::Error::Word { text };
@@ -186,7 +186,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_redefinition_has_no_source() {
+    fn a_redefinition_error_has_no_source() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "A thing.";

@@ -77,7 +77,7 @@ mod tests {
     }
 
     #[test]
-    fn the_regions_of_every_function_are_the_regions_of_the_functions() {
+    fn the_functions_yield_the_regions_from_every_function() {
         let text = r#"[
             {"filenames": ["crates/harbor/src/lib.rs"], "regions": [[3, 1, 3, 2, 7, 0, 0, 0]]},
             {"filenames": ["crates/harbor/src/main.rs"], "regions": [[5, 1, 5, 2, 0, 0, 0, 0]]}

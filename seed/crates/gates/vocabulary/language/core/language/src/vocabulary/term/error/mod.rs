@@ -50,7 +50,7 @@ mod tests {
     use std::error::Error as _;
 
     #[test]
-    fn a_term_states_the_error_of_the_word_it_was_spelled_with_and_its_text() {
+    fn a_term_states_the_error_for_the_word_it_was_spelled_with_and_its_text() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["clan tag"];
             let definition = "A tag of a clan.";
@@ -73,7 +73,7 @@ mod tests {
     }
 
     #[test]
-    fn a_term_states_the_error_of_the_spelling_it_was_named_by_and_its_text() {
+    fn a_term_states_the_error_for_the_spelling_it_was_named_by_and_its_text() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &[];
             let definition = "A tag of a clan.";
@@ -93,7 +93,7 @@ mod tests {
     }
 
     #[test]
-    fn a_term_states_the_error_of_the_definition_it_takes_and_its_text() {
+    fn a_term_states_the_error_for_the_definition_it_takes_and_its_text() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "   ";
@@ -115,7 +115,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_an_error_of_a_spelling_is_the_error_of_the_spelling() {
+    fn a_spelling_error_has_the_error_from_the_spelling_as_its_source() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &[];
             let definition = "A tag of a clan.";
@@ -138,7 +138,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_an_error_of_a_definition_is_the_error_of_the_definition() {
+    fn a_definition_error_has_the_error_from_the_definition_as_its_source() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "   ";

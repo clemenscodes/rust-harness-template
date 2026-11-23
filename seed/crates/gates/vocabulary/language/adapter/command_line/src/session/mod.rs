@@ -75,18 +75,17 @@ impl<VocabularyType: Vocabulary, Report: Write, ErrorStream: Write>
         judgment.try_report_judgment(judgment_outcome)
     }
 
-    pub(crate) fn try_report_production_tokens(self, paths: Vec<PathBuf>) -> io::Result<Outcome> {
+    pub(crate) fn try_report_tokens(self, token_selection: TokenSelection) -> io::Result<Outcome> {
         let Self {
             vocabulary,
             report,
             errors,
         } = self;
-        let token_selection = TokenSelection::from(paths);
         let token_resolution = |gate: SessionGate| gate.resolve_query(token_selection);
         let gate_outcome = Self::try_compose_gate(vocabulary);
         let token_outcome = gate_outcome.and_then(token_resolution);
         let token_report = TokenReport::from((report, errors));
-        token_report.try_report_production_tokens(token_outcome)
+        token_report.try_report_tokens(token_outcome)
     }
 
     fn try_compose_gate(vocabulary: VocabularyType) -> Result<SessionGate, Errors> {
@@ -119,6 +118,7 @@ impl<VocabularyType, Report, ErrorStream> From<(VocabularyType, Report, ErrorStr
 mod tests {
     use super::*;
     use crate::tests::fixture;
+    use gates_vocabulary_language_application::gate::token::TokenScope;
     use std::io::BufWriter;
 
     #[test]
@@ -168,8 +168,10 @@ mod tests {
         let errors: Vec<u8> = Vec::new();
         let session = Session::from((vocabulary_adapter, report, errors));
         let paths = vec![source_path];
+        let token_scope = TokenScope::ProductionCode;
+        let token_selection = TokenSelection::from((paths, token_scope));
 
-        let outcome = session.try_report_production_tokens(paths);
+        let outcome = session.try_report_tokens(token_selection);
 
         let error_text = outcome.unwrap_err().to_string();
         let expectation = "failed to write whole buffer";
@@ -186,8 +188,10 @@ mod tests {
         let errors: Vec<u8> = Vec::new();
         let session = Session::from((vocabulary_adapter, report, errors));
         let paths = vec![source_path];
+        let token_scope = TokenScope::ProductionCode;
+        let token_selection = TokenSelection::from((paths, token_scope));
 
-        let outcome = session.try_report_production_tokens(paths);
+        let outcome = session.try_report_tokens(token_selection);
 
         let error_text = outcome.unwrap_err().to_string();
         let expectation = "failed to write the buffered data";

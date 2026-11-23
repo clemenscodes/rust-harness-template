@@ -2,7 +2,7 @@
 
 | Word | What it means |
 |---|---|
-| Application | The layer of the coverage that holds its use cases, the judgment of a report by the gate and the measurement of a package, and their outcome. |
+| Application | The layer of the coverage that contains its use cases, the judgment of a report by the gate and the measurement of a package, and their outcome. |
 | Assignment | The commands of one measurement with the profile directory it keeps its profiles in. |
 | Command | A command a measurement starts, as its words: the command that compiles the tests or the command that runs them. |
 | Compilation | The compilation of the tests of a package, the first step of a measurement, whose output states the executables of the tests. |
@@ -18,15 +18,15 @@
 | Decode Report File | To open the report at a path through the reader and decode it, or the error that its file cannot be read. |
 | Errors | The stream the command line writes every error and every gap of a judgment to, and the error of a measurement. |
 | Exit Code | The status the program of coverage ends with, a success for the outcome of a success and a failure for the outcome of an error. |
-| Export | The text that llvm-cov export writes in the Java Script Object Notation, holding the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which carries the error of serde_json. |
+| Export | The text that llvm-cov export writes in the Java Script Object Notation, with the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which contains the error of serde_json. |
 | Failure | A completion of a program that ended with a status other than success. |
 | File | A file of an export, named by its filename, whose regions the data keeps, and the error of a code region whose file index its function lacks, which names that file index and the file count of that function; and the file of syn, the items of a source as syn parses them, whose modules the test module visitor visits. |
-| Gap Count | How many gaps the gaps of a report hold, 0 for the outcome success. |
+| Gap Count | How many gaps the gaps of a report contain, 0 for the outcome success. |
 | Gate | The service of the application over the decoder, the reader and the parser that answers a report judgment with the judgment of its report. |
 | Gates Coverage Application | The crate gates_coverage_application, the application of the coverage, one library: the gate that judges a report and the measurement that writes one. |
 | Instrumentation | The flags with which Cargo builds the tests so that they count every region they reach. |
 | Instrumentation Flag | The flag -Cinstrument-coverage, with which rustc counts every region a program reaches. |
-| Instrumentation Variable Name | The name CARGO_BUILD_RUSTFLAGS of the variable that carries the instrumentation. |
+| Instrumentation Variable Name | The name CARGO_BUILD_RUSTFLAGS of the variable that contains the instrumentation. |
 | Judge Report | To decode a report out of the input, read the test boundaries of its sources, form its gaps outside those test boundaries and write the outcome of them, to write the error to the errors where the report cannot be decoded or a source cannot be read or is no Rust, and to flush the output and the errors. |
 | Judgment | The outcome of a report judgment: the gaps of the report, read as the success text where there is none and as a line for every gap otherwise. |
 | Line Separator | The line break between the lines of the gaps of a judgment. |
@@ -48,12 +48,12 @@
 | Report Measurement | The command of a measurement, read from its words: the path of its report, the command that compiles the tests and the command that runs them. |
 | Report Path | The path of the report of a measurement. |
 | Report Word | The first word of a measurement, the path of its report. |
-| Select Export | To keep the export of a measurement where it holds a region of the source directory of its test build, and to put the empty export in its place where it holds none. |
+| Select Export | To keep the export of a measurement where it contains a region of the source directory of its test build, and to put the empty export in its place where it contains none. |
 | Separator Word | The word -- between the command of the build and the command of the tests. |
 | Service | A service of the program that its mode chooses: the judgment of a report or a measurement, as main composes it. |
 | Success | The outcome of a gate whose count of gaps is zero, a report without a region with no case of its own, which ends the program with the exit code of a success. |
 | Success Text | The line the gate writes to the output where no gap remains. |
-| Syntax | The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and carries the error of syn, and the error of the gate that carries that error of the parser. |
+| Syntax | The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser. |
 | Test Word | A word of the command that runs the tests. |
 | Write Failure | To write the failure of a program, naming the program and its exit status. |
 | Write Profile Absence | To write the error of tests that left no profile, because their build was not instrumented. |

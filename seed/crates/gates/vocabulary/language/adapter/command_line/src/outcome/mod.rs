@@ -37,7 +37,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_success_leaves_the_exit_code_of_a_success() {
+    fn a_success_leaves_the_success_exit_code() {
         let outcome = Outcome::Success;
 
         let exit_code = ExitCode::from(outcome);
@@ -47,7 +47,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_leaves_the_exit_code_of_a_failure() {
+    fn an_error_leaves_the_failure_exit_code() {
         let outcome = Outcome::Error;
 
         let exit_code = ExitCode::from(outcome);

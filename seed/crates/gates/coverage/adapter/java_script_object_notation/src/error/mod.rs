@@ -138,7 +138,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_input_that_cannot_be_read_names_the_error_of_the_input() {
+    fn an_unreadable_input_names_the_input_error() {
         let input_error_kind = io::ErrorKind::InvalidData;
         let input_error = io::Error::from(input_error_kind);
         let error = Error::from(input_error);
@@ -150,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_that_is_no_export_names_the_error_of_serde_json() {
+    fn a_report_that_is_no_export_names_the_serde_json_error() {
         let text = "export";
         let syntax_error = serde_json::from_str::<usize>(text).unwrap_err();
         let error = Error::from(syntax_error);
@@ -162,7 +162,8 @@ mod tests {
     }
 
     #[test]
-    fn a_region_of_a_file_index_its_function_lacks_names_the_file_index_and_the_file_count() {
+    fn a_region_that_refers_to_a_file_index_its_function_lacks_names_the_file_index_and_the_file_count()
+     {
         let file_index: usize = 3;
         let file_count: usize = 1;
         let error = Error::File {
@@ -177,7 +178,7 @@ mod tests {
     }
 
     #[test]
-    fn a_region_with_a_position_below_one_names_its_path_and_states_the_error_of_the_position() {
+    fn a_region_with_an_invalid_position_names_its_path_and_states_the_position_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = Path::new(path_text);
         let line: usize = 0;
@@ -192,19 +193,19 @@ mod tests {
     }
 
     #[test]
-    fn a_region_that_is_no_span_states_the_error_of_the_span() {
+    fn a_region_that_is_no_span_states_the_span_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let start_line: usize = 4;
         let start_column: usize = 1;
         let end_line: usize = 3;
         let end_column: usize = 9;
-        let start = position::Position::try_from((start_line, start_column)).unwrap();
-        let end = position::Position::try_from((end_line, end_column)).unwrap();
+        let start_position = position::Position::try_from((start_line, start_column)).unwrap();
+        let end_position = position::Position::try_from((end_line, end_column)).unwrap();
         let span_error = gates_coverage_core_span::Error::Order {
             path,
-            start_position: start,
-            end_position: end,
+            start_position,
+            end_position,
         };
         let error = Error::from(span_error);
 

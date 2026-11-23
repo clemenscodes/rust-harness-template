@@ -93,7 +93,7 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_vocabulary_yields_its_occurrences_in_the_order_of_their_lines_and_columns() {
+    fn an_unknown_vocabulary_yields_its_occurrences_ordered_by_their_lines_and_columns() {
         let first_text = "Anchor";
         let last_text = "treasure_chest";
         let first_line: usize = 1;
@@ -114,7 +114,7 @@ mod tests {
     }
 
     #[test]
-    fn two_joined_unknown_vocabularies_hold_every_occurrence_of_both_once() {
+    fn two_joined_unknown_vocabularies_contain_every_occurrence_from_both_once() {
         let first_text = "anchor";
         let last_text = "treasure";
         let line: usize = 1;

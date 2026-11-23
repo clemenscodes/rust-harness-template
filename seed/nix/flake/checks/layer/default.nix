@@ -210,7 +210,7 @@ stdenvNoCC.mkDerivation {
           }
         }
         if (finding_count > 0) {
-          printf "[LAYER] %d crates carry a tag of a layer their path does not give them, and moon enforces the layers through these tags.\n", finding_count
+          printf "[LAYER] %d crates have a tag of a layer their path does not give them, and moon enforces the layers through these tags.\n", finding_count
           exit 1
         }
       }
@@ -221,7 +221,7 @@ stdenvNoCC.mkDerivation {
     if [ "$finding_count" != 0 ]; then
       exit 1
     fi
-    echo "[LAYER] every type names the layer of its path, every crate carries the tag of that layer, and no dependency points outward."
+    echo "[LAYER] every type names the layer of its path, every crate has the tag of that layer, and no dependency points outward."
   '';
   installPhase = ''
     touch "$out"

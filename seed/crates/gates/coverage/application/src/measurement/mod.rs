@@ -564,7 +564,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn tests_whose_executables_carry_no_coverage_mapping_leave_a_report_without_a_region() {
+    fn tests_whose_executables_have_no_coverage_mapping_leave_a_report_without_a_region() {
         let library_text = "/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib\n";
         let inspection_text = r#"/target/debug/deps/harbor-0a1b:	file format elf64-x86-64
 Sections:
@@ -612,7 +612,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn an_inspection_of_the_executables_that_fails_is_an_error() {
+    fn an_executable_inspection_that_fails_is_an_error() {
         let library_text = "/sysroot/lib/rustlib/x86_64-unknown-linux-gnu/lib\n";
         let status = String::from("exit status: 1");
         let failure = Ok(Completion::Failure { status });
@@ -899,7 +899,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn a_report_that_cannot_be_written_is_an_error() {
+    fn a_report_the_profile_store_cannot_write_is_an_error() {
         let spawner = fixture::full_spawner_factory();
         let mut profile_store = fixture::profile_store_factory();
         profile_store.report_file_result = Err(io::ErrorKind::PermissionDenied);
@@ -1002,7 +1002,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn a_merge_of_the_profiles_that_fails_is_an_error() {
+    fn a_profile_merge_that_fails_is_an_error() {
         let spawner = fixture::spawner_factory(vec![
             fixture::success_factory("build"),
             fixture::success_factory(""),
@@ -1034,7 +1034,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn an_export_of_the_profiles_that_fails_is_an_error() {
+    fn a_profile_export_that_fails_is_an_error() {
         let spawner = fixture::spawner_factory(vec![
             fixture::success_factory("build"),
             fixture::success_factory(""),
@@ -1067,7 +1067,7 @@ Idx Name               Size     VMA              Type
     }
 
     #[test]
-    fn an_export_that_names_no_source_of_the_crate_leaves_a_report_without_a_region() {
+    fn an_export_that_names_no_crate_source_leaves_a_report_without_a_region() {
         let spawner = fixture::full_spawner_factory();
         let profile_store = fixture::profile_store_factory();
         let test_build = Ok(fixture::test_build_factory());

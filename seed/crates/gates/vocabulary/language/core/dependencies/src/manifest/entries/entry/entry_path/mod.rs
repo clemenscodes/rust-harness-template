@@ -57,7 +57,7 @@ mod tests {
     }
 
     #[test]
-    fn an_entry_path_of_a_directory_resolves_the_parent_steps_it_can_resolve() {
+    fn an_entry_path_in_a_directory_resolves_the_parent_steps_it_can_resolve() {
         let path_text = "../harbor";
         let directory_text = "crates/lighthouse";
         let path = PathBuf::from(path_text);
@@ -73,7 +73,7 @@ mod tests {
     }
 
     #[test]
-    fn an_entry_path_of_a_relative_directory_keeps_the_parent_steps_it_cannot_resolve() {
+    fn an_entry_path_in_a_relative_directory_keeps_the_parent_steps_it_cannot_resolve() {
         let path_text = "../../harbor";
         let directory_text = "lighthouse";
         let path = PathBuf::from(path_text);

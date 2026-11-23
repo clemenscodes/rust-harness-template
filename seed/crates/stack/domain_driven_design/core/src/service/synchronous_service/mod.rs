@@ -101,7 +101,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dispatch_leaves_every_aggregate_of_another_identity_as_it_was() {
+    fn a_dispatch_leaves_every_aggregate_with_another_identity_as_it_was() {
         let identifier_sequence: [u32; 2] = [1, 2];
         let identity_sequence = identifier_sequence.map(repository::tests::fixture::Identity::from);
         let aggregate_sequence = identity_sequence.map(repository::tests::fixture::Aggregate::from);

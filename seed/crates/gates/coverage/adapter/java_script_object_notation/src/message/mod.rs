@@ -75,7 +75,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_artifact_of_a_test_with_an_executable_is_a_test_executable() {
+    fn a_test_artifact_with_an_executable_is_a_test_executable() {
         let text = r#"{"reason":"compiler-artifact","manifest_path":"/workspace/crates/harbor/Cargo.toml","profile":{"test":true},"executable":"/target/debug/deps/harbor-0a1b"}"#;
         let message: Message = serde_json::from_str(text).unwrap();
 
@@ -98,7 +98,7 @@ mod tests {
     }
 
     #[test]
-    fn the_end_of_a_build_is_no_test_executable() {
+    fn the_message_that_ends_a_build_is_no_test_executable() {
         let text = r#"{"reason":"build-finished","success":true}"#;
         let message: Message = serde_json::from_str(text).unwrap();
 
@@ -108,7 +108,7 @@ mod tests {
     }
 
     #[test]
-    fn an_artifact_of_a_test_without_an_executable_is_no_test_executable() {
+    fn a_test_artifact_without_an_executable_is_no_test_executable() {
         let text = r#"{"reason":"compiler-artifact","manifest_path":"/workspace/crates/harbor/Cargo.toml","profile":{"test":true},"executable":null}"#;
         let message: Message = serde_json::from_str(text).unwrap();
 
@@ -118,7 +118,7 @@ mod tests {
     }
 
     #[test]
-    fn an_artifact_of_a_test_without_a_manifest_is_no_test_executable() {
+    fn a_test_artifact_without_a_manifest_is_no_test_executable() {
         let text = r#"{"reason":"compiler-artifact","profile":{"test":true},"executable":"/target/debug/deps/harbor-0a1b"}"#;
         let message: Message = serde_json::from_str(text).unwrap();
 

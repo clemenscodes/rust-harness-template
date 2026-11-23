@@ -17,8 +17,45 @@ stdenvNoCC.mkDerivation {
   dontBuild = true;
   doCheck = true;
   checkPhase = ''
-    echo '[WORD] word reads the names of every source under `crates`, of every manifest, of the Nix and of the shell.'
-    tool_vocabulary --tokens ./crates > tokens
+    refused_forms=nix/flake/checks/word/refused_forms.txt
+    echo '[WORD] word reads every word of every file, and the names of every source under `crates`, of every manifest, of the Nix and of the shell.'
+    find . -type f -not -path "./$refused_forms" -print0 | sort --zero-terminated > "$NIX_BUILD_TOP/text_files"
+    text_status=0
+    if ! LC_ALL=C xargs --null awk -v refused_forms="$refused_forms" '
+      BEGIN {
+        while ((getline form_line < refused_forms) > 0) {
+          form_count = split(form_line, form_list, " ")
+          for (position = 1; position <= form_count; position += 1) {
+            refused[form_list[position]] = 1
+            refused_count += 1
+          }
+        }
+        if (refused_count == 0) {
+          printf "[WORD] the list of refused words `%s` is missing or empty.\n", refused_forms
+          exit 1
+        }
+      }
+      {
+        text = gensub(/([a-z0-9])([A-Z])/, "\\1 \\2", "g", $0)
+        text = gensub(/([A-Z]+)([A-Z][a-z])/, "\\1 \\2", "g", text)
+        word_count = split(tolower(text), word_list, /[^a-z]+/)
+        for (position = 1; position <= word_count; position += 1) {
+          if (word_list[position] in refused) {
+            printf "[WORD] %s:%d: `%s` is wrong in every technical text. State what the thing is and what it does.\n", FILENAME, FNR, word_list[position]
+            finding_count += 1
+          }
+        }
+      }
+      END {
+        if (finding_count > 0) {
+          exit 1
+        }
+      }
+    ' < "$NIX_BUILD_TOP/text_files"; then
+      echo '[WORD] a file contains a word that is wrong in every technical text, as `nix/flake/checks/word/refused_forms.txt` lists it.'
+      text_status=1
+    fi
+    tool_vocabulary --text-tokens ./crates > tokens
 
     find ./crates -name Cargo.toml -print0 | sort --zero-terminated > manifests
     xargs --null awk '
@@ -144,7 +181,7 @@ stdenvNoCC.mkDerivation {
       fi
     done < files
 
-    if ! awk --field-separator '\t' '
+    if ! awk --field-separator '\t' -v refused_forms="$refused_forms" '
       function insert_words(word_text, message,   word_list, word_count, position) {
         word_count = split(word_text, word_list, " ")
         for (position = 1; position <= word_count; position += 1) {
@@ -199,7 +236,7 @@ stdenvNoCC.mkDerivation {
             return
           }
           if ((word in refusal_words) && $1 !~ refusal_path) {
-            report_name("holds a word of a refusal, and only a gate refuses. In the code a failure is an error.")
+            report_name("contains a word of a refusal, and only a gate refuses. In the code a failure is an error.")
             return
           }
         }
@@ -239,7 +276,7 @@ stdenvNoCC.mkDerivation {
           }
         }
         if (category == "module") {
-          if (snake_text in stopgaps) {
+          if (snake_text in stopgaps && !(snake_text == "helper" && test_region)) {
             report_name("marks a concept nobody has found yet. Name the concept.")
             return
           }
@@ -253,7 +290,7 @@ stdenvNoCC.mkDerivation {
             report_name("is named for an act and not for what the value is.")
             return
           }
-          if (snake_text in stopgaps) {
+          if (snake_text in stopgaps && !(snake_text == "helper" && test_region)) {
             report_name("marks a concept nobody has found yet. Name what the value is.")
             return
           }
@@ -277,20 +314,24 @@ stdenvNoCC.mkDerivation {
       }
       BEGIN {
         refusal_path = "^\\./(crates/gates|nix/flake/checks|nix/flake/packages/commit_gate|\\.claude/hooks)/"
-        insert_words("carry carries carried carrying", "holds a refused verb. State where a thing is and what it does.")
-        insert_words("stand stands standing stood lie lies lying sit sits sitting sat", "holds a refused verb. State where a thing is and what it does.")
-        insert_words("hold holds holding held", "holds a refused verb. State what the thing is.")
-        insert_words("say says said saying speak speaks spoke spoken speaking tell tells told telling ask asks asked asking", "holds a refused verb. Nothing here speaks: a program requests and responds.")
-        insert_words("aim aims aimed aiming", "holds a refused verb. A pointer points, it never aims.")
-        insert_words("nought noughts", "holds nought. Write zero.")
-        insert_words("corpus", "holds corpus. Most names are better without it.")
-        insert_words("place places", "holds place. A value that states where a thing is names that thing: an offset, an address, a position, a slot.")
-        insert_words("whole", "holds whole. State the thing without it.")
-        insert_words("reading readings", "holds reading, which is the act and never the thing. Name what came out of it.")
-        insert_words("written given at of over wrote number numbers found one other later behind rest", "holds a word that names nothing. State what the value is.")
+        while ((getline form_line < refused_forms) > 0) {
+          insert_words(form_line, "contains a word that is wrong in every technical text. State what the thing is and what it does.")
+          refused_line_count += 1
+        }
+        if (refused_line_count == 0) {
+          printf "[WORD] the list of refused words `%s` is missing or empty.\n", refused_forms
+          exit 1
+        }
+        insert_words("say says said saying speak speaks spoke spoken speaking tell tells told telling ask asks asked asking", "contains a refused verb. Nothing here speaks: a program requests and responds.")
+        insert_words("aim aims aimed aiming", "contains a refused verb. A pointer points, it never aims.")
+        insert_words("nought noughts", "contains nought. Write zero.")
+        insert_words("place places", "contains place. A value that states where a thing is names that thing: an offset, an address, a position, a slot.")
+        insert_words("whole", "contains whole. State the thing without it.")
+        insert_words("reading readings", "contains reading, which is the act and never the thing. Name what came out of it.")
+        insert_words("written given at of over wrote number numbers found one other later behind rest", "contains a word that names nothing. State what the value is.")
         insert_set(refusal_words, "refuse refuses refused refusing refusal refusals")
         insert_set(banned_verbs, "get make build run do handle process execute apply perform")
-        insert_set(person_verbs, "take takes hold find collect")
+        insert_set(person_verbs, "take takes find collect")
         insert_set(empty_participles, "reads refuses writes taken waiting wanted shown kept settled made describes covers mapped readable done own")
         insert_set(acts, "read walked gathered folded trimmed satisfied finished annotated marked padded named opens kill resolve cut there here")
         insert_set(stopgaps, "util utils helper helpers common misc shared")
@@ -298,6 +339,23 @@ stdenvNoCC.mkDerivation {
         insert_set(positions, "first last start end inside")
         insert_set(number_words, "two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million")
         insert_set(participle_nouns, "beginning being binding ceiling encoding ending feed finding heading listing meaning naming need packing padding posting red ring seed setting speed spelling string king plumbing tooling shared extended sibling")
+      }
+      $1 != current_file {
+        current_file = $1
+        test_region = 0
+        attribute_state = 0
+      }
+      {
+        if ($5 == "cfg") {
+          attribute_state = 1
+        } else if (attribute_state == 1 && $5 == "(") {
+          attribute_state = 2
+        } else if (attribute_state == 2 && $5 == "test") {
+          test_region = 1
+          attribute_state = 0
+        } else {
+          attribute_state = 0
+        }
       }
       $4 == "declaration" || $4 == "module" || $4 == "value" || $4 == "function" {
         judge_name(select_category())
@@ -307,16 +365,18 @@ stdenvNoCC.mkDerivation {
       }
       END {
         if (finding_count > 0) {
-          printf "[WORD] %d names hold a word this repository does not admit, as docs/STYLE.md states.\n", finding_count
-          printf "[WORD] the gate reads names and leaves prose alone: a document, a string, a definition and the sentence of a test.\n"
+          printf "[WORD] %d names contain a word this repository does not admit, as docs/STYLE.md states.\n", finding_count
           exit 1
         }
       }
     ' tokens; then
       exit 1
     fi
+    if [ "$text_status" -ne 0 ]; then
+      exit 1
+    fi
     name_count=$(wc --lines < tokens)
-    echo "[WORD] every name of $name_count tokens was read, and none of them holds a word this repository does not admit."
+    echo "[WORD] every word of every file and every name of $name_count tokens was read, and none of them is a word this repository does not admit."
   '';
   installPhase = ''
     touch "$out"

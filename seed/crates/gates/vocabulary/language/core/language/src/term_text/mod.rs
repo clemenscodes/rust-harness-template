@@ -56,14 +56,14 @@ mod tests {
     fn a_term_text_is_shown_as_its_words_and_its_definition() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Treasure", "Chest"];
-            let definition = "A chest that holds a treasure.";
+            let definition = "A chest that contains a treasure.";
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
 
         let text = term_text.to_string();
 
-        let expectation = "Treasure Chest: A chest that holds a treasure.";
+        let expectation = "Treasure Chest: A chest that contains a treasure.";
         assert_eq!(text, expectation);
     }
 }

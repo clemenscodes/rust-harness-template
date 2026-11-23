@@ -28,7 +28,7 @@ impl ProductsLedgerCoreAmountContext {
         },
         {
             let spelling: &[&str] = &["Minor", "Unit", "Count"];
-            let definition = "The count of the minor units of a currency, such as cents, an amount holds.";
+            let definition = "The count of the minor units of a currency, such as cents, in an amount.";
             TermText::new(spelling, definition)
         },
         {
@@ -67,7 +67,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_products_ledger_core_amount_context_is_a_term() {
+    fn every_definition_in_the_products_ledger_core_amount_context_is_a_term() {
         let context = ProductsLedgerCoreAmountContext;
 
         let outcome = Context::try_from(context);

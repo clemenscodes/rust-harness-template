@@ -30,7 +30,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_source_text_keeps_the_text_it_is_made_of() {
+    fn a_source_text_keeps_its_text() {
         let file_text = "struct Treasure;";
         let source_text = SourceText::from(file_text);
 

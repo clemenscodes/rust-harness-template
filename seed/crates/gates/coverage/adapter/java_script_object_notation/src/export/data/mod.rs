@@ -52,7 +52,7 @@ mod tests {
     }
 
     #[test]
-    fn the_regions_of_every_function_in_a_file_of_the_data_are_the_regions_of_the_data() {
+    fn the_data_yields_the_regions_from_every_function_in_its_files() {
         let text = r#"{"files": [{"filename": "crates/harbor/src/lib.rs"}], "functions": [
             {"filenames": ["crates/harbor/src/lib.rs"], "regions": [[3, 1, 3, 2, 7, 0, 0, 0]]},
             {"filenames": ["crates/lighthouse/src/lib.rs"], "regions": [[5, 1, 5, 2, 0, 0, 0, 0]]}

@@ -91,7 +91,7 @@ mod tests {
     use crate::vocabulary::word;
 
     #[test]
-    fn a_spelling_keeps_the_words_it_is_made_of() {
+    fn a_spelling_keeps_its_words() {
         let word_texts: &[&str] = &["King", "Hill"];
         let spelling = Spelling::try_from(word_texts).unwrap();
 
@@ -102,7 +102,7 @@ mod tests {
     }
 
     #[test]
-    fn a_spelling_of_no_word_is_an_error() {
+    fn a_spelling_without_a_word_is_an_error() {
         let word_texts: &[&str] = &[];
 
         let spelling = Spelling::try_from(word_texts);
@@ -113,7 +113,7 @@ mod tests {
     }
 
     #[test]
-    fn a_spelling_of_a_text_that_is_no_word_is_an_error() {
+    fn a_spelling_from_a_text_that_is_no_word_is_an_error() {
         let word_texts: &[&str] = &["Treasure", "clan tag"];
 
         let spelling = Spelling::try_from(word_texts);
@@ -140,7 +140,7 @@ mod tests {
     }
 
     #[test]
-    fn a_spelling_lends_the_words_it_is_made_of() {
+    fn a_spelling_lends_its_words() {
         let word_text = "Anchor";
         let word = Word::try_from(word_text).unwrap();
         let spelling = Spelling::from(word);

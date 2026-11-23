@@ -1,12 +1,12 @@
 # The toolchain
 
-The dev shell of the flake holds every tool of the repository:
+The dev shell of the flake contains every tool of the repository:
 
 ```
 nix develop
 ```
 
-No tool is installed outside it, and no task of moon reaches a tool the dev shell does not carry.
+No tool is installed outside it, and no task of moon reaches a tool the dev shell does not contain.
 
 ## Rust
 

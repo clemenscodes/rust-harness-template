@@ -328,7 +328,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_at_a_path_is_read_from_its_file_and_judged() {
+    fn a_report_file_is_read_from_its_path_and_judged() {
         let execution_count: usize = 1;
         let report = fixture::report_factory(execution_count);
         let text = fixture::text_factory();
@@ -359,7 +359,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_at_a_path_that_cannot_be_opened_is_named_and_is_an_error() {
+    fn a_report_path_that_cannot_be_opened_is_named_and_is_an_error() {
         let execution_count: usize = 1;
         let report = fixture::report_factory(execution_count);
         let text = fixture::text_factory();

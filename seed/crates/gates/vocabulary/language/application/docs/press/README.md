@@ -19,7 +19,7 @@ directory that is not exactly the directory of a context, the current directory 
 aside, refuses the edition, and no book comes out of it. A context of no term yields a book whose
 table has no row.
 
-The edition holds a `press::edition::BookEntry` for every book, in the order of the contexts:
+The edition contains a `press::edition::BookEntry` for every book, in the order of the contexts:
 
 - `BookEntry::Publication`, a book that went out, with the count of its terms;
 - `BookEntry::Omission`, a book of an edition of no directory whose `docs` directory is absent,

@@ -113,7 +113,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_keeps_the_copy_of_a_region_that_counts_highest() {
+    fn a_report_keeps_the_region_copy_that_counts_highest() {
         let execution_counts: [usize; 3] = [0, 4, 0];
         let regions = execution_counts.map(fixture::region_factory);
 
@@ -127,7 +127,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_names_every_path_of_its_regions_once() {
+    fn a_report_names_every_region_path_once() {
         let start_lines: [usize; 2] = [3, 4];
         let spans = start_lines.map(fixture::span_factory);
         let main_path_spans = start_lines.map(fixture::main_path_span_factory);

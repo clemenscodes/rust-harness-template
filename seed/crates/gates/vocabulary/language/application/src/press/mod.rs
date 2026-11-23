@@ -315,7 +315,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_press_of_no_named_directory_assembles_the_book_of_every_context() {
+    fn a_press_without_a_named_directory_assembles_a_book_for_every_context() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let directories: [PathBuf; 0] = [];
@@ -330,7 +330,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_directory_of_a_context_yields_the_book_of_that_context() {
+    fn a_context_directory_yields_the_book_for_that_context() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let directory_text = "crates/harbor";
@@ -347,7 +347,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_directory_beneath_the_directory_of_a_context_is_an_error() {
+    fn a_directory_beneath_a_context_directory_is_an_error() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let directory_text = "crates/harbor/src";
@@ -379,7 +379,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_context_of_no_term_yields_its_book() {
+    fn a_context_without_a_term_yields_its_book() {
         let press = fixture::empty_press_factory();
         let directories: [PathBuf; 0] = [];
 
@@ -393,7 +393,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_named_directory_of_a_context_of_no_term_yields_its_book() {
+    fn a_named_directory_for_a_context_without_a_term_yields_its_book() {
         let press = fixture::empty_press_factory();
         let directory_text = "crates/ship";
         let directory = PathBuf::from(directory_text);
@@ -409,7 +409,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_directory_of_a_book_the_writer_detects_is_present() {
+    fn a_book_directory_the_writer_detects_is_present() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let book = fixture::book_factory();
@@ -421,7 +421,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_directory_of_a_book_the_writer_does_not_detect_is_absent() {
+    fn a_book_directory_the_writer_does_not_detect_is_absent() {
         let writer_adapter = fixture::WriterAdapter::Absence;
         let press = fixture::press_factory(writer_adapter);
         let book = fixture::book_factory();
@@ -447,7 +447,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_the_writer_accepts_is_written() {
+    fn a_book_the_writer_accepts_is_a_success() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let book = fixture::book_factory();
@@ -526,7 +526,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_edition_of_no_directory_publishes_every_book_whose_directory_is_present() {
+    fn a_book_edition_without_a_directory_publishes_every_book_whose_directory_is_present() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let directories = Vec::new();
@@ -542,7 +542,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_edition_of_no_directory_passes_over_a_book_whose_directory_is_absent() {
+    fn a_book_edition_without_a_directory_skips_a_book_whose_directory_is_absent() {
         let writer_adapter = fixture::WriterAdapter::Absence;
         let press = fixture::press_factory(writer_adapter);
         let directories = Vec::new();
@@ -558,7 +558,8 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_edition_of_no_directory_holds_the_error_of_a_directory_the_writer_cannot_detect() {
+    fn a_book_edition_without_a_directory_contains_the_error_for_a_directory_the_writer_cannot_detect()
+     {
         let writer_adapter = fixture::WriterAdapter::DetectDirectoryError;
         let press = fixture::press_factory(writer_adapter);
         let directories = Vec::new();
@@ -574,7 +575,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_edition_of_a_directory_writes_its_book_without_a_look_at_its_directory() {
+    fn a_book_edition_with_a_directory_writes_its_book_without_checking_its_directory() {
         let writer_adapter = fixture::WriterAdapter::Absence;
         let press = fixture::press_factory(writer_adapter);
         let directory_text = "crates/harbor";
@@ -592,7 +593,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_edition_holds_the_error_of_a_book_the_writer_cannot_replace() {
+    fn a_book_edition_contains_the_error_for_a_book_the_writer_cannot_replace() {
         let writer_adapter = fixture::WriterAdapter::ReplaceError;
         let press = fixture::press_factory(writer_adapter);
         let directory_text = "crates/harbor";
@@ -610,7 +611,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_book_edition_of_a_directory_no_context_admits_is_an_error() {
+    fn a_book_edition_with_a_directory_no_context_admits_is_an_error() {
         let writer_adapter = fixture::WriterAdapter::Presence;
         let press = fixture::press_factory(writer_adapter);
         let directory_text = "crates/nowhere";

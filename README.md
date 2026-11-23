@@ -35,6 +35,7 @@ without flags over crate tasks with `runInCI: 'always'`, which the gate
 | Phase 2 with `example/ledger` | the gate of that time exit 0 (210 tasks), `nix flake check` exit 0, the program prints the balance |
 | `seed/` after the harness fixes taken back from Dusk Requiem | the gate of that time exit 0, `nix flake check` exit 0 |
 | `seed/` with `NATIVE_TEST_RUNNER` in the dev shell, on 2026-11-18, which the end-to-end crate `gates_coverage_adapter_process` reads and the shell had left out | the gate of that time exit 0 (247 tasks) on a fresh copy, without the variable in the outer environment |
+| `seed/` with the gate `word` reading every file, tests, strings, comments and documents included, the forms of `seed/nix/flake/checks/word/refused_forms.txt` refused in every text and every name, and the commit gate reading every message, on 2026-11-23 | `moon ci --downstream deep --include-relations` exit 0 (281 tasks) |
 
 The harness fixes of 2026-11-17, found in Dusk Requiem: every crate task lists its own sources as
 inputs; the coverage judge counts only regions under the crate's own `src`; a crate check without

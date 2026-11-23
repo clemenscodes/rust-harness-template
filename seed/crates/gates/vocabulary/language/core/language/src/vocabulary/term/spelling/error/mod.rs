@@ -55,7 +55,7 @@ mod tests {
     }
 
     #[test]
-    fn a_spelling_of_a_text_that_is_no_word_states_the_error_of_the_word() {
+    fn a_spelling_from_a_text_that_is_no_word_states_the_word_error() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
         let word_error = word::Error::Word { text };
@@ -79,7 +79,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_a_spelling_of_a_text_that_is_no_word_is_the_error_of_the_word() {
+    fn a_spelling_from_a_text_that_is_no_word_has_the_word_error_as_its_source() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
         let word_error = word::Error::Word { text };

@@ -7,13 +7,13 @@
 | Compose Merge Invocation | To compose the invocation that merges the profiles of a measurement into its profile data. |
 | Compose Tool Path | To compose the path of a profile tool in the tool directory, with the suffix of executables of the host. |
 | Data | The files and the functions of one binary of an export, whose regions count only in the files it keeps. |
-| Empty Export | The export without data, the report of tests whose executables carry no mapping section and so no region. |
-| Export | The text that llvm-cov export writes in the Java Script Object Notation, holding the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which carries the error of serde_json. |
+| Empty Export | The export without data, the report of tests whose executables contain no mapping section and so no region. |
+| Export | The text that llvm-cov export writes in the Java Script Object Notation, with the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which contains the error of serde_json. |
 | Export Tool Name | The name llvm-cov of the tool that exports coverage. |
 | File | A file of an export, named by its filename, whose regions the data keeps, and the error of a code region whose file index its function lacks, which names that file index and the file count of that function; and the file of syn, the items of a source as syn parses them, whose modules the test module visitor visits. |
-| Gates Coverage Core Profile Tools | The crate gates_coverage_core_profile_tools, the crate of the domain of the coverage that holds the profile tools, which compose the invocations of the tools of LLVM beside rustc. |
+| Gates Coverage Core Profile Tools | The crate gates_coverage_core_profile_tools, the crate of the domain of the coverage that contains the profile tools, which compose the invocations of the tools of LLVM beside rustc. |
 | Index | The position of a value in a list, counted from zero, such as the index of the separator word or of an executable. |
-| Inspection | The listing of the section headers of the executables of a test build, which shows whether they carry a coverage mapping. |
+| Inspection | The listing of the section headers of the executables of a test build, which shows whether they contain a coverage mapping. |
 | Inspection Tool Name | The name llvm-objdump of the tool that lists the section headers of an executable. |
 | Library | The library of the compiler for its host, whose directory the compiler names on request. |
 | Library Directory | The directory of the library of the compiler for its host. |

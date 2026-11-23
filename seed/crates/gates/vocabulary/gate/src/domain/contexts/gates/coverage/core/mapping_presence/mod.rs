@@ -18,7 +18,7 @@ impl GatesCoverageCoreMappingPresenceContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Mapping", "Presence"];
-            let definition = "The crate gates_coverage_core_mapping_presence, the crate of the domain of the coverage that holds the mapping presence, whether an executable carries the mapping section of the coverage.";
+            let definition = "The crate gates_coverage_core_mapping_presence, the crate of the domain of the coverage that contains the mapping presence, whether an executable contains the mapping section of the coverage.";
             TermText::new(spelling, definition)
         },
         {
@@ -48,7 +48,7 @@ impl GatesCoverageCoreMappingPresenceContext {
         },
         {
             let spelling: &[&str] = &["Inspection"];
-            let definition = "The listing of the section headers of the executables of a test build, which shows whether they carry a coverage mapping.";
+            let definition = "The listing of the section headers of the executables of a test build, which shows whether they contain a coverage mapping.";
             TermText::new(spelling, definition)
         },
         {
@@ -58,12 +58,12 @@ impl GatesCoverageCoreMappingPresenceContext {
         },
         {
             let spelling: &[&str] = &["Mapping", "Presence"];
-            let definition = "Whether the executables of a test build carry a mapping section: its presence, or its absence, where they hold no region at all.";
+            let definition = "Whether the executables of a test build contain a mapping section: its presence, or its absence, where they contain no region at all.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Presence"];
-            let definition = "The mapping presence of executables of which at least one carries a mapping section.";
+            let definition = "The mapping presence of executables of which at least one contains a mapping section.";
             TermText::new(spelling, definition)
         },
         {
@@ -97,7 +97,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_mapping_presence_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_mapping_presence_context_is_a_term() {
         let gates_coverage_core_mapping_presence_context = GatesCoverageCoreMappingPresenceContext;
 
         let context = Context::try_from(gates_coverage_core_mapping_presence_context);

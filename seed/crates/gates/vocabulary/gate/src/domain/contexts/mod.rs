@@ -203,7 +203,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_contexts_and_the_foreign_languages_of_the_vocabulary_come_about() {
+    fn the_vocabulary_lists_every_context_and_every_foreign_language() {
         let contexts = Contexts;
 
         let context_list = contexts.try_list_contexts();

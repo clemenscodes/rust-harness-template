@@ -277,7 +277,7 @@ index 8a3674b..e65b3a5 100644
 +
 +/// Returns true if `assignment_rhs_break` is `TrailingDelimiter`, the rhs ends in a delimited
 +/// expression or type and `orig_rhs`, the rhs formatted on the line of the lhs, opens that delimiter at
-+/// the end of its first line, closes it on its last line and holds at least one line between
++/// the end of its first line, closes it on its last line and keeps at least one line between
 +/// them, so an empty `()` never breaks.
 +fn keeps_trailing_delimiter(
 +    context: &RewriteContext<'_>,

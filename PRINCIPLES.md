@@ -1,9 +1,9 @@
 # The principles
 
-This page holds the idea behind the harness. The binding text is in `seed/docs`, and where the
+This page contains the idea behind the harness. The binding text is in `seed/docs`, and where the
 two differ, `seed/docs` wins.
 
-## 1. The code is the documentation, so names carry everything
+## 1. The code is the documentation, so names convey everything
 
 There are no comments in code, not even doc comments. A name states what a thing is, a type
 constrains what it may be, and a test proves what it does. Everything a reader still needs lives in
@@ -59,7 +59,7 @@ bounded channel. Every domain type is `Send + Sync`.
 
 ## 6. The tree follows the domain
 
-- A file is `lib.rs`, `main.rs` or `mod.rs`. A concept is a directory; a `mod.rs` holds one type.
+- A file is `lib.rs`, `main.rs` or `mod.rs`. A concept is a directory; a `mod.rs` contains one type.
 - Two siblings that share a first word are missing their parent, and a gate says so.
 - No `util`, `common`, `shared`, `helpers`. Those are concepts that were not found.
 - A module aims at 500 lines and a function at 25. Both are directions, and a longer one has a reason.

@@ -86,7 +86,7 @@ mod tests {
     }
 
     #[test]
-    fn every_code_region_is_a_region_of_the_file_it_names() {
+    fn every_code_region_is_a_region_in_the_file_it_names() {
         let export_regions_text = "[[3, 1, 3, 2, 7, 1, 0, 0], [5, 1, 5, 2, 0, 0, 0, 0]]";
         let filenames_text = r#"["crates/harbor/src/main.rs", "crates/harbor/src/lib.rs"]"#;
         let export_regions: ExportRegions = serde_json::from_str(export_regions_text).unwrap();
@@ -108,7 +108,7 @@ mod tests {
     }
 
     #[test]
-    fn an_annotation_region_is_passed_over() {
+    fn an_annotation_region_is_skipped() {
         let export_regions_text = "[[3, 1, 3, 2, 0, 0, 0, 1]]";
         let filenames_text = r#"["crates/harbor/src/lib.rs"]"#;
         let export_regions: ExportRegions = serde_json::from_str(export_regions_text).unwrap();
@@ -121,7 +121,7 @@ mod tests {
     }
 
     #[test]
-    fn a_code_region_of_a_file_its_function_lacks_is_an_error() {
+    fn a_code_region_in_a_file_its_function_lacks_is_an_error() {
         let export_regions_text = "[[3, 1, 3, 2, 0, 1, 0, 0]]";
         let filenames_text = r#"["crates/harbor/src/lib.rs"]"#;
         let export_regions: ExportRegions = serde_json::from_str(export_regions_text).unwrap();

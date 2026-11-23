@@ -116,7 +116,7 @@ mod tests {
     }
 
     #[test]
-    fn the_language_of_a_path_is_its_context_and_the_foreign_languages_it_names() {
+    fn the_language_for_a_path_is_its_context_and_the_foreign_languages_it_names() {
         let contexts = fixture::contexts_factory();
         let path_text = "crates/harbor/src/lib.rs";
         let path = Path::new(path_text);
@@ -137,7 +137,7 @@ mod tests {
     }
 
     #[test]
-    fn the_context_of_a_directory_is_the_context_of_exactly_that_directory() {
+    fn the_context_for_a_directory_is_the_context_for_exactly_that_directory() {
         let contexts = fixture::contexts_factory();
         let path_text = "./crates/harbor/";
         let path = Path::new(path_text);
@@ -152,7 +152,7 @@ mod tests {
     }
 
     #[test]
-    fn a_path_beneath_the_directory_of_a_context_is_an_error() {
+    fn a_path_beneath_a_context_directory_is_an_error() {
         let contexts = fixture::contexts_factory();
         let path_text = "crates/harbor/src";
         let path = Path::new(path_text);
@@ -166,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn the_directory_of_a_context_under_another_root_is_an_error() {
+    fn the_directory_for_a_context_under_another_root_is_an_error() {
         let contexts = fixture::contexts_factory();
         let path_text = "elsewhere/crates/harbor";
         let path = Path::new(path_text);

@@ -40,7 +40,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn code_tokens_keep_the_order_of_their_sequence() {
+    fn code_tokens_keep_their_sequence_order() {
         let line: usize = 1;
         let first_column: usize = 2;
         let first_text = String::from("anchor");

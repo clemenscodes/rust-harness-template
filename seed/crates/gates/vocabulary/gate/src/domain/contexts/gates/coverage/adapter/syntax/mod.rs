@@ -28,7 +28,7 @@ impl GatesCoverageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Compose", "Test", "Boundaries"];
-            let definition = "To compose the test boundary of every test attribute that stands on a test module.";
+            let definition = "To compose the test boundary of every test attribute that applies to a test module.";
             TermText::new(spelling, definition)
         },
         {
@@ -48,12 +48,12 @@ impl GatesCoverageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Brace"];
-            let definition = "The braces around the items of an inline module, the end of which lies on the closing line of a test module.";
+            let definition = "The braces around the items of an inline module, the end of which is on the closing line of a test module.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Attribute"];
-            let definition = "An attribute of a module as syn parses it, and the test attribute, the attribute cfg test, which opens the test module it stands on where its path is the configuration name and its tokens are the test name.";
+            let definition = "An attribute of a module as syn parses it, and the test attribute, the attribute cfg test, which opens the test module it applies to where its path is the configuration name and its tokens are the test name.";
             TermText::new(spelling, definition)
         },
         {
@@ -73,7 +73,7 @@ impl GatesCoverageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Hash", "Mark"];
-            let definition = "The mark # an attribute starts with, the line of which is the opening line of the test module the test attribute stands on.";
+            let definition = "The mark # an attribute starts with, the line of which is the opening line of the test module the test attribute applies to.";
             TermText::new(spelling, definition)
         },
         {
@@ -93,17 +93,17 @@ impl GatesCoverageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Syntax"];
-            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and carries the error of syn, and the error of the gate that carries that error of the parser.";
+            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Column", "Offset"];
-            let definition = "The column a syntax error starts at as proc-macro2 counts it, from 0, so that the column of that syntax error lies 1 above it.";
+            let definition = "The column a syntax error starts at as proc-macro2 counts it, from 0, so that the column of that syntax error is 1 above it.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service of the application that holds the decoder, the reader, the parser, the input, the output and the errors, judges a report and names every gap of it.";
+            let definition = "The service of the application that has the decoder, the reader, the parser, the input, the output and the errors, judges a report and names every gap of it.";
             TermText::new(spelling, definition)
         },
         {
@@ -123,7 +123,7 @@ impl GatesCoverageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Presence"];
-            let definition = "The mapping presence of executables of which at least one carries a mapping section.";
+            let definition = "The mapping presence of executables of which at least one contains a mapping section.";
             TermText::new(spelling, definition)
         },
         {
@@ -157,7 +157,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_adapter_syntax_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_adapter_syntax_context_is_a_term() {
         let gates_coverage_adapter_syntax_context = GatesCoverageAdapterSyntaxContext;
 
         let context = Context::try_from(gates_coverage_adapter_syntax_context);

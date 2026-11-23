@@ -18,7 +18,7 @@ impl GatesCoverageCoreSpanContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Span"];
-            let definition = "The crate gates_coverage_core_span, the crate of the domain of the coverage that holds the span, a path with the position where it starts and the position where it ends.";
+            let definition = "The crate gates_coverage_core_span, the crate of the domain of the coverage that contains the span, a path with the position where it starts and the position where it ends.";
             TermText::new(spelling, definition)
         },
         {
@@ -28,17 +28,17 @@ impl GatesCoverageCoreSpanContext {
         },
         {
             let spelling: &[&str] = &["Span"];
-            let definition = "Where a region lies in a source: the path of the source, the start and the end, which a span refuses where it lies before the start, and the error of the adapter Java Script Object Notation for an export region that is no span, which carries the error of that span; and where a token lies in its source as proc-macro2 locates it, such as the span of a hash mark, whose start lies on the opening line of a test module.";
+            let definition = "Where a region is located in a source: the path of the source, the start and the end, which a span refuses where it comes before the start, and the error of the adapter Java Script Object Notation for an export region that is no span, which contains the error of that span; and where a token is in its source as proc-macro2 locates it, such as the span of a hash mark, whose start is on the opening line of a test module.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Path"];
-            let definition = "The path of a file or a directory: of a source or of a file of an export, as llvm-cov names it, of the source a test boundary lies in, of a report, a profile, a profile directory, a tool, a manifest or an executable; and the path of an attribute as syn parses it, cfg for the test attribute.";
+            let definition = "The path of a file or a directory: of a source or of a file of an export, as llvm-cov names it, of the source that contains a test boundary, of a report, a profile, a profile directory, a tool, a manifest or an executable; and the path of an attribute as syn parses it, cfg for the test attribute.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Position"];
-            let definition = "A line and a column of a source, where a span starts or ends; the error of a position whose line or column is less than 1, which names that line and that column; and the error of the adapter Java Script Object Notation for an export region with such a position, which names the path of its file and carries the error of that position.";
+            let definition = "A line and a column of a source, where a span starts or ends; the error of a position whose line or column is less than 1, which names that line and that column; and the error of the adapter Java Script Object Notation for an export region with such a position, which names the path of its file and contains the error of that position.";
             TermText::new(spelling, definition)
         },
         {
@@ -73,7 +73,7 @@ impl GatesCoverageCoreSpanContext {
         },
         {
             let spelling: &[&str] = &["Order"];
-            let definition = "The error of a span whose end lies before its start, which names the path, the start and the end of that span.";
+            let definition = "The error of a span whose end comes before its start, which names the path, the start and the end of that span.";
             TermText::new(spelling, definition)
         },
         {
@@ -102,7 +102,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_span_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_span_context_is_a_term() {
         let gates_coverage_core_span_context = GatesCoverageCoreSpanContext;
 
         let context = Context::try_from(gates_coverage_core_span_context);

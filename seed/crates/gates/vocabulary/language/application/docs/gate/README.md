@@ -11,7 +11,7 @@ and searches for nothing by itself, so which files are checked is the caller's d
 
 Which language a source is checked against follows from its path. A context is a
 directory under its root, and the gate joins Rust's own vocabulary with the language of
-every context whose directory holds the source, each of them already joined with the
+every context whose directory contains the source, each of them already joined with the
 foreign languages that context names, with the language of every context a dependency
 of the source leads to by its path, and with the foreign language of every crate its
 manifests name. The gate reads the manifest of every directory above the source, decodes
@@ -52,8 +52,8 @@ tool_vocabulary --terms crates/harbor/src/lib.rs crates/ship/src/lib.rs
 
 With `--terms` and paths it judges the terms of the contexts. It examines every source as the gate
 does and keeps the spellings its production code spells, and the spellings of the package name of
-its crate, read from `[package]` with its hyphens as underscores. Every context that holds one of
-the sources is refused with every term of it that no kept spelling holds. A source counts for every
+its crate, read from `[package]` with its hyphens as underscores. Every context that contains one of
+the sources is refused with every term of it that no kept spelling contains. A source counts for every
 context in its languages, so the production code of a crate keeps the terms of the crates it
 depends on in use, and the path is the directory `crates`, under which it lists every source of the tree.
 

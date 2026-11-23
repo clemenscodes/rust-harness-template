@@ -94,7 +94,7 @@ mod tests {
     }
 
     #[test]
-    fn the_book_of_a_context_is_under_the_directory_of_that_context() {
+    fn the_book_for_a_context_is_under_the_directory_for_that_context() {
         const TERM_TEXTS: &[TermText] = &[{
             let spelling: &[&str] = &["Treasure"];
             let definition = "A thing.";
@@ -116,7 +116,7 @@ mod tests {
     }
 
     #[test]
-    fn the_book_of_a_context_under_another_root_is_under_that_root() {
+    fn the_book_for_a_context_under_another_root_is_under_that_root() {
         let term_texts: &[TermText] = &[{
             let spelling: &[&str] = &["Quay"];
             let definition = "The wall a ship is moored along.";
@@ -137,7 +137,7 @@ mod tests {
     }
 
     #[test]
-    fn a_book_is_the_heading_the_head_and_one_row_for_every_term() {
+    fn a_book_is_the_heading_the_head_and_a_row_for_every_term() {
         const TERM_TEXTS: &[TermText] = &[
             {
                 let spelling: &[&str] = &["Treasure"];
@@ -146,7 +146,7 @@ mod tests {
             },
             {
                 let spelling: &[&str] = &["Treasure", "Chest"];
-                let definition = "A chest that holds a treasure.";
+                let definition = "A chest that contains a treasure.";
                 TermText::new(spelling, definition)
             },
         ];
@@ -161,7 +161,7 @@ mod tests {
 | Word | What it means |
 |---|---|
 | Treasure | The object a team brings to the chest. |
-| Treasure Chest | A chest that holds a treasure. |
+| Treasure Chest | A chest that contains a treasure. |
 "#;
         assert_eq!(book_text, expectation);
     }
@@ -170,7 +170,7 @@ mod tests {
     fn a_separator_inside_a_definition_does_not_break_the_row_it_is_in() {
         const TERM_TEXTS: &[TermText] = &[{
             let spelling: &[&str] = &["Mooring"];
-            let definition = "The rope | or the chain that holds a ship.";
+            let definition = "The rope | or the chain that secures a ship.";
             TermText::new(spelling, definition)
         }];
         let term_texts = TERM_TEXTS;
@@ -183,13 +183,13 @@ mod tests {
 
 | Word | What it means |
 |---|---|
-| Mooring | The rope \| or the chain that holds a ship. |
+| Mooring | The rope \| or the chain that secures a ship. |
 "#;
         assert_eq!(book_text, expectation);
     }
 
     #[test]
-    fn a_book_counts_the_terms_it_is_made_of() {
+    fn a_book_counts_its_terms() {
         const TERM_TEXTS: &[TermText] = &[
             {
                 let spelling: &[&str] = &["Treasure"];
@@ -213,7 +213,7 @@ mod tests {
     }
 
     #[test]
-    fn the_book_of_a_context_without_a_term_is_the_heading_and_the_head_of_an_empty_table() {
+    fn the_book_for_a_context_without_a_term_is_the_heading_and_an_empty_table_head() {
         const TERM_TEXTS: &[TermText] = &[];
         let term_texts = TERM_TEXTS;
         let context = fixture::context_factory(term_texts);

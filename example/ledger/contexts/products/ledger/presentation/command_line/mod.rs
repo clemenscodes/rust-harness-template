@@ -122,7 +122,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_products_ledger_presentation_command_line_context_is_a_term() {
+    fn every_definition_in_the_products_ledger_presentation_command_line_context_is_a_term() {
         let context = ProductsLedgerPresentationCommandLineContext;
 
         let outcome = Context::try_from(context);

@@ -66,7 +66,7 @@ mod tests {
     use crate::vocabulary::word;
 
     #[test]
-    fn a_term_text_of_words_and_a_definition_yields_a_term() {
+    fn a_term_text_with_words_and_a_definition_yields_a_term() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Column", "Length"];
             let definition = "How wide a column is.";
@@ -82,7 +82,7 @@ mod tests {
     }
 
     #[test]
-    fn two_terms_of_the_same_spelling_and_definition_are_the_same_term() {
+    fn two_terms_with_the_same_spelling_and_definition_are_the_same_term() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "The object a team brings to the chest.";
@@ -97,7 +97,7 @@ mod tests {
     }
 
     #[test]
-    fn two_terms_of_one_spelling_and_two_definitions_are_two_terms() {
+    fn two_terms_with_a_shared_spelling_and_two_definitions_are_two_terms() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["Treasure"];
             let definition = "The object a team brings to the chest.";

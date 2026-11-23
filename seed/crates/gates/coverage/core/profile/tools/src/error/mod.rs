@@ -41,7 +41,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_library_directory_absence_says_that_the_tools_cannot_be_found() {
+    fn a_library_directory_absence_states_that_the_tools_cannot_be_located() {
         let error = Error::LibraryDirectoryAbsence;
 
         let text = error.to_string();
@@ -51,7 +51,7 @@ mod tests {
     }
 
     #[test]
-    fn a_library_directory_encoding_says_that_the_text_is_no_utf_8() {
+    fn a_library_directory_encoding_states_that_the_text_is_no_utf_8() {
         let error = Error::LibraryDirectoryEncoding;
 
         let text = error.to_string();

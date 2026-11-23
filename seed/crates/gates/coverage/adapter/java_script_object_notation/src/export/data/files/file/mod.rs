@@ -24,7 +24,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_file_of_an_export_is_its_filename() {
+    fn a_file_in_an_export_is_its_filename() {
         let text = r#"{"filename": "crates/harbor/src/lib.rs", "segments": []}"#;
         let file: File = serde_json::from_str(text).unwrap();
 

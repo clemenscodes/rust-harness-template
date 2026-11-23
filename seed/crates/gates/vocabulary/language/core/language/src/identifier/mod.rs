@@ -72,7 +72,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_words_of_an_identifier_are_shown_apart_by_an_underscore() {
+    fn an_identifier_shows_its_words_separated_by_an_underscore() {
         let text = "HarborMaster";
         let identifier = fixture::identifier_factory(text);
 
@@ -83,7 +83,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_piece_of_an_identifier_that_opens_with_a_digit_is_an_error() {
+    fn an_identifier_piece_that_opens_with_a_digit_is_an_error() {
         let text = "level_2";
 
         let identifier = Identifier::try_from(text);
@@ -96,7 +96,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_piece_of_digits_alone_is_an_error() {
+    fn a_piece_with_only_digits_is_an_error() {
         let text = "_1";
 
         let identifier = Identifier::try_from(text);
@@ -109,7 +109,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_piece_with_a_letter_outside_the_alphabet_of_a_word_is_an_error() {
+    fn a_piece_with_a_letter_outside_the_word_alphabet_is_an_error() {
         let text = "слово";
 
         let identifier = Identifier::try_from(text);
@@ -122,7 +122,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn an_underscore_alone_is_no_word_at_all() {
+    fn an_underscore_alone_is_no_word() {
         let text = "_";
 
         let identifier = Identifier::try_from(text);
@@ -133,7 +133,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn two_writings_of_the_same_words_are_the_same_identifier() {
+    fn two_writings_with_the_same_words_are_the_same_identifier() {
         let lower_case_text = "as_ref";
         let type_text = "AsRef";
         let lower_case_identifier = fixture::identifier_factory(lower_case_text);

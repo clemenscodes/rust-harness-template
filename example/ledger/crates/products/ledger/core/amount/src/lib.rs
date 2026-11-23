@@ -46,7 +46,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_amount_keeps_the_count_of_minor_units_it_is_made_of() {
+    fn an_amount_keeps_its_minor_unit_count() {
         let minor_unit_count: i64 = 1250;
 
         let amount = Amount::from(minor_unit_count);
@@ -55,7 +55,7 @@ mod tests {
     }
 
     #[test]
-    fn two_amounts_add_up_to_the_sum_of_their_minor_units() {
+    fn two_amounts_add_up_by_their_minor_units() {
         let amount = Amount::from(1250);
         let addend = Amount::from(-250);
 
@@ -74,7 +74,7 @@ mod tests {
     }
 
     #[test]
-    fn an_amount_reads_as_its_count_of_minor_units() {
+    fn an_amount_reads_as_its_minor_unit_count() {
         let amount = Amount::from(-75);
 
         let text = amount.to_string();

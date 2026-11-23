@@ -49,7 +49,7 @@ mod tests {
     use crate::tests::fixture as source_fixture;
 
     #[test]
-    fn the_language_of_foreign_names_is_the_language_of_the_foreign_languages_they_name() {
+    fn the_language_for_foreign_names_is_the_language_from_the_foreign_languages_they_name() {
         let parser_name_texts: &[&str] = &["Parser"];
         let decoder_name_texts: &[&str] = &["Deserialize"];
         let parser_text = "clap";

@@ -84,7 +84,7 @@ mod tests {
     }
 
     #[test]
-    fn a_region_of_a_file_the_files_keep_is_selected() {
+    fn a_region_in_a_file_the_files_keep_is_selected() {
         let text = r#"[{"filename": "crates/harbor/src/lib.rs"}]"#;
         let files: Files = serde_json::from_str(text).unwrap();
         let start_line: usize = 3;
@@ -103,7 +103,7 @@ mod tests {
     }
 
     #[test]
-    fn a_region_of_a_file_the_files_do_not_keep_is_passed_over() {
+    fn a_region_in_a_file_the_files_do_not_keep_is_skipped() {
         let text = r#"[{"filename": "crates/harbor/src/lib.rs"}]"#;
         let files: Files = serde_json::from_str(text).unwrap();
         let start_line: usize = 5;

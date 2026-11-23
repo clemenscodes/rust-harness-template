@@ -160,7 +160,7 @@ mod tests {
     }
 
     #[test]
-    fn a_change_of_an_account_yields_its_outcome_and_is_kept() {
+    fn an_account_change_yields_its_outcome_and_is_kept() {
         let runtime = Builder::new_current_thread().build().unwrap();
         let account = fixture::account_factory();
         let account_name = account.identity().clone();

@@ -62,7 +62,7 @@ impl GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext {
         },
         {
             let spelling: &[&str] = &["Target"];
-            let definition = "The table target of a manifest, which holds a platform table for every platform whose own dependencies the manifest names.";
+            let definition = "The table target of a manifest, which contains a platform table for every platform whose own dependencies the manifest names.";
             TermText::new(spelling, definition)
         },
         {
@@ -82,7 +82,7 @@ impl GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext {
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms hold an unused term.";
+            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms contain an unused term.";
             TermText::new(spelling, definition)
         },
         {
@@ -178,7 +178,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_adapter_toms_obvious_minimal_language_context_is_a_term()
+    fn every_definition_in_the_gates_vocabulary_language_adapter_toms_obvious_minimal_language_context_is_a_term()
      {
         let gates_vocabulary_language_adapter_toms_obvious_minimal_language_context = GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext;
 

@@ -46,7 +46,7 @@ mod tests {
     use gates_vocabulary_language_core_language::vocabulary::word;
 
     #[test]
-    fn a_foreign_language_of_a_text_that_is_no_name_is_an_error() {
+    fn a_foreign_language_from_a_text_that_is_no_name_is_an_error() {
         let name_texts: &[&str] = &["is empty"];
         let foreign_name_text = "anchor";
         let foreign_name = ForeignName::from(foreign_name_text);

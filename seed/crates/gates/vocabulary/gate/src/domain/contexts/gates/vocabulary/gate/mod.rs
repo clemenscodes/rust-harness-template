@@ -447,7 +447,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_tool_vocabulary_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_gate_context_is_a_term() {
         let gates_vocabulary_gate_context = GatesVocabularyGateContext;
 
         let context = Context::try_from(gates_vocabulary_gate_context);

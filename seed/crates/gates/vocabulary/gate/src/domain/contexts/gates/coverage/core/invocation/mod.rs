@@ -18,7 +18,7 @@ impl GatesCoverageCoreInvocationContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Invocation"];
-            let definition = "The crate gates_coverage_core_invocation, the crate of the domain of the coverage that holds the invocation, a program with its arguments, its variables and its stream, its completion and the port of the spawner.";
+            let definition = "The crate gates_coverage_core_invocation, the crate of the domain of the coverage that contains the invocation, a program with its arguments, its variables and its stream, its completion and the port of the spawner.";
             TermText::new(spelling, definition)
         },
         {
@@ -157,7 +157,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_invocation_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_invocation_context_is_a_term() {
         let gates_coverage_core_invocation_context = GatesCoverageCoreInvocationContext;
 
         let context = Context::try_from(gates_coverage_core_invocation_context);

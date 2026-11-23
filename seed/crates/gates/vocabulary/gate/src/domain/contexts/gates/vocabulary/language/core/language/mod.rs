@@ -168,7 +168,7 @@ impl GatesVocabularyLanguageCoreLanguageContext {
         },
         {
             let spelling: &[&str] = &["Decide", "Piece"];
-            let definition = "To decide whether the spellings admit a piece, its last word as it stands or as one of its stems.";
+            let definition = "To decide whether the spellings admit a piece, its last word as it is or as one of its stems.";
             TermText::new(spelling, definition)
         },
         {
@@ -243,12 +243,12 @@ impl GatesVocabularyLanguageCoreLanguageContext {
         },
         {
             let spelling: &[&str] = &["Test", "Attribute"];
-            let definition = "An attribute that tests, the attribute test, or the attribute cfg or cfg_attr whose condition names test anywhere, which a source carries only as the attribute cfg(test) of its test module.";
+            let definition = "An attribute that tests, the attribute test, or the attribute cfg or cfg_attr whose condition names test anywhere, which a source has only as the attribute cfg(test) of its test module.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Comment"];
-            let definition = "A doc comment of a source, which the syntax holds as the attribute doc, and which code carries none of.";
+            let definition = "A doc comment of a source, which the syntax represents as the attribute doc, and of which code has none.";
             TermText::new(spelling, definition)
         },
         {
@@ -303,7 +303,7 @@ impl GatesVocabularyLanguageCoreLanguageContext {
         },
         {
             let spelling: &[&str] = &["Last", "Word"];
-            let definition = "The word a piece ends in, the only word of a piece that may stand in the plural.";
+            let definition = "The word a piece ends in, the only word of a piece that may be in the plural.";
             TermText::new(spelling, definition)
         },
         {
@@ -343,7 +343,7 @@ impl GatesVocabularyLanguageCoreLanguageContext {
         },
         {
             let spelling: &[&str] = &["Stem"];
-            let definition = "A form a word in the plural may stem from, for which a vocabulary that holds that form admits the word: the word without its plural ending, its sibilant stem, or its wye stem with the wye ending behind it.";
+            let definition = "A form a word in the plural may stem from, for which a vocabulary that contains that form admits the word: the word without its plural ending, its sibilant stem, or its wye stem with the wye ending behind it.";
             TermText::new(spelling, definition)
         },
         {
@@ -423,7 +423,7 @@ impl GatesVocabularyLanguageCoreLanguageContext {
         },
         {
             let spelling: &[&str] = &["Select", "Unused", "Terms"];
-            let definition = "To select the terms of a context whose spellings no source of the run spells, and none where no source of the run lies in its directory.";
+            let definition = "To select the terms of a context whose spellings no source of the run spells, and none where no source of the run is in its directory.";
             TermText::new(spelling, definition)
         },
         {
@@ -458,7 +458,7 @@ impl GatesVocabularyLanguageCoreLanguageContext {
         },
         {
             let spelling: &[&str] = &["Source", "Text"];
-            let definition = "The text of a file that holds a source, which the parser parses.";
+            let definition = "The text of a file that contains a source, which the parser parses.";
             TermText::new(spelling, definition)
         },
         {
@@ -501,6 +501,11 @@ impl GatesVocabularyLanguageCoreLanguageContext {
             let definition = "To split a segment into the text of every piece, where an upper case letter follows a lower case letter or a digit, or starts a word after other upper case letters.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Text", "Tokens"];
+            let definition = "Every token of the text of a source, its test module and the names of its test functions included.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
@@ -522,7 +527,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_core_language_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_core_language_context_is_a_term() {
         let gates_vocabulary_language_core_language_context = GatesVocabularyLanguageCoreLanguageContext;
 
         let context = Context::try_from(gates_vocabulary_language_core_language_context);

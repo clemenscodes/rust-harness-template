@@ -72,7 +72,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_source_that_is_no_rust_names_its_path_its_line_its_column_and_the_error_of_syn() {
+    fn a_source_that_is_no_rust_names_its_path_its_line_its_column_and_the_syn_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let line: usize = 3;
@@ -94,7 +94,7 @@ mod tests {
     }
 
     #[test]
-    fn a_test_module_that_is_no_range_of_lines_states_the_error_of_its_test_boundary() {
+    fn a_test_module_that_is_no_line_range_states_its_test_boundary_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let opening_line: usize = 5;

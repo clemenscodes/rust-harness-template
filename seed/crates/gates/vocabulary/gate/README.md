@@ -7,7 +7,7 @@ the contexts under `src/domain/contexts` and the foreign languages under
 `src/domain/foreign_languages`, and every one of them implements `Layer` with the domain
 layer.
 
-`gates_vocabulary_gate crates/gates/vocabulary/gate` judges the sources passed to it, a directory standing for every
+`gates_vocabulary_gate crates/gates/vocabulary/gate` judges the sources passed to it, where a directory covers every
 Rust file under it, and
 `tool_vocabulary --book` prints the book of every context. A new term is added only after the owner has
 approved it.

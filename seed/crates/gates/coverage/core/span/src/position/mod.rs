@@ -89,7 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn a_line_of_zero_is_an_error() {
+    fn a_zero_line_is_an_error() {
         let line: usize = 0;
         let column: usize = 9;
 
@@ -101,7 +101,7 @@ mod tests {
     }
 
     #[test]
-    fn a_column_of_zero_is_an_error() {
+    fn a_zero_column_is_an_error() {
         let line: usize = 3;
         let column: usize = 0;
 

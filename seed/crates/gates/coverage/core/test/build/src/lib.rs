@@ -54,7 +54,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_directory_lies_beside_the_manifest_of_the_package() {
+    fn the_source_directory_is_beside_the_package_manifest() {
         let executable = PathBuf::from("/target/debug/deps/harbor-0a1b");
         let executables = vec![executable];
         let manifest_path = PathBuf::from("/workspace/crates/harbor/Cargo.toml");

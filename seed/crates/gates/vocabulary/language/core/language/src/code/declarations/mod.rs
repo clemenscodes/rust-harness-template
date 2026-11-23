@@ -59,7 +59,7 @@ mod tests {
     }
 
     #[test]
-    fn the_declarations_hold_every_declared_occurrence_once() {
+    fn the_declarations_contain_every_declared_occurrence_once() {
         let text = "treasure";
         let line: usize = 1;
         let column: usize = 5;

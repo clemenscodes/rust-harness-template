@@ -154,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn a_word_of_the_vocabulary_admits_its_identifier() {
+    fn a_vocabulary_word_admits_its_identifier() {
         let word_texts: &[&str] = &["treasure"];
         let identifier_text = "Treasure";
         let vocabulary = fixture::word_vocabulary_factory(word_texts);
@@ -167,7 +167,7 @@ mod tests {
     }
 
     #[test]
-    fn a_name_of_the_vocabulary_admits_the_identifier_of_exactly_its_words() {
+    fn a_vocabulary_name_admits_the_identifier_with_exactly_its_words() {
         let name_texts: &[&str] = &["is_empty"];
         let identifier_text = "is_empty";
         let vocabulary = fixture::name_vocabulary_factory(name_texts);
@@ -180,7 +180,7 @@ mod tests {
     }
 
     #[test]
-    fn a_word_of_an_admitted_name_is_no_word_of_its_own() {
+    fn a_word_in_an_admitted_name_is_no_word_on_its_own() {
         let name_texts: &[&str] = &["is_empty"];
         let identifier_text = "is_port";
         let vocabulary = fixture::name_vocabulary_factory(name_texts);
@@ -270,7 +270,7 @@ mod tests {
     }
 
     #[test]
-    fn an_identifier_of_the_test_code_is_unknown_where_neither_words_nor_names_spell_it() {
+    fn an_identifier_in_the_test_code_is_unknown_where_neither_words_nor_names_spell_it() {
         let word_texts: &[&str] = &["treasure"];
         let name_texts: &[&str] = &["is_empty"];
         let identifier_texts: &[&str] = &["is_empty_treasure", "anchor"];

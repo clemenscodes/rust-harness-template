@@ -16,7 +16,7 @@ and composes the one adapter it needs, the repository of the accounts in memory 
 of tokio with many threads, so the actor of that repository runs beside the use case. Since the
 repository lives in memory, every run starts from empty accounts.
 
-It belongs to the presentation and carries the tags `ledger` and `presentation`. Its tests run the
+It belongs to the presentation and has the tags `ledger` and `presentation`. Its tests run the
 program through its arguments, run by
 `cargo nextest run --profile debug -p products_ledger_presentation_command_line`.
 

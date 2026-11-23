@@ -52,7 +52,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
-    fn borrowed_errors_yield_every_error_they_hold() {
+    fn borrowed_errors_yield_every_error_they_contain() {
         let path_text = "/workspace/crates/ship";
         let path = PathBuf::from(path_text);
         let source_absence = Error::SourceAbsence { path };
@@ -66,7 +66,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_alone_is_errors_of_that_error() {
+    fn a_single_error_turns_into_errors_with_that_error_alone() {
         let path_text = "/workspace/crates/ship";
         let path = PathBuf::from(path_text);
         let source_absence = Error::SourceAbsence { path };

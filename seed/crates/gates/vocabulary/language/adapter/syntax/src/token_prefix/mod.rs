@@ -9,17 +9,17 @@ use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub(super) struct ProductionTokens<'syntax> {
-    production_end: LineColumn,
+pub(super) struct TokenPrefix<'syntax> {
+    prefix_end: LineColumn,
     declaration_starts: &'syntax BTreeSet<LineColumn>,
     code_tokens: Vec<CodeToken>,
 }
 
-impl Layer for ProductionTokens<'_> {
+impl Layer for TokenPrefix<'_> {
     type Layer = InfrastructureLayer;
 }
 
-impl ProductionTokens<'_> {
+impl TokenPrefix<'_> {
     pub(super) fn insert_tokens(&mut self, token_stream: TokenStream) {
         for token_tree in token_stream {
             self.insert_token(token_tree);
@@ -29,7 +29,7 @@ impl ProductionTokens<'_> {
     fn insert_token(&mut self, token_tree: TokenTree) {
         let span = token_tree.span();
         let start_position = span.start();
-        if start_position < self.production_end {
+        if start_position < self.prefix_end {
             match token_tree {
                 TokenTree::Group(group) => self.insert_token_group(group),
                 TokenTree::Ident(identifier) => self.insert_token_identifier(identifier),
@@ -108,22 +108,20 @@ impl ProductionTokens<'_> {
     }
 }
 
-impl<'syntax> From<(LineColumn, &'syntax BTreeSet<LineColumn>)> for ProductionTokens<'syntax> {
-    fn from(
-        (production_end, declaration_starts): (LineColumn, &'syntax BTreeSet<LineColumn>),
-    ) -> Self {
+impl<'syntax> From<(LineColumn, &'syntax BTreeSet<LineColumn>)> for TokenPrefix<'syntax> {
+    fn from((prefix_end, declaration_starts): (LineColumn, &'syntax BTreeSet<LineColumn>)) -> Self {
         let code_tokens = Vec::new();
         Self {
-            production_end,
+            prefix_end,
             declaration_starts,
             code_tokens,
         }
     }
 }
 
-impl From<ProductionTokens<'_>> for CodeTokens {
-    fn from(production_tokens: ProductionTokens<'_>) -> Self {
-        let ProductionTokens { code_tokens, .. } = production_tokens;
+impl From<TokenPrefix<'_>> for CodeTokens {
+    fn from(token_prefix: TokenPrefix<'_>) -> Self {
+        let TokenPrefix { code_tokens, .. } = token_prefix;
         code_tokens.into_iter().collect()
     }
 }
@@ -147,10 +145,10 @@ mod tests {
     }
 
     #[test]
-    fn a_group_of_no_delimiter_states_its_tokens_between_empty_punctuation() {
+    fn a_group_without_a_delimiter_states_its_tokens_between_empty_punctuation() {
         let declaration_starts = BTreeSet::new();
-        let production_end = fixture::TEXT_END;
-        let mut production_tokens = ProductionTokens::from((production_end, &declaration_starts));
+        let prefix_end = fixture::TEXT_END;
+        let mut token_prefix = TokenPrefix::from((prefix_end, &declaration_starts));
         let group_text = "anchor";
         let group_stream = TokenStream::from_str(group_text).unwrap();
         let delimiter = Delimiter::None;
@@ -158,9 +156,9 @@ mod tests {
         let token_tree = TokenTree::Group(group);
         let token_stream = TokenStream::from(token_tree);
 
-        production_tokens.insert_tokens(token_stream);
+        token_prefix.insert_tokens(token_stream);
 
-        let code_tokens = CodeTokens::from(production_tokens);
+        let code_tokens = CodeTokens::from(token_prefix);
         let token_texts = fixture::token_texts_factory(code_tokens);
         let expectation = [
             "1\t1\tpunctuation\t",
@@ -171,18 +169,18 @@ mod tests {
     }
 
     #[test]
-    fn a_token_behind_the_production_end_is_no_production_token() {
+    fn a_token_after_the_prefix_end_is_no_prefix_token() {
         let declaration_starts = BTreeSet::new();
         let line: usize = 2;
         let column: usize = 0;
-        let production_end = LineColumn { line, column };
-        let mut production_tokens = ProductionTokens::from((production_end, &declaration_starts));
+        let prefix_end = LineColumn { line, column };
+        let mut token_prefix = TokenPrefix::from((prefix_end, &declaration_starts));
         let text = "anchor\nchain";
         let token_stream = TokenStream::from_str(text).unwrap();
 
-        production_tokens.insert_tokens(token_stream);
+        token_prefix.insert_tokens(token_stream);
 
-        let code_tokens = CodeTokens::from(production_tokens);
+        let code_tokens = CodeTokens::from(token_prefix);
         let token_texts = fixture::token_texts_factory(code_tokens);
         let expectation = ["1\t1\tidentifier\tanchor"];
         assert_eq!(token_texts, expectation);

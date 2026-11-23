@@ -124,7 +124,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_book_reaches_the_errors_and_is_an_error() {
+    fn a_book_error_reaches_the_errors_and_is_an_error() {
         let press_edition = helper::error_edition();
         let edition_outcome = Ok(press_edition);
         let mut report: Vec<u8> = Vec::new();
@@ -142,7 +142,7 @@ mod tests {
     }
 
     #[test]
-    fn an_edition_whose_report_of_a_book_reaches_a_closed_stream_is_an_error() {
+    fn an_edition_whose_book_report_reaches_a_closed_stream_is_an_error() {
         let press_edition = helper::press_edition();
         let edition_outcome = Ok(press_edition);
         let mut writer_bytes: [u8; 0] = [];
@@ -158,7 +158,7 @@ mod tests {
     }
 
     #[test]
-    fn an_edition_whose_error_of_a_book_reaches_a_closed_stream_is_an_error() {
+    fn an_edition_whose_book_error_reaches_a_closed_stream_is_an_error() {
         let press_edition = helper::error_edition();
         let edition_outcome = Ok(press_edition);
         let report: Vec<u8> = Vec::new();
@@ -174,7 +174,7 @@ mod tests {
     }
 
     #[test]
-    fn an_edition_whose_error_of_the_assembly_reaches_a_closed_stream_is_an_error() {
+    fn an_edition_whose_assembly_error_reaches_a_closed_stream_is_an_error() {
         let path_text = "crates/harbor";
         let path = PathBuf::from(path_text);
         let error = Error::SourceAbsence { path };

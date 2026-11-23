@@ -29,7 +29,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_program_absence_says_that_a_command_names_no_program() {
+    fn a_program_absence_states_that_a_command_names_no_program() {
         let error = Error::ProgramAbsence;
 
         let text = error.to_string();

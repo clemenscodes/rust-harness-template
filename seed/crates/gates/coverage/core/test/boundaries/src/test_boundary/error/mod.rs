@@ -41,8 +41,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_test_module_that_is_no_range_of_lines_names_its_path_its_opening_line_and_its_closing_line()
-     {
+    fn a_test_module_that_is_no_line_range_names_its_path_its_opening_line_and_its_closing_line() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let opening_line: usize = 5;

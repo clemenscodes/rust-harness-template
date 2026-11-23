@@ -60,7 +60,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_with_a_region_in_the_source_directory_is_the_presence_of_the_sources() {
+    fn a_report_with_a_region_in_the_source_directory_is_a_source_presence() {
         let region = fixture::region_factory("/workspace/crates/harbor/src/lib.rs");
         let package_directory_region = fixture::region_factory(
             "/workspace/crates/lighthouse/src/lib.rs",
@@ -75,7 +75,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_whose_every_region_lies_in_another_crate_is_the_absence_of_the_sources() {
+    fn a_report_with_every_region_in_another_crate_is_a_source_absence() {
         let package_directory_region = fixture::region_factory(
             "/workspace/crates/lighthouse/src/lib.rs",
         );
@@ -89,7 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_whose_every_region_lies_in_the_registry_is_the_absence_of_the_sources() {
+    fn a_report_with_every_region_in_the_registry_is_a_source_absence() {
         let package_directory_region = fixture::region_factory(
             "/cargo/registry/src/serde-1.0.0/src/lib.rs",
         );
@@ -103,7 +103,7 @@ mod tests {
     }
 
     #[test]
-    fn a_region_of_a_sibling_directory_whose_name_extends_the_source_directory_is_no_presence() {
+    fn a_region_in_a_sibling_directory_whose_name_extends_the_source_directory_is_no_presence() {
         let package_directory_region = fixture::region_factory(
             "/workspace/crates/harbor/src_old/lib.rs",
         );
@@ -117,7 +117,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_without_a_region_is_the_absence_of_the_sources() {
+    fn a_report_without_a_region_is_a_source_absence() {
         let report = Report::default();
         let test_build = fixture::test_build_factory();
 

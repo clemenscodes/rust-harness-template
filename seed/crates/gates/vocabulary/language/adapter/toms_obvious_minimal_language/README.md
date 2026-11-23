@@ -6,7 +6,7 @@ platform under `[target]` included, and refuses a manifest whose dependencies or
 are no table and a path of a dependency that is no text.
 
 It is an adapter of the infrastructure of the vocabulary gate, its concept
-`TomsObviousMinimalLanguage` in its `lib.rs`. Its tests decode manifests they hold as text.
+`TomsObviousMinimalLanguage` in its `lib.rs`. Its tests decode manifests they contain as text.
 
 ```
 moon run gates_vocabulary_language_adapter_toms_obvious_minimal_language:ci

@@ -455,7 +455,7 @@ mod tests {
     }
 
     #[test]
-    fn a_repository_reads_the_aggregates_it_keeps_of_their_identities() {
+    fn a_repository_reads_the_aggregates_it_keeps_by_their_identities() {
         let runtime = fixture::runtime_factory();
         let repository = fixture::repository_factory(&runtime);
         let product = fixture::product_factory(1);
@@ -476,7 +476,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dispatch_changes_the_aggregate_of_its_identity_and_yields_its_outcome() {
+    fn a_dispatch_changes_the_aggregate_with_its_identity_and_yields_its_outcome() {
         let runtime = fixture::runtime_factory();
         let repository = fixture::repository_factory(&runtime);
         let product = fixture::product_factory(1);

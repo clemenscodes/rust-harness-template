@@ -92,7 +92,7 @@ stdenvNoCC.mkDerivation {
       END {
         for (position = 1; position <= public_count; position += 1) {
           if (!((public_paths[position], public_children[position]) in declared)) {
-            printf "[INTERFACE] %s:%s:%s: `%s` passes on what `%s` holds, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.\n", public_paths[position], public_lines[position], public_columns[position], public_texts[position], public_children[position]
+            printf "[INTERFACE] %s:%s:%s: `%s` passes on what `%s` contains, and this file declares no child module of that name. A crate publishes types of its own, and an application translates the values of its core into them instead of handing them on.\n", public_paths[position], public_lines[position], public_columns[position], public_texts[position], public_children[position]
             finding_count += 1
           }
         }
@@ -109,14 +109,14 @@ stdenvNoCC.mkDerivation {
           }
         }
         if (finding_count > 0) {
-          printf "[INTERFACE] %d imports break the interface of a layer: a layer publishes its own children once, passes on nothing another crate or module holds, and no import is a glob.\n", finding_count
+          printf "[INTERFACE] %d imports break the interface of a layer: a layer publishes its own children once, passes on nothing another crate or module contains, and no import is a glob.\n", finding_count
           exit 1
         }
       }
     ' tokens; then
       exit 1
     fi
-    echo "[INTERFACE] no production code imports a glob, reaches past its own child, passes on what another crate or module holds or publishes twice."
+    echo "[INTERFACE] no production code imports a glob, reaches past its own child, passes on what another crate or module contains or publishes twice."
   '';
   installPhase = ''
     touch "$out"

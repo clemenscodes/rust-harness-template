@@ -18,7 +18,7 @@ impl GatesCoverageCoreProfileToolsContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Profile", "Tools"];
-            let definition = "The crate gates_coverage_core_profile_tools, the crate of the domain of the coverage that holds the profile tools, which compose the invocations of the tools of LLVM beside rustc.";
+            let definition = "The crate gates_coverage_core_profile_tools, the crate of the domain of the coverage that contains the profile tools, which compose the invocations of the tools of LLVM beside rustc.";
             TermText::new(spelling, definition)
         },
         {
@@ -33,7 +33,7 @@ impl GatesCoverageCoreProfileToolsContext {
         },
         {
             let spelling: &[&str] = &["Export"];
-            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, holding the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which carries the error of serde_json.";
+            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, with the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which contains the error of serde_json.";
             TermText::new(spelling, definition)
         },
         {
@@ -123,7 +123,7 @@ impl GatesCoverageCoreProfileToolsContext {
         },
         {
             let spelling: &[&str] = &["Inspection"];
-            let definition = "The listing of the section headers of the executables of a test build, which shows whether they carry a coverage mapping.";
+            let definition = "The listing of the section headers of the executables of a test build, which shows whether they contain a coverage mapping.";
             TermText::new(spelling, definition)
         },
         {
@@ -143,7 +143,7 @@ impl GatesCoverageCoreProfileToolsContext {
         },
         {
             let spelling: &[&str] = &["Empty", "Export"];
-            let definition = "The export without data, the report of tests whose executables carry no mapping section and so no region.";
+            let definition = "The export without data, the report of tests whose executables contain no mapping section and so no region.";
             TermText::new(spelling, definition)
         },
         {
@@ -197,7 +197,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_profile_tools_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_profile_tools_context_is_a_term() {
         let gates_coverage_core_profile_tools_context = GatesCoverageCoreProfileToolsContext;
 
         let context = Context::try_from(gates_coverage_core_profile_tools_context);

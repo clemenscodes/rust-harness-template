@@ -9,7 +9,7 @@
 | Bare Text | A text without the whitespace around it. |
 | Code | The occurrences of the identifiers a part of a source names and of those it declares: its production code or its test code. |
 | Column | A column of a line of a source, counted in letters from one. |
-| Comment | A doc comment of a source, which the syntax holds as the attribute doc, and which code carries none of. |
+| Comment | A doc comment of a source, which the syntax represents as the attribute doc, and of which code has none. |
 | Compose Plural Stem | To compose the plural stem of a word, its text without the plural ending where something is left. |
 | Compose Sibilant Stem | To compose the sibilant stem of a word, its text without the sibilant plural ending where a sibilant letter ends what is left. |
 | Compose Singular Stem | To compose the stems of a word in the plural that ends in no wye, its sibilant stem and its singular. |
@@ -18,7 +18,7 @@
 | Crate | A package of Rust, which a manifest describes and a context covers. |
 | Criterion | A closure that decides whether an element belongs to what a function selects, named for that element, such as the criterion of a directory, a component, an occurrence or a piece. |
 | Current Piece | The piece the letters of an identifier are added to. |
-| Decide Piece | To decide whether the spellings admit a piece, its last word as it stands or as one of its stems. |
+| Decide Piece | To decide whether the spellings admit a piece, its last word as it is or as one of its stems. |
 | Decide Words | To decide whether the spellings spell the words of an identifier, or of a part of one, one after another without a gap. |
 | Decision | The candidate decision of a specification of a language, such as its spellings or a directory, whether it accepts a candidate. |
 | Declaration | An identifier a source declares: the name of an item, a field, a variant, a generic parameter, a lifetime, a label, a renamed import or a binding of a pattern, a parameter or a closure, which only the terms of its languages admit. |
@@ -37,7 +37,7 @@
 | Language | The vocabulary and the terms a source is judged against, and the library crate that judges. |
 | Last Letter | The letter at the end of the current piece. |
 | Last Position | The position of the last word of a piece. |
-| Last Word | The word a piece ends in, the only word of a piece that may stand in the plural. |
+| Last Word | The word a piece ends in, the only word of a piece that may be in the plural. |
 | Last Word Form | The last word of a piece, or one of its stems. |
 | Leading Words | The words of a piece in front of its last word. |
 | Letter | One character of a text. |
@@ -69,7 +69,7 @@
 | Select Unknown Occurrences | To select every occurrence of a code whose identifier a specification rejects. |
 | Select Unknown Test Vocabulary | To select every occurrence of an identifier the test code of a source names or declares that neither the spellings of a vocabulary nor its names, taken as spellings, spell. |
 | Select Unknown Vocabulary | To select every occurrence of an identifier the production code of a source names that neither the names nor the spellings of a vocabulary admit, and every occurrence of an identifier it declares that its spellings do not admit. |
-| Select Unused Terms | To select the terms of a context whose spellings no source of the run spells, and none where no source of the run lies in its directory. |
+| Select Unused Terms | To select the terms of a context whose spellings no source of the run spells, and none where no source of the run is in its directory. |
 | Separator | A letter or a text between two parts: the bar between the columns of a row, the underscore between the words of an identifier, the hyphen between the words of the name of a package, the space between the words of a spelling or a term text, the line break between the lines of an error of a source or of unused terms, and the point in front of the suffix of a temporary path. |
 | Sibilant Letters | The letters s, x, z and h, after which a plural ends in es. |
 | Sibilant Plural Ending | The es at the end of the plural of a word whose singular ends in a sibilant. |
@@ -77,17 +77,18 @@
 | Singular | What a word in the plural leaves once its plural ending is cut off. |
 | Source | The production code and the test code of one file, and its defects, as the parser parses them. |
 | Source Spellings | The spellings the production code and the package identifier of every source of a run spell, by the path of the source. |
-| Source Text | The text of a file that holds a source, which the parser parses. |
+| Source Text | The text of a file that contains a source, which the parser parses. |
 | Spelling | The words of a term in their order, and a word a language admits alone, as a spelling of one word. |
 | Split Pieces | To split a segment into the text of every piece, where an upper case letter follows a lower case letter or a digit, or starts a word after other upper case letters. |
 | Start | The line and the column a token begins at, and the position a piece begins at. |
-| Stem | A form a word in the plural may stem from, for which a vocabulary that holds that form admits the word: the word without its plural ending, its sibilant stem, or its wye stem with the wye ending behind it. |
+| Stem | A form a word in the plural may stem from, for which a vocabulary that contains that form admits the word: the word without its plural ending, its sibilant stem, or its wye stem with the wye ending behind it. |
 | Term | A spelling of one or more words with its definition. |
 | Term Text | The texts of the words of a spelling and the text of a definition, as a context writes a term. |
 | Test | The condition test of a configuration, under which the tests of a crate are compiled. |
-| Test Attribute | An attribute that tests, the attribute test, or the attribute cfg or cfg_attr whose condition names test anywhere, which a source carries only as the attribute cfg(test) of its test module. |
+| Test Attribute | An attribute that tests, the attribute test, or the attribute cfg or cfg_attr whose condition names test anywhere, which a source has only as the attribute cfg(test) of its test module. |
 | Test Code | The code of the test module of a source apart from the names of its test functions, every identifier of which the spellings, the names and the test words of its test language spell, whether it names or declares it. |
 | Text | A string, such as the text of a source, of a word, of a stem or of a definition. |
+| Text Tokens | Every token of the text of a source, its test module and the names of its test functions included. |
 | Token | A unit of the text of a source as proc_macro2 lexes it: an identifier, a literal, a punctuation or a group. |
 | Unknown Declaration | A declaration of a source that the spellings of its languages do not admit. |
 | Unknown Occurrence | An occurrence of a source whose identifier its languages do not admit. |

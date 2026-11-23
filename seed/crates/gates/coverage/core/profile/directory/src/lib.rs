@@ -75,7 +75,7 @@ mod tests {
     }
 
     #[test]
-    fn the_profile_data_lies_in_the_directory() {
+    fn the_profile_data_path_is_in_the_directory() {
         let path = PathBuf::from("/tmp/coverage-7");
         let profile_directory = ProfileDirectory::from(path);
 

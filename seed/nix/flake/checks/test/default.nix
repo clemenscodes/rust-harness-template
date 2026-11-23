@@ -25,7 +25,7 @@ stdenvNoCC.mkDerivation {
 
     find ./crates -type f -path '*/tests/*' -not -path '*/tests/assets/*' | sort > test_files
     if [ -s test_files ]; then
-      echo '[TEST] a test lives inline in the source it proves, and the directory `tests` holds only `tests/assets`.'
+      echo '[TEST] a test lives inline in the source it proves, and the directory `tests` contains only `tests/assets`.'
       cat test_files
       finding_count=$((finding_count + 1))
     fi

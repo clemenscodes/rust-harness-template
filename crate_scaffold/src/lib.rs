@@ -30,7 +30,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_quantity_keeps_the_unit_count_it_is_made_of() {
+    fn a_quantity_keeps_its_unit_count() {
         let expectation: u32 = 3;
 
         let quantity = Quantity::from(expectation);

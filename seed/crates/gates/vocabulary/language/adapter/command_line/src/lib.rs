@@ -4,6 +4,7 @@ mod session;
 pub use session::Session;
 
 use clap::Parser;
+use gates_vocabulary_language_application::gate::token::{TokenScope, TokenSelection};
 use gates_vocabulary_language_application::vocabulary::Vocabulary;
 use outcome::Outcome;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
@@ -28,6 +29,9 @@ pub struct CommandLine {
 
     #[arg(long, conflicts_with_all = ["book", "terms"])]
     tokens: bool,
+
+    #[arg(long, conflicts_with_all = ["book", "terms", "tokens"])]
+    text_tokens: bool,
 }
 
 impl Layer for CommandLine {
@@ -51,11 +55,21 @@ impl CommandLine {
         &self,
         session: Session<VocabularyType, Report, ErrorStream>,
     ) -> io::Result<Outcome> {
-        let Self { paths, tokens, .. } = self;
-        match tokens {
+        let Self {
+            paths,
+            tokens,
+            text_tokens,
+            ..
+        } = self;
+        let token_scope = match text_tokens {
+            true => TokenScope::SourceText,
+            false => TokenScope::ProductionCode,
+        };
+        match *tokens || *text_tokens {
             true => {
                 let source_paths = paths.clone();
-                session.try_report_production_tokens(source_paths)
+                let token_selection = TokenSelection::from((source_paths, token_scope));
+                session.try_report_tokens(token_selection)
             }
             false => self.try_judge_session(session),
         }
@@ -182,7 +196,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_paths_yields_every_path_it_names() {
+    fn a_command_line_with_paths_yields_every_path_it_names() {
         let command_line_texts = ["language", "harbor/mod.rs", "lighthouse/mod.rs"];
 
         let command_line = CommandLine::try_parse_from(command_line_texts).unwrap();
@@ -195,17 +209,19 @@ pub(crate) mod tests {
         let book = false;
         let terms = false;
         let tokens = false;
+        let text_tokens = false;
         let expectation = CommandLine {
             paths,
             book,
             terms,
             tokens,
+            text_tokens,
         };
         assert_eq!(command_line, expectation);
     }
 
     #[test]
-    fn a_command_line_of_the_books_alone_names_no_path() {
+    fn a_command_line_for_the_books_alone_names_no_path() {
         let command_line_texts = ["language", "--book"];
 
         let command_line = CommandLine::try_parse_from(command_line_texts).unwrap();
@@ -214,17 +230,19 @@ pub(crate) mod tests {
         let book = true;
         let terms = false;
         let tokens = false;
+        let text_tokens = false;
         let expectation = CommandLine {
             paths,
             book,
             terms,
             tokens,
+            text_tokens,
         };
         assert_eq!(command_line, expectation);
     }
 
     #[test]
-    fn a_command_line_of_the_terms_yields_every_path_it_names() {
+    fn a_command_line_for_the_terms_yields_every_path_it_names() {
         let command_line_texts = ["language", "--terms", "crates/harbor/src/lib.rs"];
 
         let command_line = CommandLine::try_parse_from(command_line_texts).unwrap();
@@ -235,17 +253,19 @@ pub(crate) mod tests {
         let book = false;
         let terms = true;
         let tokens = false;
+        let text_tokens = false;
         let expectation = CommandLine {
             paths,
             book,
             terms,
             tokens,
+            text_tokens,
         };
         assert_eq!(command_line, expectation);
     }
 
     #[test]
-    fn a_command_line_of_the_books_and_the_terms_is_an_error() {
+    fn a_command_line_for_both_the_books_and_the_terms_is_an_error() {
         let command_line_texts = ["language", "--book", "--terms", "crates/harbor/src/lib.rs"];
 
         let command_line = CommandLine::try_parse_from(command_line_texts);
@@ -258,7 +278,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_source_in_the_words_of_rust_leaves_the_command_line_a_success() {
+    fn a_source_that_spells_only_rust_words_leaves_the_command_line_a_success() {
         let source_text = "fn main() {}\n";
         let source_path = fixture::source_factory("language_command_line_rust_source", source_text);
         let source_path_text = source_path.to_str().unwrap();
@@ -279,7 +299,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_sources_that_cannot_be_read_is_an_error() {
+    fn a_command_line_with_sources_that_cannot_be_read_is_an_error() {
         let command_line_texts = ["language", "nowhere/treasure.rs", "nowhere/chest.rs"];
 
         let mut report: Vec<u8> = Vec::new();
@@ -298,7 +318,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_terms_of_a_source_of_no_context_leave_the_command_line_a_success() {
+    fn the_terms_for_a_source_in_no_context_leave_the_command_line_a_success() {
         let source_text = "fn main() {}\n";
         let source_path = fixture::source_factory("language_command_line_terms", source_text);
         let source_path_text = source_path.to_str().unwrap();
@@ -317,7 +337,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_the_terms_of_sources_that_cannot_be_read_is_an_error() {
+    fn a_command_line_for_the_terms_in_sources_that_cannot_be_read_is_an_error() {
         let command_line_texts = ["language", "--terms", "nowhere/treasure.rs"];
 
         let mut report: Vec<u8> = Vec::new();
@@ -335,7 +355,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_tokens_reports_the_tokens_of_its_sources() {
+    fn a_command_line_for_tokens_reports_the_tokens_in_its_sources() {
         let source_text = "fn main() {}\n";
         let source_path = fixture::source_factory("language_command_line_tokens", source_text);
         let source_path_text = source_path.to_str().unwrap();
@@ -359,7 +379,28 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_the_books_of_no_context_is_a_success() {
+    fn a_command_line_for_text_tokens_reports_the_test_module_tokens_too() {
+        let source_text = "fn main() {}\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn sail() {}\n}\n";
+        let source_path = fixture::source_factory("language_command_line_text_tokens", source_text);
+        let source_path_text = source_path.to_str().unwrap();
+        let command_line_texts = ["language", "--text-tokens", source_path_text];
+
+        let mut report: Vec<u8> = Vec::new();
+        let mut errors: Vec<u8> = Vec::new();
+
+        let exit_code = helper::respond_exit_code(&command_line_texts, &mut report, &mut errors);
+
+        let report_text = String::from_utf8(report).unwrap();
+        let test_module_line = format!("{source_path_text}\t3\t5\tdeclaration\ttests\n");
+        let test_function_line = format!("{source_path_text}\t5\t8\tdeclaration\tsail\n");
+        assert!(report_text.contains(&test_module_line));
+        assert!(report_text.contains(&test_function_line));
+        assert_eq!(String::from_utf8(errors).unwrap(), "");
+        assert_eq!(exit_code, ExitCode::SUCCESS);
+    }
+
+    #[test]
+    fn a_command_line_for_the_books_without_a_context_is_a_success() {
         let command_line_texts = ["language", "--book"];
 
         let mut report: Vec<u8> = Vec::new();
@@ -377,7 +418,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_the_book_of_a_directory_no_context_admits_is_an_error() {
+    fn a_command_line_for_the_book_in_a_directory_no_context_admits_is_an_error() {
         let command_line_texts = ["language", "--book", "crates/nowhere"];
 
         let mut report: Vec<u8> = Vec::new();
@@ -395,7 +436,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_books_whose_error_reaches_a_closed_stream_is_an_error() {
+    fn a_command_line_for_books_whose_error_reaches_a_closed_stream_is_an_error() {
         let command_line_texts = ["language", "--book", "crates/nowhere"];
         let command_line = CommandLine::try_parse_from(command_line_texts).unwrap();
         let vocabulary_adapter = fixture::VocabularyAdapter::Absence;
@@ -412,7 +453,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_command_line_of_paths_whose_error_reaches_a_closed_stream_is_an_error() {
+    fn a_command_line_with_paths_whose_error_reaches_a_closed_stream_is_an_error() {
         let command_line_texts = ["language", "nowhere/treasure.rs"];
         let command_line = CommandLine::try_parse_from(command_line_texts).unwrap();
         let vocabulary_adapter = fixture::VocabularyAdapter::Absence;

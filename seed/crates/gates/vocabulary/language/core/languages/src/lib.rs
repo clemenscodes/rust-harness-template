@@ -136,7 +136,13 @@ pub(crate) mod tests {
             let test_code = Code::default();
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn declaration_source_factory(declaration_texts: &[&str]) -> Source {
@@ -147,7 +153,13 @@ pub(crate) mod tests {
             let test_code = Code::default();
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn foreign_name_entry_factory(foreign_name_text: &str) -> Entry {
@@ -212,7 +224,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_source_of_a_context_is_judged_by_rust_its_context_and_the_foreign_languages_it_names() {
+    fn a_source_in_a_context_is_judged_by_rust_its_context_and_the_foreign_languages_it_names() {
         let languages = fixture::foreign_languages_factory();
         let source_path_text = "crates/harbor/src/lib.rs";
         let source_path = Path::new(source_path_text);
@@ -259,7 +271,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_dependency_on_the_path_of_a_context_lets_its_language_through() {
+    fn a_dependency_on_a_context_path_lets_its_language_through() {
         let languages = fixture::foreign_languages_factory();
         let directory_path_text = "crates/harbor";
         let directory_path = PathBuf::from(directory_path_text);
@@ -282,7 +294,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_dependency_on_a_crate_of_a_foreign_language_lets_its_names_through() {
+    fn a_dependency_on_a_foreign_language_crate_lets_its_names_through() {
         let languages = fixture::foreign_languages_factory();
         let dependency_foreign_name_text = "anchor";
         let foreign_name_entry = entry_fixture::foreign_name_entry_factory(
@@ -329,7 +341,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_languages_of_the_same_contexts_are_the_same_every_time() {
+    fn the_languages_for_the_same_contexts_are_the_same_every_time() {
         let term_texts = fixture::TERM_TEXTS;
         let directory_name = "harbor";
         let foreign_names = Vec::new();

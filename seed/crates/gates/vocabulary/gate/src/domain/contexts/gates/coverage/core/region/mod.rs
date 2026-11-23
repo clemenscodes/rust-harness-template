@@ -18,7 +18,7 @@ impl GatesCoverageCoreRegionContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Region"];
-            let definition = "The crate gates_coverage_core_region, the crate of the domain of the coverage that holds the region, a span with the count of its executions.";
+            let definition = "The crate gates_coverage_core_region, the crate of the domain of the coverage that contains the region, a span with the count of its executions.";
             TermText::new(spelling, definition)
         },
         {
@@ -52,7 +52,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_region_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_region_context_is_a_term() {
         let gates_coverage_core_region_context = GatesCoverageCoreRegionContext;
 
         let context = Context::try_from(gates_coverage_core_region_context);

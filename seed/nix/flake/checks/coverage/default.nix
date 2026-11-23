@@ -43,7 +43,7 @@ craneLibrary.mkCargoDerivation {
       if ! grep --quiet --fixed-strings "no coverage data found" measurement_errors.txt; then
         exit 1
       fi
-      echo "[COVERAGE] no test binary of ${name} carries a coverage mapping, so its report is empty."
+      echo "[COVERAGE] no test binary of ${name} has a coverage mapping, so its report is empty."
       echo '{"data": []}' > report.json
     fi
     tool_coverage < report.json

@@ -145,7 +145,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_name_of_the_syntax_is_a_name() {
+    fn every_name_in_the_syntax_is_a_name() {
         let syntax = Syntax;
 
         let foreign_language = ForeignLanguage::try_from(syntax);

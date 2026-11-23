@@ -30,7 +30,7 @@ mod tests {
     use std::error::Error as _;
 
     #[test]
-    fn a_second_entry_of_a_dependency_is_named_with_its_foreign_name_in_the_error() {
+    fn a_second_entry_for_a_dependency_is_named_with_its_foreign_name_in_the_error() {
         let foreign_name_text = "anchor";
         let foreign_name = ForeignName::from(foreign_name_text);
         let error = Error::Entry { foreign_name };
@@ -42,7 +42,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_an_entry_has_no_source() {
+    fn an_entry_error_has_no_source() {
         let foreign_name_text = "anchor";
         let foreign_name = ForeignName::from(foreign_name_text);
         let error = Error::Entry { foreign_name };

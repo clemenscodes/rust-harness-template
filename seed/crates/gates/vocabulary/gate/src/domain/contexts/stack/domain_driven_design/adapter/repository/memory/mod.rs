@@ -18,7 +18,7 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Repository"];
-            let definition = "The repository in memory of the aggregates of one kind: the handle of an actor that holds them under their identities.";
+            let definition = "The repository in memory of the aggregates of one kind: the handle of an actor that keeps them under their identities.";
             TermText::new(spelling, definition)
         },
         {
@@ -38,12 +38,12 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
         },
         {
             let spelling: &[&str] = &["Modify", "Aggregates"];
-            let definition = "Change the aggregates an actor of a repository holds and send the outcome back.";
+            let definition = "Change the aggregates an actor of a repository keeps and send the outcome back.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Aggregate", "Change"];
-            let definition = "A change of the aggregates the actor of a repository holds, boxed so a request carries it.";
+            let definition = "A change of the aggregates the actor of a repository keeps, boxed so a request can contain it.";
             TermText::new(spelling, definition)
         },
         {
@@ -73,7 +73,7 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
         },
         {
             let spelling: &[&str] = &["Request", "Capacity"];
-            let definition = "How many requests the channel of a repository holds before a sender waits.";
+            let definition = "How many requests the channel of a repository buffers before a sender waits.";
             TermText::new(spelling, definition)
         },
         {
@@ -83,7 +83,7 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
         },
         {
             let spelling: &[&str] = &["Request", "Receiver"];
-            let definition = "The receiving end of the channel of the requests of a repository, which its actor holds.";
+            let definition = "The receiving end of the channel of the requests of a repository, which its actor keeps.";
             TermText::new(spelling, definition)
         },
         {
@@ -103,7 +103,7 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
         },
         {
             let spelling: &[&str] = &["Stored", "Aggregate"];
-            let definition = "The aggregate a repository holds under its identity.";
+            let definition = "The aggregate a repository keeps under its identity.";
             TermText::new(spelling, definition)
         },
         {
@@ -133,7 +133,7 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
         },
         {
             let spelling: &[&str] = &["Actor"];
-            let definition = "The task that holds the aggregates of a repository and the receiving end of its requests.";
+            let definition = "The task that keeps the aggregates of a repository and the receiving end of its requests.";
             TermText::new(spelling, definition)
         },
         {
@@ -222,7 +222,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_game_adapter_repository_memory_context_is_a_term() {
+    fn every_definition_in_the_stack_domain_driven_design_adapter_repository_memory_context_is_a_term()
+     {
         let context = StackDomainDrivenDesignAdapterRepositoryMemoryContext;
 
         let context = Context::try_from(context);

@@ -99,7 +99,7 @@ mod tests {
     }
 
     #[test]
-    fn the_negation_of_an_acceptance_is_a_rejection() {
+    fn a_negated_acceptance_is_a_rejection() {
         let acceptance = CandidateDecision::Acceptance;
 
         let candidate_decision = !acceptance;
@@ -109,7 +109,7 @@ mod tests {
     }
 
     #[test]
-    fn the_negation_of_a_rejection_is_an_acceptance() {
+    fn a_negated_rejection_is_an_acceptance() {
         let rejection = CandidateDecision::Rejection;
 
         let candidate_decision = !rejection;

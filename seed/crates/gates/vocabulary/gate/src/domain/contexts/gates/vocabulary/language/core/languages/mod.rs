@@ -48,12 +48,12 @@ impl GatesVocabularyLanguageCoreLanguagesContext {
         },
         {
             let spelling: &[&str] = &["Compose", "Dependency", "Language"];
-            let definition = "To join the languages of the contexts the paths of a dependency list lie in with the foreign languages its foreign names name.";
+            let definition = "To join the languages of the contexts the paths of a dependency list are in with the foreign languages its foreign names name.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Rust"];
-            let definition = "The language of Rust itself: its keywords and the names of its standard library, which every source admits where its code uses them, and the words try and type, which every identifier may hold.";
+            let definition = "The language of Rust itself: its keywords and the names of its standard library, which every source admits where its code uses them, and the words try and type, which every identifier may contain.";
             TermText::new(spelling, definition)
         },
         {
@@ -78,7 +78,7 @@ impl GatesVocabularyLanguageCoreLanguagesContext {
         },
         {
             let spelling: &[&str] = &["Test", "Word"];
-            let definition = "A word docs/STYLE.md prescribes for tests, tests, fixture, helper, factory or expectation, which the test code of every source may hold alone and in a compound.";
+            let definition = "A word docs/STYLE.md prescribes for tests, tests, fixture, helper, factory or expectation, which the test code of every source may use alone and in a compound.";
             TermText::new(spelling, definition)
         },
     ];
@@ -102,7 +102,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_core_languages_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_core_languages_context_is_a_term() {
         let gates_vocabulary_language_core_languages_context = GatesVocabularyLanguageCoreLanguagesContext;
 
         let context = Context::try_from(gates_vocabulary_language_core_languages_context);

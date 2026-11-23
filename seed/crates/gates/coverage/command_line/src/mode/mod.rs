@@ -38,7 +38,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_argument_judges_the_report_of_the_standard_input() {
+    fn no_argument_judges_the_report_on_the_standard_input() {
         let arguments = Vec::new();
 
         let mode = Mode::from(arguments);

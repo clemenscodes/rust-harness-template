@@ -93,7 +93,7 @@ mod tests {
     }
 
     #[test]
-    fn the_profiles_lie_beside_the_report() {
+    fn the_profile_root_is_beside_the_report() {
         let word_texts = ["target/moon/coverage/harbor.json", "--"];
         let words = Vec::from_iter(word_texts.map(OsString::from));
         let report_measurement = ReportMeasurement::try_from(words.as_slice()).unwrap();

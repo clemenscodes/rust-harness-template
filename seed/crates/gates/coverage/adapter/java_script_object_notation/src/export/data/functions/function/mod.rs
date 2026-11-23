@@ -71,7 +71,7 @@ mod tests {
     }
 
     #[test]
-    fn every_code_region_of_a_function_is_a_region_of_the_file_it_names() {
+    fn every_code_region_in_a_function_is_a_region_in_the_file_it_names() {
         let text = r#"{"filenames": ["crates/harbor/src/main.rs", "crates/harbor/src/lib.rs"], "regions": [[3, 1, 3, 2, 7, 1, 0, 0], [5, 1, 5, 2, 0, 0, 0, 0]]}"#;
         let function: Function = serde_json::from_str(text).unwrap();
 
@@ -91,7 +91,7 @@ mod tests {
     }
 
     #[test]
-    fn a_function_with_a_region_of_a_file_it_lacks_is_an_error() {
+    fn a_function_with_a_region_in_a_file_it_lacks_is_an_error() {
         let text = r#"{"filenames": ["crates/harbor/src/lib.rs"], "regions": [[3, 1, 3, 2, 0, 1, 0, 0]]}"#;
         let function: Function = serde_json::from_str(text).unwrap();
 

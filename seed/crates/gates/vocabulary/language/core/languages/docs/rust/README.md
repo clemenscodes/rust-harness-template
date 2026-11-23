@@ -5,12 +5,12 @@ because `fn` means nothing in a domain and is only allowed. It is the anti corru
 layer, and it exists so that the platform's vocabulary never has to enter the
 domain's.
 
-Its names stand in lists of their own. The keywords are the keywords and the primitive types of Rust, and the
-standard library holds identifiers of the standard library and of the compiler, such as
+Its names come in lists of their own. The keywords are the keywords and the primitive types of Rust, and the
+standard library contains identifiers of the standard library and of the compiler, such as
 `is_empty`, `as_bytes`, `Vec` and `should_panic`. Each of them is a name, allowed only as the
 whole identifier it is and only where the code uses it, so `for`, `in`, `as` and `where` are no
 words of `text_for_word` or `where_letter`. The words are `try`, the prefix of a function that
-computes, and `type`, which every identifier may hold. So `text.is_empty()` passes on the names
+computes, and `type`, which every identifier may contain. So `text.is_empty()` passes on the names
 of Rust alone, while `fn is`, `fn is_port` and `fn has_files` pass only in a context whose
 language has `is`, `port`, `has` and `files`.
 
@@ -33,5 +33,5 @@ the crates every source can name, `main` is the function a program starts with, 
 `is` was left out, although the standard library declares it for `Any` and for
 `Error`, because a lone `is` is the word this split exists to keep out of a domain.
 
-The keywords hold no word that is neither a keyword nor a primitive type. A word a crate
+The keywords contain no word that is neither a keyword nor a primitive type. A word a crate
 needs beyond them, such as `divisor`, is a term of the context of that crate.

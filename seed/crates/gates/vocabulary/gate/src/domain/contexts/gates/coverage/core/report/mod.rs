@@ -18,7 +18,7 @@ impl GatesCoverageCoreReportContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Report"];
-            let definition = "The crate gates_coverage_core_report, the crate of the domain of the coverage that holds the report, its regions by span, and the port of the decoder.";
+            let definition = "The crate gates_coverage_core_report, the crate of the domain of the coverage that contains the report, its regions by span, and the port of the decoder.";
             TermText::new(spelling, definition)
         },
         {
@@ -53,12 +53,12 @@ impl GatesCoverageCoreReportContext {
         },
         {
             let spelling: &[&str] = &["Source", "Presence"];
-            let definition = "Whether a report holds a region of a source under the source directory of a test build: its presence, or its absence, where every region of the report lies in another crate or in the registry, because llvm-cov exports every file of the coverage where none of the sources it is handed has a region.";
+            let definition = "Whether a report contains a region of a source under the source directory of a test build: its presence, or its absence, where every region of the report is in another crate or in the registry, because llvm-cov exports every file of the coverage where none of the sources it is handed has a region.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Source", "Criterion"];
-            let definition = "The criterion of a path of a report that lies under the source directory of a test build.";
+            let definition = "The criterion of a path of a report that is under the source directory of a test build.";
             TermText::new(spelling, definition)
         },
         {
@@ -73,7 +73,7 @@ impl GatesCoverageCoreReportContext {
         },
         {
             let spelling: &[&str] = &["Input"];
-            let definition = "The stream the gate decodes the export out of, and the error of the adapter Java Script Object Notation for an input that cannot be read, which carries that error.";
+            let definition = "The stream the gate decodes the export out of, and the error of the adapter Java Script Object Notation for an input that cannot be read, which contains that error.";
             TermText::new(spelling, definition)
         },
         {
@@ -103,12 +103,12 @@ impl GatesCoverageCoreReportContext {
         },
         {
             let spelling: &[&str] = &["Path"];
-            let definition = "The path of a file or a directory: of a source or of a file of an export, as llvm-cov names it, of the source a test boundary lies in, of a report, a profile, a profile directory, a tool, a manifest or an executable; and the path of an attribute as syn parses it, cfg for the test attribute.";
+            let definition = "The path of a file or a directory: of a source or of a file of an export, as llvm-cov names it, of the source that contains a test boundary, of a report, a profile, a profile directory, a tool, a manifest or an executable; and the path of an attribute as syn parses it, cfg for the test attribute.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Export"];
-            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, holding the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which carries the error of serde_json.";
+            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, with the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which contains the error of serde_json.";
             TermText::new(spelling, definition)
         },
         {
@@ -142,7 +142,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_report_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_report_context_is_a_term() {
         let gates_coverage_core_report_context = GatesCoverageCoreReportContext;
 
         let context = Context::try_from(gates_coverage_core_report_context);

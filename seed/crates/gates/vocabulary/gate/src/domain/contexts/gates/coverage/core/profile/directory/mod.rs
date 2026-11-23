@@ -18,7 +18,7 @@ impl GatesCoverageCoreProfileDirectoryContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Profile", "Directory"];
-            let definition = "The crate gates_coverage_core_profile_directory, the crate of the domain of the coverage that holds the profile directory and the port of the profile store.";
+            let definition = "The crate gates_coverage_core_profile_directory, the crate of the domain of the coverage that contains the profile directory and the port of the profile store.";
             TermText::new(spelling, definition)
         },
         {
@@ -122,7 +122,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_profile_directory_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_profile_directory_context_is_a_term() {
         let gates_coverage_core_profile_directory_context = GatesCoverageCoreProfileDirectoryContext;
 
         let context = Context::try_from(gates_coverage_core_profile_directory_context);

@@ -5,7 +5,7 @@ the gates that read names, one token per line: the path, the line, the column, t
 `declaration`, `identifier`, `literal` or `punctuation`, and the text, separated by tabs. A name
 the code declares is a `declaration` by the rules above. A literal is printed only where it is a
 number, so no string reaches a gate, and nothing from the test module does either. A path names a
-source or a directory, which stands for every Rust file under it.
+source or a directory, which covers every Rust file under it.
 
 ```
 tool_vocabulary --tokens crates/harbor

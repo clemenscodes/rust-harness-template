@@ -8,7 +8,7 @@
 | Completion | How a program ended: a success with the output it captured, or a failure with its status. |
 | Domain | The layer of the report, its regions, spans, positions and gaps, the sources, their test boundaries and the sections these decide, and the ports the gate reaches the world through, the decoder, the reader and the parser. |
 | Failure | A completion of a program that ended with a status other than success. |
-| Gates Coverage Core Invocation | The crate gates_coverage_core_invocation, the crate of the domain of the coverage that holds the invocation, a program with its arguments, its variables and its stream, its completion and the port of the spawner. |
+| Gates Coverage Core Invocation | The crate gates_coverage_core_invocation, the crate of the domain of the coverage that contains the invocation, a program with its arguments, its variables and its stream, its completion and the port of the spawner. |
 | Inheritance | The stream of an invocation that writes its output where the measurement writes its own, such as the run of the tests. |
 | Invocation | A program with its arguments, the variables of its environment and the stream of its output, as a measurement starts it. |
 | Name | The name of a variable of the environment, of a profile directory or of a tool. |

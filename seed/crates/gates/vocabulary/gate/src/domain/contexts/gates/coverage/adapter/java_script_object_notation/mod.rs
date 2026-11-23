@@ -55,7 +55,7 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["Export"];
-            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, holding the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which carries the error of serde_json.";
+            let definition = "The text that llvm-cov export writes in the Java Script Object Notation, with the data of every binary of the tests, which a measurement writes into its report file, and the error of the adapter Java Script Object Notation for a text that is no export, which contains the error of serde_json.";
             TermText::new(spelling, definition)
         },
         {
@@ -65,7 +65,7 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["Files"];
-            let definition = "The files of a data, which select the regions of its functions that lie in one of them.";
+            let definition = "The files of a data, which select the regions of its functions that are in one of them.";
             TermText::new(spelling, definition)
         },
         {
@@ -100,7 +100,7 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["File", "Count"];
-            let definition = "How many filenames a function of an export holds, below which a file index has to lie.";
+            let definition = "How many filenames a function of an export has, below which a file index has to be.";
             TermText::new(spelling, definition)
         },
         {
@@ -145,7 +145,7 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["Select", "Regions"];
-            let definition = "To select the regions of the functions of a data that lie in one of its files.";
+            let definition = "To select the regions of the functions of a data that are in one of its files.";
             TermText::new(spelling, definition)
         },
         {
@@ -155,12 +155,12 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["Syntax"];
-            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and carries the error of syn, and the error of the gate that carries that error of the parser.";
+            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service of the application that holds the decoder, the reader, the parser, the input, the output and the errors, judges a report and names every gap of it.";
+            let definition = "The service of the application that has the decoder, the reader, the parser, the input, the output and the errors, judges a report and names every gap of it.";
             TermText::new(spelling, definition)
         },
         {
@@ -255,7 +255,7 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["Write", "File", "Error"];
-            let definition = "To write the error of a region whose file index lies past the file indexes of its function.";
+            let definition = "To write the error of a region whose file index is past the file indexes of its function.";
             TermText::new(spelling, definition)
         },
         {
@@ -286,7 +286,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_adapter_java_script_object_notation_context_is_a_term()
+    fn every_definition_in_the_gates_coverage_adapter_java_script_object_notation_context_is_a_term()
      {
         let gates_coverage_adapter_java_script_object_notation_context = GatesCoverageAdapterJavaScriptObjectNotationContext;
 

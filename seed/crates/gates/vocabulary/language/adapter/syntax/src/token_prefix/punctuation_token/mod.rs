@@ -38,7 +38,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_punctuation_token_turns_into_the_punctuation_at_its_line_and_its_column() {
+    fn a_punctuation_token_turns_into_the_punctuation_with_its_line_and_its_column() {
         let line: usize = 3;
         let column_offset: usize = 4;
         let start_position = LineColumn {

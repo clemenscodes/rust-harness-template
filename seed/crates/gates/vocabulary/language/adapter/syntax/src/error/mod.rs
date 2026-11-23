@@ -68,7 +68,7 @@ mod tests {
     use std::error::Error as _;
 
     #[test]
-    fn the_source_of_a_syntax_error_is_the_error_of_syn() {
+    fn a_syntax_error_has_the_syn_error_as_its_source() {
         let error_text = "expected item";
         let span = proc_macro2::Span::call_site();
         let syntax_error = ::syn::Error::new(span, error_text);

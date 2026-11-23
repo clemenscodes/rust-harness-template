@@ -61,7 +61,7 @@ mod tests {
     }
 
     #[test]
-    fn the_test_attribute_is_a_presence_on_the_line_of_its_hash_mark() {
+    fn the_test_attribute_is_a_presence_on_the_line_with_its_hash_mark() {
         let text = r#"
 #[cfg(test)]
 mod tests {}
@@ -89,7 +89,7 @@ mod tests {}
     }
 
     #[test]
-    fn a_list_of_another_path_is_an_absence() {
+    fn a_list_with_another_path_is_an_absence() {
         let text = r#"#[doc(hidden)]
 mod tests {}
 "#;
@@ -102,7 +102,7 @@ mod tests {}
     }
 
     #[test]
-    fn a_configuration_of_other_tokens_is_an_absence() {
+    fn a_configuration_with_different_tokens_is_an_absence() {
         let text = r#"#[cfg(feature = "chest")]
 mod tests {}
 "#;

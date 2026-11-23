@@ -7,10 +7,10 @@ through which a source and a manifest are opened and the sources of a path are l
 It is a crate of the domain of the vocabulary gate, its concept `Language` in its `lib.rs`. It does
 no IO and keeps no state, and its tests are pure unit tests.
 
-A `Source` holds its production code and its test code, each a `Code` of the occurrences of the
+A `Source` contains its production code and its test code, each a `Code` of the occurrences of the
 identifiers it names and of those it declares, and its `Defects`, as the parser hands them over.
 Each `Occurrence` is the identifier as the source writes it, the line and the column it starts at,
-and the `Identifier`, the words it falls apart into. A `Vocabulary` holds the spellings of the terms
+and the `Identifier`, the words it falls apart into. A `Vocabulary` contains the spellings of the terms
 of a language, a word admitted alone being a spelling of one word, and the names it admits. In the
 production code a name the code uses and the vocabulary admits is let through without being taken
 apart, and every other identifier has to be spelled, without a gap, by spellings one after another,

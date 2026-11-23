@@ -50,7 +50,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn defects_of_no_defect_admit_their_source() {
+    fn defects_without_a_defect_admit_their_source() {
         let defects = Defects::default();
 
         let decision = defects.decide_acceptance();
@@ -60,7 +60,7 @@ mod tests {
     }
 
     #[test]
-    fn defects_of_a_defect_reject_their_source() {
+    fn defects_with_a_defect_reject_their_source() {
         let line: usize = 2;
         let column: usize = 1;
         let comment = Defect::Comment { line, column };
@@ -74,7 +74,7 @@ mod tests {
     }
 
     #[test]
-    fn defects_yield_every_defect_in_the_order_of_their_kinds_lines_and_columns() {
+    fn defects_yield_every_defect_ordered_by_their_kinds_lines_and_columns() {
         let first_line: usize = 1;
         let next_line: usize = 2;
         let column: usize = 1;

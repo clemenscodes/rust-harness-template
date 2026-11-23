@@ -173,7 +173,7 @@ mod tests {
     }
 
     #[test]
-    fn a_span_that_ends_on_an_earlier_column_of_its_line_is_an_error() {
+    fn a_span_that_ends_on_an_earlier_column_in_its_line_is_an_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let line: usize = 3;

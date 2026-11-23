@@ -23,12 +23,12 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Dependency", "Language"];
-            let definition = "The language of the crates a source depends on: the languages of the contexts the paths of the closure of a dependency list lie in, and the foreign languages its foreign names name.";
+            let definition = "The language of the crates a source depends on: the languages of the contexts the paths of the closure of a dependency list are in, and the foreign languages its foreign names name.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Gate"];
-            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms hold an unused term.";
+            let definition = "The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms contain an unused term.";
             TermText::new(spelling, definition)
         },
         {
@@ -58,12 +58,12 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Presence"];
-            let definition = "The state of a directory that is there, of a manifest a directory holds and of an attribute that is exactly cfg(test).";
+            let definition = "The state of a directory that is there, of a manifest a directory contains and of an attribute that is exactly cfg(test).";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Absence"];
-            let definition = "The state of a directory that is not there, of a manifest a directory does not hold and of an attribute that is anything else than cfg(test).";
+            let definition = "The state of a directory that is not there, of a manifest a directory does not contain and of an attribute that is anything else than cfg(test).";
             TermText::new(spelling, definition)
         },
         {
@@ -82,8 +82,8 @@ impl GatesVocabularyLanguageApplicationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Select", "Production", "Tokens"];
-            let definition = "Read every source of a list and select the tokens of its production code, in the order of the source.";
+            let spelling: &[&str] = &["Select", "Tokens"];
+            let definition = "To read every source of a list and select its tokens in a token scope, in the order of the source.";
             TermText::new(spelling, definition)
         },
         {
@@ -113,7 +113,7 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Judge", "Terms"];
-            let definition = "To examine every path of a run and to refuse every context whose directory holds one of them and whose terms hold an unused term, and to report every error and to flush the errors.";
+            let definition = "To examine every path of a run and to refuse every context whose directory contains one of them and whose terms contain an unused term, and to report every error and to flush the errors.";
             TermText::new(spelling, definition)
         },
         {
@@ -133,7 +133,7 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Closure"];
-            let definition = "The paths of a dependency list together with every path the crates at those paths depend on by path, one after another; the closure of the development dependencies holds the crates the tests of a crate reach.";
+            let definition = "The paths of a dependency list together with every path the crates at those paths depend on by path, one after another; the closure of the development dependencies contains the crates the tests of a crate reach.";
             TermText::new(spelling, definition)
         },
         {
@@ -143,7 +143,7 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Manifest", "Presence"];
-            let definition = "The manifest of a directory, or its absence where the directory holds no Cargo.toml.";
+            let definition = "The manifest of a directory, or its absence where the directory contains no Cargo.toml.";
             TermText::new(spelling, definition)
         },
         {
@@ -273,22 +273,22 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Term", "Judgment"];
-            let definition = "The query of a gate that judges the terms of every context a source under its paths lies in and answers with every unused term.";
+            let definition = "The query of a gate that judges the terms of every context a source under its paths is in and answers with every unused term.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Token"];
-            let definition = "A token of the production code of a source, the concept of the token selection and the token report.";
+            let definition = "A token of the code of a source, the concept of the token selection, its token scope and the token report.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Token", "Selection"];
-            let definition = "The query of a gate that selects the production tokens of every source under its paths and answers with their token report.";
+            let definition = "The query of a gate that selects the tokens in its token scope of every source under its paths and answers with their token report.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Token", "Report"];
-            let definition = "The production tokens of the sources of a token selection, one token on a line with its path, its line, its column, its kind and its text.";
+            let definition = "The tokens of the sources of a token selection, one token on a line with its path, its line, its column, its kind and its text.";
             TermText::new(spelling, definition)
         },
         {
@@ -343,12 +343,22 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Selection"];
-            let definition = "The part of the concept of a token that selects the production tokens of a run, the token selection.";
+            let definition = "The part of the concept of a token that selects the tokens of a run, the token selection.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Report"];
             let definition = "The part of the concept of a token that a token selection answers with, the token report.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Scope"];
+            let definition = "The part of the concept of a token that names the code a token selection reads, the token scope.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Token", "Scope"];
+            let definition = "The code whose tokens a token selection reads: the production code, or the source text, which is every token of a source, its test module included.";
             TermText::new(spelling, definition)
         },
     ];
@@ -372,7 +382,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_application_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_application_context_is_a_term() {
         let gates_vocabulary_language_application_context = GatesVocabularyLanguageApplicationContext;
 
         let context = Context::try_from(gates_vocabulary_language_application_context);

@@ -143,7 +143,7 @@ mod tests {
     }
 
     #[test]
-    fn the_mode_of_judgment_responds_with_the_judgment_of_its_report() {
+    fn the_judgment_mode_responds_with_its_report_judgment() {
         let path = PathBuf::from("nowhere/harbor.json");
         let report_path = Some(path);
         let mode = Mode::Judgment { report_path };
@@ -163,7 +163,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_of_no_region_on_the_input_is_a_success() {
+    fn a_report_without_a_region_on_the_input_is_a_success() {
         let report_path = None;
         let mode = Mode::Judgment { report_path };
         let input = fixture::EMPTY_REPORT_TEXT.as_bytes();
@@ -205,7 +205,7 @@ mod tests {
     }
 
     #[test]
-    fn the_mode_of_measurement_responds_with_the_measurement_of_its_words() {
+    fn the_measurement_mode_responds_with_the_measurement_from_its_words() {
         let words = Vec::new();
         let mode = Mode::Measurement { words };
         let input = io::empty();
@@ -260,7 +260,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_judgment_that_reaches_closed_errors_is_an_error() {
+    fn a_judgment_error_that_reaches_closed_errors_is_an_error() {
         let path = PathBuf::from("nowhere/harbor.json");
         let report_path = Some(path);
         let mode = Mode::Judgment { report_path };
@@ -295,7 +295,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_judgment_whose_errors_cannot_be_flushed_is_an_error() {
+    fn a_judgment_error_whose_errors_cannot_be_flushed_is_an_error() {
         let path = PathBuf::from("nowhere/harbor.json");
         let report_path = Some(path);
         let mode = Mode::Judgment { report_path };
@@ -313,7 +313,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_measurement_that_reaches_closed_errors_is_an_error() {
+    fn a_measurement_error_that_reaches_closed_errors_is_an_error() {
         let words = Vec::new();
         let mode = Mode::Measurement { words };
         let input = io::empty();
@@ -330,7 +330,7 @@ mod tests {
     }
 
     #[test]
-    fn an_error_of_a_measurement_whose_errors_cannot_be_flushed_is_an_error() {
+    fn a_measurement_error_whose_errors_cannot_be_flushed_is_an_error() {
         let words = Vec::new();
         let mode = Mode::Measurement { words };
         let input = io::empty();

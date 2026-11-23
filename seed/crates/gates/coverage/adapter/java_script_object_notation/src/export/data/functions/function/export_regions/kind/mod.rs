@@ -35,7 +35,7 @@ mod tests {
     }
 
     #[test]
-    fn every_later_export_kind_is_an_annotation() {
+    fn every_export_kind_above_zero_is_an_annotation() {
         let export_kind: usize = 4;
 
         let kind = Kind::from(export_kind);
@@ -45,7 +45,7 @@ mod tests {
     }
 
     #[test]
-    fn the_default_kind_is_the_kind_of_the_export_kind_zero() {
+    fn the_default_kind_is_the_kind_for_the_export_kind_zero() {
         let export_kind: usize = 0;
 
         let kind = Kind::default();

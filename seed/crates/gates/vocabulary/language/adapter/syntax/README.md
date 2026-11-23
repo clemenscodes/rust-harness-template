@@ -6,7 +6,7 @@ code, and its defects: a test attribute in front of the test module, a comment a
 of no words. A text that is no Rust is an error with its line and its column.
 
 It is an adapter of the infrastructure of the vocabulary gate, its concept `Syntax` in its
-`lib.rs`. Its tests parse sources they hold as text.
+`lib.rs`. Its tests parse sources they contain as text.
 
 ```
 moon run gates_vocabulary_language_adapter_syntax:ci

@@ -110,7 +110,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
-    fn the_terms_of_term_texts_are_ordered_by_their_spelling() {
+    fn the_terms_from_term_texts_are_ordered_by_their_spelling() {
         const TERM_TEXTS: &[TermText] = &[
             {
                 let spelling: &[&str] = &["Treasure"];
@@ -119,7 +119,7 @@ mod tests {
             },
             {
                 let spelling: &[&str] = &["Chest"];
-                let definition = "A box that holds a treasure.";
+                let definition = "A box that contains a treasure.";
                 TermText::new(spelling, definition)
             },
         ];
@@ -205,7 +205,7 @@ mod tests {
     }
 
     #[test]
-    fn two_joined_terms_hold_every_term_of_both() {
+    fn two_joined_terms_contain_every_term_from_both() {
         const AUGEND_TERM_TEXTS: &[TermText] = &[{
             let spelling: &[&str] = &["Treasure"];
             let definition = "A thing.";
@@ -272,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn terms_count_the_terms_they_hold() {
+    fn terms_count_the_terms_they_contain() {
         const TERM_TEXTS: &[TermText] = &[
             {
                 let spelling: &[&str] = &["Treasure"];

@@ -149,7 +149,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dependency_of_the_root_manifest_leads_to_the_path_the_root_manifest_names() {
+    fn a_dependency_in_the_root_manifest_leads_to_the_path_the_root_manifest_names() {
         let foreign_name_text = "ship";
         let crate_path_text = "crates/ship";
         let foreign_name_entry = entry_fixture::foreign_name_entry_factory(foreign_name_text);
@@ -189,7 +189,7 @@ mod tests {
     }
 
     #[test]
-    fn the_package_identifier_of_the_nearest_manifest_is_the_package_identifier_of_the_crate() {
+    fn the_package_identifier_in_the_nearest_manifest_is_the_crate_package_identifier() {
         let package_identifier_text = "stack_game_context_combat";
         let package_identifier = Identifier::try_from(package_identifier_text).unwrap();
         let dependency_entries = Entries::default();
@@ -213,7 +213,7 @@ mod tests {
     }
 
     #[test]
-    fn dependencies_of_an_identifier_and_two_dependency_lists_keep_all_three() {
+    fn dependencies_from_an_identifier_and_two_dependency_lists_keep_all_three() {
         let package_identifier_text = "stack_game_context_combat";
         let production_path_text = "crates/ship";
         let development_dependency_path_text = "crates/harbor";

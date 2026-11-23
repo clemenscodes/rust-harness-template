@@ -42,7 +42,7 @@ mod tests {
     use std::io::{ErrorKind, Write};
 
     #[test]
-    fn source_tokens_state_every_token_with_the_path_of_its_source() {
+    fn source_tokens_state_every_token_with_its_source_path() {
         let line: usize = 1;
         let column: usize = 4;
         let text = String::from("anchor");
@@ -63,7 +63,7 @@ mod tests {
     }
 
     #[test]
-    fn source_tokens_hand_on_the_error_of_a_full_buffer() {
+    fn source_tokens_hand_on_the_error_from_a_full_buffer() {
         let line: usize = 1;
         let column: usize = 4;
         let text = String::from("anchor");

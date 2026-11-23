@@ -78,12 +78,12 @@ impl GatesVocabularyLanguageCoreBooksContext {
         },
         {
             let spelling: &[&str] = &["Presence"];
-            let definition = "The state of a directory that is there, of a manifest a directory holds and of an attribute that is exactly cfg(test).";
+            let definition = "The state of a directory that is there, of a manifest a directory contains and of an attribute that is exactly cfg(test).";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Absence"];
-            let definition = "The state of a directory that is not there, of a manifest a directory does not hold and of an attribute that is anything else than cfg(test).";
+            let definition = "The state of a directory that is not there, of a manifest a directory does not contain and of an attribute that is anything else than cfg(test).";
             TermText::new(spelling, definition)
         },
         {
@@ -117,7 +117,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_vocabulary_language_core_books_context_is_a_term() {
+    fn every_definition_in_the_gates_vocabulary_language_core_books_context_is_a_term() {
         let gates_vocabulary_language_core_books_context = GatesVocabularyLanguageCoreBooksContext;
 
         let context = Context::try_from(gates_vocabulary_language_core_books_context);

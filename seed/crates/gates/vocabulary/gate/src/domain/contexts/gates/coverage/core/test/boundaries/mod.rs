@@ -18,7 +18,7 @@ impl GatesCoverageCoreTestBoundariesContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Test", "Boundaries"];
-            let definition = "The crate gates_coverage_core_test_boundaries, the crate of the domain of the coverage that holds the test boundaries of a source, and the port of the parser.";
+            let definition = "The crate gates_coverage_core_test_boundaries, the crate of the domain of the coverage that contains the test boundaries of a source, and the port of the parser.";
             TermText::new(spelling, definition)
         },
         {
@@ -33,17 +33,17 @@ impl GatesCoverageCoreTestBoundariesContext {
         },
         {
             let spelling: &[&str] = &["Test", "Module"];
-            let definition = "The part of a source from its opening line to its closing line: an inline module tests that the test attribute stands on, which holds the tests of that source and whose spans the test boundaries refuse, so they are never a gap.";
+            let definition = "The part of a source from its opening line to its closing line: an inline module tests that the test attribute applies to, which contains the tests of that source and whose spans the test boundaries refuse, so they are never a gap.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Module"];
-            let definition = "A module of the file of a source as syn parses it, which the test module visitor visits, and a test module where it is the inline module of the test module name that a test attribute stands on.";
+            let definition = "A module of the file of a source as syn parses it, which the test module visitor visits, and a test module where it is the inline module of the test module name that a test attribute applies to.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Test", "Boundary"];
-            let definition = "The path of a source and the opening line and the closing line of a test module of that source, a specification of a span that accepts a span outside it and refuses one whose start line lies from its opening line to its closing line in its source, and refuses an opening line below the first line or after its closing line; and the error of the adapter Syntax for a test module that is no test boundary, which carries the error of that test boundary.";
+            let definition = "The path of a source and the opening line and the closing line of a test module of that source, a specification of a span that accepts a span outside it and refuses one whose start line is anywhere from its opening line to its closing line in its source, and refuses an opening line below the first line or after its closing line; and the error of the adapter Syntax for a test module that is no test boundary, which contains the error of that test boundary.";
             TermText::new(spelling, definition)
         },
         {
@@ -107,7 +107,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_test_boundaries_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_test_boundaries_context_is_a_term() {
         let gates_coverage_core_test_boundaries_context = GatesCoverageCoreTestBoundariesContext;
 
         let context = Context::try_from(gates_coverage_core_test_boundaries_context);

@@ -75,7 +75,7 @@ mod tests {
     }
 
     #[test]
-    fn every_keyword_every_name_and_every_word_of_rust_composes_its_language() {
+    fn every_keyword_every_name_and_every_word_in_rust_composes_its_language() {
         let rust = Rust::try_from(());
 
         let error = rust.err();
@@ -84,7 +84,7 @@ mod tests {
     }
 
     #[test]
-    fn a_keyword_of_rust_that_is_no_name_is_an_error() {
+    fn a_rust_keyword_that_is_no_name_is_an_error() {
         let keyword_texts: &'static [&'static str] = &["_"];
         let name_texts: &'static [&'static str] = &[];
         let word_texts: &'static [&'static str] = &[];
@@ -106,7 +106,7 @@ mod tests {
     }
 
     #[test]
-    fn a_name_of_the_standard_library_that_is_no_name_is_an_error() {
+    fn a_standard_library_name_that_is_no_name_is_an_error() {
         let keyword_texts: &'static [&'static str] = &[];
         let name_texts: &'static [&'static str] = &["_"];
         let word_texts: &'static [&'static str] = &[];
@@ -128,7 +128,7 @@ mod tests {
     }
 
     #[test]
-    fn a_word_of_rust_that_is_no_word_is_an_error() {
+    fn a_rust_word_that_is_no_word_is_an_error() {
         let keyword_texts: &'static [&'static str] = &[];
         let name_texts: &'static [&'static str] = &[];
         let word_texts: &'static [&'static str] = &["not a word"];
@@ -150,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    fn a_keyword_of_rust_is_known_where_the_code_names_it() {
+    fn a_rust_keyword_is_known_where_the_code_names_it() {
         let identifier_texts: &[&str] = &["pub", "struct", "Treasure"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();
@@ -168,7 +168,7 @@ mod tests {
     }
 
     #[test]
-    fn a_keyword_of_rust_is_no_word_of_an_identifier() {
+    fn a_rust_keyword_is_no_word_in_an_identifier() {
         let identifier_texts: &[&str] = &["mut_self", "text_for_word", "where_letter"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();
@@ -190,7 +190,7 @@ mod tests {
     }
 
     #[test]
-    fn the_prefix_try_and_the_word_type_are_words_of_every_identifier() {
+    fn the_prefix_try_and_the_word_type_are_words_in_every_identifier() {
         let declaration_texts: &[&str] = &["try_type"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();
@@ -204,7 +204,7 @@ mod tests {
     }
 
     #[test]
-    fn a_method_of_std_is_known_where_the_code_names_it() {
+    fn a_std_method_is_known_where_the_code_names_it() {
         let identifier_texts: &[&str] = &["is_empty", "as_bytes"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();
@@ -218,7 +218,7 @@ mod tests {
     }
 
     #[test]
-    fn a_name_of_std_is_unknown_where_the_code_declares_it() {
+    fn a_std_name_is_unknown_where_the_code_declares_it() {
         let declaration_texts: &[&str] = &["get", "is_empty", "other"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();
@@ -236,7 +236,7 @@ mod tests {
     }
 
     #[test]
-    fn a_type_of_std_is_known_however_its_words_fall_apart() {
+    fn a_std_type_is_known_however_its_words_fall_apart() {
         let identifier_texts: &[&str] = &["BTreeMap", "String", "Vec", "u8", "new"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();
@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn a_word_of_a_method_of_std_is_unknown_in_a_name_std_does_not_have() {
+    fn a_word_from_a_std_method_is_unknown_in_a_name_std_does_not_have() {
         let identifier_texts: &[&str] = &["is", "has", "is_port", "has_files"];
         let language = fixture::rust_language_factory();
         let vocabulary = language.vocabulary();

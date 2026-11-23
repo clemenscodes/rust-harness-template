@@ -2,7 +2,7 @@
 
 A repository is the illusion of a collection in memory of every aggregate of its type,
 reached by the identity of the root. It deals in whole aggregates: `try_read_aggregate`
-responds with the `AggregatePresence` of an identity, a `Presence` that holds the aggregate
+responds with the `AggregatePresence` of an identity, a `Presence` that contains the aggregate
 reconstituted or an `Absence` where the repository keeps none, and `try_read_aggregates` returns
 the `Aggregates` of the `Identities` it receives, `try_add_aggregate` keeps a new aggregate,
 `try_save_aggregate` replaces the stored aggregate as a whole, `try_change_aggregate` changes
@@ -23,7 +23,7 @@ identity, without needing a read before the write that another caller could get 
 
 `try_change_aggregate` reads the aggregate of the identity of the dispatch, has its command
 compute the change and saves the changed aggregate, in a single step that no other call of the
-repository can come between. It responds with an `OutcomePresence`: a `Presence` that holds the
+repository can come between. It responds with an `OutcomePresence`: a `Presence` that contains the
 outcome of the command, or an `Absence` where the repository keeps no aggregate under the
 identity, in which case it changes nothing. Lost updates are prevented by one actor per aggregate:
 an adapter that owns its aggregates is an actor, every command to one of them is read, changed

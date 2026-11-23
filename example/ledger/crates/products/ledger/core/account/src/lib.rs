@@ -59,7 +59,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_new_account_is_named_by_its_name_and_holds_a_balance_of_zero() {
+    fn a_new_account_is_named_by_its_name_and_starts_with_a_zero_balance() {
         let account_name = AccountName::from(String::from("cash"));
 
         let account = Account::from(account_name.clone());

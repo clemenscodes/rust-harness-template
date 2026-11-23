@@ -78,7 +78,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_posting_prints_the_balance_of_the_account_and_succeeds() {
+    fn a_posting_prints_the_account_balance_and_succeeds() {
         let ledger_arguments = LedgerArguments::parse_from([
             "products_ledger_presentation_command_line",
             "--account",

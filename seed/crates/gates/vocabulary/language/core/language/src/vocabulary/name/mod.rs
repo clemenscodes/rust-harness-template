@@ -120,7 +120,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_of_two_names_apart_by_a_space_is_an_error() {
+    fn a_text_with_two_names_separated_by_a_space_is_an_error() {
         let text = "is empty";
 
         let name = Name::try_from(text);

@@ -16,7 +16,7 @@
 | Application Layer | The layer of the application, whose services drive the domain through its ports and own the order of the steps. |
 | Application Service | A service of the application layer, which drives the domain through its ports. |
 | Blueprint | What a factory creates its product out of. |
-| Bounded Context | The boundary within which one model and its language hold. |
+| Bounded Context | The boundary within which one model and its language apply. |
 | Bus | The event bus, and the module of it. |
 | Candidate | What a specification decides the acceptance of. |
 | Candidate Decision | The decision of a specification about a candidate, an acceptance or a rejection; two candidate decisions combine by `&` and by `\|`, and `!` turns one around. |
@@ -25,15 +25,15 @@
 | Collision | The addition that keeps nothing new, because the repository already keeps an aggregate under the identity, and that aggregate stays as it was. |
 | Command | A request to change an aggregate, which computes the changed aggregate and an outcome. |
 | Command Handler | A handler that dispatches the commands of one type, which it does not bind to the trait command, and yields a future of its outcome. |
-| Commit Changes | To make every change of a work unit hold at once. |
+| Commit Changes | To make every change of a work unit take effect at once. |
 | Compute Reaction | To compute the reaction of a policy to an event. |
 | Conjunction | A specification that accepts what both of its specifications accept, which `&` yields. |
 | Decide Acceptance | To decide the acceptance of a candidate by a specification. |
-| Delete Aggregate | To remove the aggregate of an identity from a repository, which responds with the aggregate presence the identity had, a presence that holds the aggregate it removed, or an absence where it kept none. |
+| Delete Aggregate | To remove the aggregate of an identity from a repository, which responds with the aggregate presence the identity had, a presence that contains the aggregate it removed, or an absence where it kept none. |
 | Disjunction | A specification that accepts what either of its specifications accepts, which `\|` yields. |
 | Dispatch | A command together with the identity of the aggregate a service dispatches it to and a repository changes by it, and the module of it. |
-| Dispatch Command | To carry a command to what it changes and return its outcome, as a command handler does, and as a service does with a dispatch, by handing the dispatch to its repository, which changes the aggregate of its identity by its command in one step. |
-| Domain | The part of the world a model describes, the layer that holds that model and nothing else, and the module of the domain event and the domain service. |
+| Dispatch Command | To deliver a command to what it changes and return its outcome, as a command handler does, and as a service does with a dispatch, by handing the dispatch to its repository, which changes the aggregate of its identity by its command in one step. |
+| Domain | The part of the world a model describes, the layer that contains that model and nothing else, and the module of the domain event and the domain service. |
 | Domain Driven Design | The design of software around the model of its domain, and this crate of its building blocks, which every crate names in the paths of its markers and its ports. |
 | Domain Event | An event of the domain layer, a fact of the domain that happened. |
 | Domain Layer | The layer of the domain, its model, the rules of its business and its ports. |
@@ -70,11 +70,11 @@
 | Negation | A specification that accepts what its inner specification rejects and rejects what it accepts, which `!` yields. |
 | Next Specification | The specification `&` or `\|` joins to a conjunction, a disjunction or a negation, the right specification of what it yields. |
 | Outcome | What a command yields beside its changed aggregate, and what a command handler or an event handler yields to its caller. |
-| Outcome Presence | The response of a repository to a dispatch it changes an aggregate by, a presence that holds the outcome of the command of the dispatch, or an absence where the repository keeps no aggregate under the identity of the dispatch. |
+| Outcome Presence | The response of a repository to a dispatch it changes an aggregate by, a presence that contains the outcome of the command of the dispatch, or an absence where the repository keeps no aggregate under the identity of the dispatch. |
 | Output | What a query handler resolves a query into, the associated type of the query. |
 | Policy | A rule of the domain that computes a reaction to an event. |
 | Port | A trait through which the domain reaches the world or the world drives the application. |
-| Presence | The aggregate presence of an identity the repository keeps an aggregate under, which holds that aggregate, and the outcome presence of a dispatch to such an identity, which holds the outcome of its command. |
+| Presence | The aggregate presence of an identity the repository keeps an aggregate under, which contains that aggregate, and the outcome presence of a dispatch to such an identity, which contains the outcome of its command. |
 | Presentation | The layer a person or a program reaches, and a type of that layer that names the model it presents. |
 | Presentation Layer | The layer a person or a program reaches. |
 | Product | What a factory creates. |
@@ -83,7 +83,7 @@
 | Query | A request for data that changes nothing. |
 | Query Handler | A handler that resolves one kind of query into a future of its output. |
 | Reaction | What a policy computes from an event. |
-| Read Aggregate | To fetch the aggregate presence of an identity from a repository, a presence that holds its aggregate where the repository keeps one, and an absence where it keeps none. |
+| Read Aggregate | To fetch the aggregate presence of an identity from a repository, a presence that contains its aggregate where the repository keeps one, and an absence where it keeps none. |
 | Read Aggregates | To fetch the aggregates of the identities a caller hands a repository at once, in the order of the identities, leaving out every identity the repository keeps nothing under. |
 | Read Model | A model shaped for reading, computed from the state or the events of the domain. |
 | Receive Event | To react to an event and yield the outcome, as an event handler does. |

@@ -1,5 +1,5 @@
 use crate::gate::Errors;
-use crate::gate::token::TokenReport;
+use crate::gate::token::{TokenReport, TokenScope};
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use stack_domain_driven_design_core::query::Query;
 use std::path::PathBuf;
@@ -7,6 +7,7 @@ use std::path::PathBuf;
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct TokenSelection {
     paths: Vec<PathBuf>,
+    token_scope: TokenScope,
 }
 
 impl Layer for TokenSelection {
@@ -21,10 +22,14 @@ impl TokenSelection {
     pub fn paths(&self) -> &[PathBuf] {
         &self.paths
     }
+
+    pub fn token_scope(&self) -> TokenScope {
+        self.token_scope
+    }
 }
 
-impl From<Vec<PathBuf>> for TokenSelection {
-    fn from(paths: Vec<PathBuf>) -> Self {
-        Self { paths }
+impl From<(Vec<PathBuf>, TokenScope)> for TokenSelection {
+    fn from((paths, token_scope): (Vec<PathBuf>, TokenScope)) -> Self {
+        Self { paths, token_scope }
     }
 }

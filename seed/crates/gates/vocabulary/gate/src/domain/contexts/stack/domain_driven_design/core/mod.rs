@@ -23,7 +23,7 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Domain"];
-            let definition = "The part of the world a model describes, the layer that holds that model and nothing else, and the module of the domain event and the domain service.";
+            let definition = "The part of the world a model describes, the layer that contains that model and nothing else, and the module of the domain event and the domain service.";
             TermText::new(spelling, definition)
         },
         {
@@ -143,7 +143,7 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Bounded", "Context"];
-            let definition = "The boundary within which one model and its language hold.";
+            let definition = "The boundary within which one model and its language apply.";
             TermText::new(spelling, definition)
         },
         {
@@ -338,12 +338,12 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Presence"];
-            let definition = "The aggregate presence of an identity the repository keeps an aggregate under, which holds that aggregate, and the outcome presence of a dispatch to such an identity, which holds the outcome of its command.";
+            let definition = "The aggregate presence of an identity the repository keeps an aggregate under, which contains that aggregate, and the outcome presence of a dispatch to such an identity, which contains the outcome of its command.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Read", "Aggregate"];
-            let definition = "To fetch the aggregate presence of an identity from a repository, a presence that holds its aggregate where the repository keeps one, and an absence where it keeps none.";
+            let definition = "To fetch the aggregate presence of an identity from a repository, a presence that contains its aggregate where the repository keeps one, and an absence where it keeps none.";
             TermText::new(spelling, definition)
         },
         {
@@ -373,7 +373,7 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Outcome", "Presence"];
-            let definition = "The response of a repository to a dispatch it changes an aggregate by, a presence that holds the outcome of the command of the dispatch, or an absence where the repository keeps no aggregate under the identity of the dispatch.";
+            let definition = "The response of a repository to a dispatch it changes an aggregate by, a presence that contains the outcome of the command of the dispatch, or an absence where the repository keeps no aggregate under the identity of the dispatch.";
             TermText::new(spelling, definition)
         },
         {
@@ -383,7 +383,7 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Delete", "Aggregate"];
-            let definition = "To remove the aggregate of an identity from a repository, which responds with the aggregate presence the identity had, a presence that holds the aggregate it removed, or an absence where it kept none.";
+            let definition = "To remove the aggregate of an identity from a repository, which responds with the aggregate presence the identity had, a presence that contains the aggregate it removed, or an absence where it kept none.";
             TermText::new(spelling, definition)
         },
         {
@@ -448,7 +448,7 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Dispatch", "Command"];
-            let definition = "To carry a command to what it changes and return its outcome, as a command handler does, and as a service does with a dispatch, by handing the dispatch to its repository, which changes the aggregate of its identity by its command in one step.";
+            let definition = "To deliver a command to what it changes and return its outcome, as a command handler does, and as a service does with a dispatch, by handing the dispatch to its repository, which changes the aggregate of its identity by its command in one step.";
             TermText::new(spelling, definition)
         },
         {
@@ -473,7 +473,7 @@ impl StackDomainDrivenDesignCoreContext {
         },
         {
             let spelling: &[&str] = &["Commit", "Changes"];
-            let definition = "To make every change of a work unit hold at once.";
+            let definition = "To make every change of a work unit take effect at once.";
             TermText::new(spelling, definition)
         },
         {
@@ -587,7 +587,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_domain_driven_design_context_is_a_term() {
+    fn every_definition_in_the_stack_domain_driven_design_core_context_is_a_term() {
         let stack_domain_driven_design_context = StackDomainDrivenDesignCoreContext;
 
         let context = Context::try_from(stack_domain_driven_design_context);

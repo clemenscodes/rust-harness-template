@@ -118,7 +118,7 @@ pub(crate) mod tests {
 
         pub(crate) const TERM_TEXTS: &[TermText] = &[{
             let spelling: &[&str] = &["Treasure", "Chest"];
-            let definition = "A chest that holds a treasure.";
+            let definition = "A chest that contains a treasure.";
             TermText::new(spelling, definition)
         }];
 
@@ -143,7 +143,13 @@ pub(crate) mod tests {
             let test_code = Code::default();
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn declaration_source_factory(declaration_texts: &[&str]) -> Source {
@@ -154,7 +160,13 @@ pub(crate) mod tests {
             let test_code = Code::default();
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn test_identifier_source_factory(identifier_texts: &[&str]) -> Source {
@@ -165,7 +177,13 @@ pub(crate) mod tests {
             let test_code = Code::from((identifiers, declarations));
             let defects = Defects::default();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn token_source_factory() -> Source {
@@ -175,10 +193,16 @@ pub(crate) mod tests {
             let text = String::from("Treasure");
             let code_token = CodeToken::Declaration { line, column, text };
             let code_token_list = [code_token];
-            let production_tokens = code_token_list.into_iter().collect();
+            let production_tokens: CodeTokens = code_token_list.into_iter().collect();
             let test_code = Code::default();
             let defects = Defects::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
 
         pub(crate) fn comment_source_factory(identifier_texts: &[&str]) -> Source {
@@ -193,12 +217,18 @@ pub(crate) mod tests {
             let defect_list = [comment];
             let defects = defect_list.into_iter().collect();
             let production_tokens = CodeTokens::default();
-            Source::from((production_code, production_tokens, test_code, defects))
+            Source::from((
+                production_code,
+                production_tokens.clone(),
+                production_tokens,
+                test_code,
+                defects,
+            ))
         }
     }
 
     #[test]
-    fn a_language_of_term_texts_admits_the_identifiers_its_terms_spell() {
+    fn a_language_from_term_texts_admits_the_identifiers_its_terms_spell() {
         let term_texts = fixture::TERM_TEXTS;
         let identifier_texts: &[&str] = &["treasure_chest", "TreasureChests", "anchor"];
         let language = Language::try_from(term_texts).unwrap();
@@ -217,7 +247,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_language_of_term_texts_yields_the_terms_of_every_text() {
+    fn a_language_from_term_texts_yields_the_terms_in_every_text() {
         const TERM_TEXTS: &[TermText] = &[
             {
                 let spelling: &[&str] = &["Treasure"];
@@ -226,7 +256,7 @@ pub(crate) mod tests {
             },
             {
                 let spelling: &[&str] = &["Chest"];
-                let definition = "A box that holds a treasure.";
+                let definition = "A box that contains a treasure.";
                 TermText::new(spelling, definition)
             },
         ];
@@ -241,7 +271,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_language_of_a_term_text_that_is_no_word_is_an_error() {
+    fn a_language_from_a_term_text_that_is_no_word_is_an_error() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &["not a word"];
             let definition = "A definition.";
@@ -272,7 +302,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_language_of_names_admits_exactly_those_names() {
+    fn a_language_from_names_admits_exactly_those_names() {
         let name_texts: &[&str] = &["treasure_chest", "anchor"];
         let identifier_texts: &[&str] = &["treasure_chest", "TreasureChests", "anchor"];
         let language = Language::try_from(name_texts).unwrap();
@@ -291,7 +321,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_language_of_names_holds_no_term() {
+    fn a_language_from_names_contains_no_term() {
         let name_texts: &[&str] = &["anchor"];
 
         let language = Language::try_from(name_texts).unwrap();
@@ -303,7 +333,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_language_of_a_text_that_is_no_name_is_an_error() {
+    fn a_language_from_a_text_that_is_no_name_is_an_error() {
         let name_texts: &[&str] = &["_"];
 
         let language = Language::try_from(name_texts);
@@ -339,7 +369,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn two_joined_languages_yield_the_terms_of_both() {
+    fn two_joined_languages_yield_the_terms_from_both() {
         let term_texts = fixture::TERM_TEXTS;
         let name_texts: &[&str] = &["anchor"];
         let term_language = Language::try_from(term_texts).unwrap();

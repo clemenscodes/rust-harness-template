@@ -14,7 +14,7 @@ impl<Report, ErrorStream> Layer for TokenReport<Report, ErrorStream> {
 }
 
 impl<Report: Write, ErrorStream: Write> TokenReport<Report, ErrorStream> {
-    pub(crate) fn try_report_production_tokens(
+    pub(crate) fn try_report_tokens(
         self,
         token_outcome: Result<GateTokenReport, Errors>,
     ) -> io::Result<Outcome> {
@@ -73,7 +73,7 @@ mod tests {
         let errors: &mut [u8] = &mut writer_bytes;
         let token_report = TokenReport::from((report, errors));
 
-        let outcome = token_report.try_report_production_tokens(token_outcome);
+        let outcome = token_report.try_report_tokens(token_outcome);
 
         let error_text = outcome.unwrap_err().to_string();
         let expectation = "failed to write whole buffer";
@@ -88,7 +88,7 @@ mod tests {
         let errors = BufWriter::new(&mut writer_bytes[..]);
         let token_report = TokenReport::from((report, errors));
 
-        let outcome = token_report.try_report_production_tokens(token_outcome);
+        let outcome = token_report.try_report_tokens(token_outcome);
 
         let error_text = outcome.unwrap_err().to_string();
         let expectation = "failed to write the buffered data";

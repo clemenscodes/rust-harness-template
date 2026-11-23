@@ -32,7 +32,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn two_foreign_names_of_the_same_text_are_the_same_foreign_name() {
+    fn two_foreign_names_with_the_same_text_are_the_same_foreign_name() {
         let foreign_name_text = "clap";
         let foreign_name_text_copy = "clap";
         let foreign_name = ForeignName::from(foreign_name_text);

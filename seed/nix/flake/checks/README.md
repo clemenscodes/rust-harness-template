@@ -4,16 +4,16 @@ The checks of the flake, one attribute for every gate that a copy of the tree ca
 
 `nextest` runs pure unit tests, which start no program and touch no infrastructure. A crate whose
 tests reach a browser, an X server, a compositor, a GPU driver, a sound server or the input devices
-holds end-to-end tests: its attribute `check` names `endToEnd = true`, and its checks run them
+has end-to-end tests: its attribute `check` names `endToEnd = true`, and its checks run them
 through `cargo test` under the runner of its target, the `wasm-bindgen-test-runner` in one headless
 Chromium for a crate of the browser, and `nix/flake/packages/test_processes` for a native crate, one
 process for every test, each bounded. The `default-filter` of `.config/nextest.toml` leaves out every
 such crate in every profile, so `cargo nextest run` on a machine never reaches them, and the gate
-`test` refuses a crate that names `endToEnd = true` and stands outside that filter.
+`test` refuses a crate that names `endToEnd = true` and is outside that filter.
 
 Every crate of the flake gets its check `<crate>`, which builds and tests it, and its check
 `coverage-<crate>`; every crate that has a context under `crates/gates/vocabulary/gate/src/domain/contexts`
-gets its check `vocabulary-<crate>`. Beside them stand the gates of the whole tree: `format`,
+gets its check `vocabulary-<crate>`. Beside them are the gates of the whole tree: `format`,
 `statix`, `deadnix`, `comment`, `unsafe-code`, `ubiquitous-language`, `participle`, `sibling`, `verb`,
 `unused-term`, `rustfmt`, `word`, `signature`, `interface`, `test`, `layer`, `adapter`,
 `dependencies`, `crate-name`, `pipeline`, `outputs`, `book`, `shell` and `license`. Each check reads

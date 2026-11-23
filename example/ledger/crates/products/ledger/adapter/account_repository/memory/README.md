@@ -8,7 +8,7 @@ request on to that repository by the name of the account.
 
 `AccountRepository::try_from(())` starts the actor and is an error outside a runtime of tokio.
 
-It belongs to the infrastructure and carries the tags `ledger` and `infrastructure`. Its tests run
+It belongs to the infrastructure and has the tags `ledger` and `infrastructure`. Its tests run
 on a runtime of tokio of one thread, run by
 `cargo nextest run --profile debug -p products_ledger_adapter_account_repository_memory`.
 

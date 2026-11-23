@@ -170,7 +170,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_span_before_the_test_module_lies_in_production() {
+    fn a_span_before_the_test_module_belongs_to_production() {
         let test_boundary = fixture::test_boundary_factory();
         let start_line: usize = 1;
         let span = fixture::span_factory(start_line);
@@ -182,7 +182,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_span_on_the_line_of_the_test_attribute_lies_in_the_test_module() {
+    fn a_span_on_the_line_with_the_test_attribute_belongs_to_the_test_module() {
         let test_boundary = fixture::test_boundary_factory();
         let start_line: usize = 2;
         let span = fixture::span_factory(start_line);
@@ -194,7 +194,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_span_on_the_line_that_closes_the_test_module_lies_in_the_test_module() {
+    fn a_span_on_the_line_that_closes_the_test_module_belongs_to_the_test_module() {
         let test_boundary = fixture::test_boundary_factory();
         let start_line: usize = 5;
         let span = fixture::span_factory(start_line);
@@ -206,7 +206,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_span_after_the_test_module_lies_in_production() {
+    fn a_span_after_the_test_module_belongs_to_production() {
         let test_boundary = fixture::test_boundary_factory();
         let start_line: usize = 6;
         let span = fixture::span_factory(start_line);
@@ -218,7 +218,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_span_of_another_source_lies_in_production() {
+    fn a_span_in_another_source_belongs_to_production() {
         let test_boundary = fixture::test_boundary_factory();
         let start_line: usize = 3;
         let span = fixture::main_path_span_factory(start_line);

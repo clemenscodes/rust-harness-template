@@ -90,7 +90,7 @@ mod tests {
     use crate::manifest::entries::tests::fixture as entry_fixture;
 
     #[test]
-    fn a_manifest_of_a_directory_leads_its_entries_into_that_directory() {
+    fn a_manifest_in_a_directory_leads_its_entries_into_that_directory() {
         let crate_path_text = "crates/ship";
         let directory_text = "/workspace";
         let package_identifier_text = "ship";

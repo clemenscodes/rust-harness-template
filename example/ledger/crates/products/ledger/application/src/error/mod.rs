@@ -35,7 +35,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_error_of_the_repository_reads_as_that_error() {
+    fn a_repository_error_reads_as_that_error() {
         let error: Error<String> = Error::Repository {
             error: String::from("the channel is closed"),
         };

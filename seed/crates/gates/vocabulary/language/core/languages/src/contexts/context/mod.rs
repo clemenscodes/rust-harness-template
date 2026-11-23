@@ -175,7 +175,7 @@ mod tests {
     }
 
     #[test]
-    fn the_root_of_a_context_named_by_its_directory_alone_is_crates() {
+    fn the_root_for_a_context_named_by_its_directory_alone_is_crates() {
         let language = Language::default();
         let directory_name = "harbor";
         let context = Context::from((directory_name, language));
@@ -189,7 +189,7 @@ mod tests {
     }
 
     #[test]
-    fn a_context_names_the_foreign_language_of_its_directory_and_every_foreign_name_it_is_given() {
+    fn a_context_names_the_foreign_language_for_its_directory_and_every_foreign_name_it_receives() {
         let directory_name = "harbor";
         let term_texts = fixture::TERM_TEXTS;
         let parser_text = "clap";
@@ -214,7 +214,7 @@ mod tests {
     }
 
     #[test]
-    fn a_context_of_term_texts_holds_the_terms_of_those_texts() {
+    fn a_context_from_term_texts_contains_the_terms_in_those_texts() {
         let directory_name = "harbor";
         let term_texts = fixture::TERM_TEXTS;
         let foreign_names = Vec::new();
@@ -229,7 +229,7 @@ mod tests {
     }
 
     #[test]
-    fn a_context_of_a_term_text_that_is_no_term_is_an_error() {
+    fn a_context_from_a_term_text_that_is_no_term_is_an_error() {
         const TERM_TEXT: TermText = {
             let spelling: &[&str] = &[];
             let definition = "A thing.";
@@ -256,7 +256,7 @@ mod tests {
     }
 
     #[test]
-    fn a_term_no_source_of_its_context_spells_is_unused() {
+    fn a_term_no_source_in_its_context_spells_is_unused() {
         let directory_name = "harbor";
         let term_texts = fixture::TERM_TEXTS;
         let foreign_names = Vec::new();
@@ -275,7 +275,7 @@ mod tests {
     }
 
     #[test]
-    fn the_terms_of_a_context_no_source_lies_in_are_not_judged() {
+    fn the_terms_for_a_context_that_contains_no_source_are_not_judged() {
         let directory_name = "harbor";
         let term_texts = fixture::TERM_TEXTS;
         let foreign_names = Vec::new();
@@ -290,7 +290,7 @@ mod tests {
     }
 
     #[test]
-    fn a_context_of_a_root_and_a_directory_name_lies_in_that_root() {
+    fn a_context_from_a_root_and_a_directory_name_is_inside_that_root() {
         let root_text = "products";
         let root = Path::new(root_text);
         let directory_name = "harbor";

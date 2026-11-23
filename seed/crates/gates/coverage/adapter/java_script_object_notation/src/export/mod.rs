@@ -72,7 +72,7 @@ mod tests {
     }
 
     #[test]
-    fn the_regions_of_every_data_are_the_regions_of_the_export() {
+    fn the_export_yields_the_regions_from_every_data() {
         let text = r#"{"data": [
             {"files": [{"filename": "crates/harbor/src/lib.rs"}], "functions": [{"filenames": ["crates/harbor/src/lib.rs"], "regions": [[3, 1, 3, 2, 7, 0, 0, 0]]}]},
             {"files": [{"filename": "crates/harbor/src/main.rs"}], "functions": [{"filenames": ["crates/harbor/src/main.rs"], "regions": [[5, 1, 5, 2, 0, 0, 0, 0]]}]}

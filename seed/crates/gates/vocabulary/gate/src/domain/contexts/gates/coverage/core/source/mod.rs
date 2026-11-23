@@ -18,7 +18,7 @@ impl GatesCoverageCoreSourceContext {
     const TERM_TEXTS: &'static [TermText] = &[
         {
             let spelling: &[&str] = &["Gates", "Coverage", "Core", "Source"];
-            let definition = "The crate gates_coverage_core_source, the crate of the domain of the coverage that holds the source, a path with its text, and the port of the reader.";
+            let definition = "The crate gates_coverage_core_source, the crate of the domain of the coverage that contains the source, a path with its text, and the port of the reader.";
             TermText::new(spelling, definition)
         },
         {
@@ -28,7 +28,7 @@ impl GatesCoverageCoreSourceContext {
         },
         {
             let spelling: &[&str] = &["Path"];
-            let definition = "The path of a file or a directory: of a source or of a file of an export, as llvm-cov names it, of the source a test boundary lies in, of a report, a profile, a profile directory, a tool, a manifest or an executable; and the path of an attribute as syn parses it, cfg for the test attribute.";
+            let definition = "The path of a file or a directory: of a source or of a file of an export, as llvm-cov names it, of the source that contains a test boundary, of a report, a profile, a profile directory, a tool, a manifest or an executable; and the path of an attribute as syn parses it, cfg for the test attribute.";
             TermText::new(spelling, definition)
         },
         {
@@ -38,7 +38,7 @@ impl GatesCoverageCoreSourceContext {
         },
         {
             let spelling: &[&str] = &["Source"];
-            let definition = "A file of Rust whose spans a report holds: its path and its text, as the reader reads it and the parser parses it, and the error of the gate for a source that cannot be read, which names its path and the cause.";
+            let definition = "A file of Rust whose spans a report contains: its path and its text, as the reader reads it and the parser parses it, and the error of the gate for a source that cannot be read, which names its path and the cause.";
             TermText::new(spelling, definition)
         },
         {
@@ -82,7 +82,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_core_source_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_core_source_context_is_a_term() {
         let gates_coverage_core_source_context = GatesCoverageCoreSourceContext;
 
         let context = Context::try_from(gates_coverage_core_source_context);

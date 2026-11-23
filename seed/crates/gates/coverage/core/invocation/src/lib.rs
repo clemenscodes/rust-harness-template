@@ -102,7 +102,7 @@ mod tests {
     }
 
     #[test]
-    fn the_words_of_a_command_are_its_program_and_its_arguments_with_the_variable() {
+    fn a_command_splits_into_its_program_and_its_arguments_with_the_variable() {
         let program = OsString::from("cargo");
         let first_argument = OsString::from("nextest");
         let last_argument = OsString::from("run");

@@ -41,7 +41,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_file_index_locates_the_filename_at_its_index() {
+    fn a_file_index_locates_its_filename() {
         let text = r#"["crates/harbor/src/lib.rs", "crates/lighthouse/src/lib.rs"]"#;
         let filenames: Filenames = serde_json::from_str(text).unwrap();
         let file_index: usize = 1;

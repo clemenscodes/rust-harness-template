@@ -1141,7 +1141,7 @@
             "must_not_suspend": {
               "$ref": "#/definitions/Lint",
               "title": "Must Not Suspend",
-              "description": "The `must_not_suspend` lint guards against values that shouldn’t be held across suspend points (`.await`)",
+              "description": "The `must_not_suspend` lint guards against values that shouldn’t live across suspend points (`.await`)",
               "default": "allow"
             },
             "mutable_transmutes": {
@@ -2141,24 +2141,6 @@
               "title": "Async Yields Async",
               "description": "Checks for async blocks that yield values of types that can themselves be awaited.",
               "default": "deny"
-            },
-            "await_holding_invalid_type": {
-              "$ref": "#/definitions/Lint",
-              "title": "Await Holding Invalid Type",
-              "description": "Allows users to configure types which should not be held across await suspension points.",
-              "default": "warn"
-            },
-            "await_holding_lock": {
-              "$ref": "#/definitions/Lint",
-              "title": "Await Holding Lock",
-              "description": "Checks for calls to `await` while holding a non-async-aware `MutexGuard`.",
-              "default": "warn"
-            },
-            "await_holding_refcell_ref": {
-              "$ref": "#/definitions/Lint",
-              "title": "Await Holding Refcell Ref",
-              "description": "Checks for calls to `await` while holding a `RefCell`, `Ref`, or `RefMut`.",
-              "default": "warn"
             },
             "bad_bit_mask": {
               "$ref": "#/definitions/Lint",
@@ -5210,7 +5192,7 @@
             "possible_missing_comma": {
               "$ref": "#/definitions/Lint",
               "title": "Possible Missing Comma",
-              "description": "Checks for possible missing comma in an array. It lints if an array element is a binary operator expression and it lies on two lines.",
+              "description": "Checks for possible missing comma in an array. It lints if an array element is a binary operator expression and it spans two lines.",
               "default": "deny"
             },
             "possible_missing_else": {

@@ -6,7 +6,7 @@
 | Compose Profile Variable | To compose the profile variable that names a profile in the profile directory for every process and binary. |
 | Create Profile Directory | To create the profile directory of the process under the profile root, empty, replacing one an earlier process of the same number left. |
 | Data | The files and the functions of one binary of an export, whose regions count only in the files it keeps. |
-| Gates Coverage Core Profile Directory | The crate gates_coverage_core_profile_directory, the crate of the domain of the coverage that holds the profile directory and the port of the profile store. |
+| Gates Coverage Core Profile Directory | The crate gates_coverage_core_profile_directory, the crate of the domain of the coverage that contains the profile directory and the port of the profile store. |
 | List Profiles | To list the profiles of a profile directory in their order. |
 | Profile | A raw profile that an instrumented test writes, with the counts of the regions it reached. |
 | Profile Data | The profiles of a measurement merged into one file. |

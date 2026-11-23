@@ -246,7 +246,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn a_source_that_writes_unknown_words_names_the_path_the_line_and_the_column_of_each() {
+    fn a_source_that_writes_unknown_words_names_the_path_the_line_and_the_column_for_each() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let language = Language::default();
@@ -270,7 +270,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn a_source_with_defects_names_the_path_the_line_and_the_column_of_each() {
+    fn a_source_with_defects_names_the_path_the_line_and_the_column_for_each() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let unknown_vocabulary = UnknownVocabulary::default();
@@ -294,7 +294,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn the_source_of_a_file_error_is_the_error_of_the_file() {
+    fn a_file_error_has_the_error_from_the_file_as_its_source() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let file_error_text = "torn";
@@ -314,7 +314,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn the_source_of_a_manifest_error_is_the_error_of_the_decoder() {
+    fn a_manifest_error_has_the_decoder_error_as_its_source() {
         let path_text = "crates/harbor/Cargo.toml";
         let path = PathBuf::from(path_text);
         let manifest_error_text = "no table";
@@ -351,7 +351,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn the_source_of_a_syntax_error_is_the_error_of_the_parser() {
+    fn a_syntax_error_has_the_parser_error_as_its_source() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let syntax_error_text = "torn";
@@ -371,7 +371,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn an_error_of_the_language_has_no_source() {
+    fn a_language_error_has_no_source() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let unknown_vocabulary = UnknownVocabulary::default();
@@ -390,7 +390,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn an_error_of_unused_terms_has_no_source() {
+    fn an_error_about_unused_terms_has_no_source() {
         let path_text = "crates/harbor";
         let path = PathBuf::from(path_text);
         let unused_terms = UnusedTerms::default();
@@ -416,7 +416,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn an_error_of_a_source_absence_has_no_source() {
+    fn a_source_absence_error_has_no_source() {
         let path_text = "crates/harbor";
         let path = PathBuf::from(path_text);
         let error = Error::SourceAbsence { path };
@@ -429,7 +429,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn the_source_of_a_book_error_and_of_a_directory_error_is_the_error_of_the_writer() {
+    fn a_book_error_and_a_directory_error_have_the_writer_error_as_their_source() {
         let book_path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
         let book_path = PathBuf::from(book_path_text);
         let book_error_text = "no room";
@@ -457,7 +457,7 @@ invalid table header."#;
     }
 
     #[test]
-    fn a_vocabulary_error_reads_as_the_error_of_the_languages_and_has_it_as_its_source() {
+    fn a_vocabulary_error_reads_as_the_languages_error_and_has_it_as_its_source() {
         let path_text = "contexts/treasure";
         let path = PathBuf::from(path_text);
         let languages_error = languages::Error::Context { path };

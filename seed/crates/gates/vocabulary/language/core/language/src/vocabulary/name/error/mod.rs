@@ -53,7 +53,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_with_a_piece_that_is_no_word_is_named_with_the_error_of_the_word() {
+    fn a_text_with_a_piece_that_is_no_word_is_named_with_the_word_error() {
         let text_literal = "is empty";
         let text = String::from(text_literal);
         let word_text_literal = "is empty";
@@ -71,7 +71,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_of_no_word_has_no_source() {
+    fn a_text_without_a_word_has_no_source() {
         let text_literal = "_";
         let text = String::from(text_literal);
         let error = Error::Name { text };
@@ -84,7 +84,7 @@ mod tests {
     }
 
     #[test]
-    fn the_source_of_a_name_with_a_piece_that_is_no_word_is_the_error_of_the_word() {
+    fn a_name_with_a_piece_that_is_no_word_has_the_word_error_as_its_source() {
         let text_literal = "level_2";
         let text = String::from(text_literal);
         let word_text_literal = "2";

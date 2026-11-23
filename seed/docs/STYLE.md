@@ -2,15 +2,22 @@
 
 ## The first rule
 
-**Every identifier says WHAT it is, never HOW it came to be.** This rule stands above every other
+**Every identifier says WHAT it is, never HOW it came to be.** This rule ranks above every other
 rule of this repository, by far, and it is not negotiable.
 
 Every identifier and every term of a vocabulary contains a noun, the thing it names. A participle,
-an adjective or an adverb stands only in front of the noun it qualifies and never alone, and a word
+an adjective or an adverb comes only in front of the noun it qualifies and never alone, and a word
 that only reports an act or a state names nothing. `whole`, `written` and `own` are no names, and no
 vocabulary under `crates/gates/vocabulary/gate/src/domain/contexts` ever admits a term without a
 noun. Where no noun fits, the name in the code is wrong and the code is renamed, and the word is
 never admitted.
+
+## Words that are always wrong
+
+Some words are wrong in every technical text. `nix/flake/checks/word/refused_forms.txt` lists every
+form of them, and it is the one file that spells them. No identifier, string, comment, test, document
+or commit message contains one. Every other rule of naming applies to names alone, and to every name,
+the names of tests included.
 
 ## The other rules
 
@@ -39,7 +46,7 @@ An acronym is spelled out, always, wherever it appears: `DomainDrivenDesign`,
 stays as it is.
 
 The axes of a space are the `x_axis`, the `y_axis` and the `z_axis`. A single letter is no word, so
-the letter of an axis stands only in front of `axis`.
+the letter of an axis appears only in front of `axis`.
 
 A name is what a reader receives instead of a comment, so it has to suffice on its own.
 
@@ -141,7 +148,7 @@ and the module of the struct only composes its fields.
 
 Two siblings whose names begin with the same word are two parts of one concept, and that concept is
 missing as their parent. `session_key` beside `session_request` is wrong; they are `session/key`
-and `session/request`. The same holds for crates. Where a sibling already is that concept, the
+and `session/request`. The same applies to crates. Where a sibling already is that concept, the
 others become its children. Where the shared word is no noun, the names change, never the rule. The
 gate `sibling` refuses such a pair.
 
@@ -162,7 +169,7 @@ A crate is named for its full path under `crates`, every segment joined by an un
 `crates/stack/domain_driven_design/core` is `stack_domain_driven_design_core`. Its project of moon
 has the same `id`. The gate `crate-name` refuses every other name.
 
-The root of a crate holds the directories `docs`, `assets`, `nix`, `src` and `tests` and no other,
+The root of a crate contains the directories `docs`, `assets`, `nix`, `src` and `tests` and no other,
 beside its files `Cargo.toml`, `moon.yml`, `book.toml`, `README.md` and `build.rs`.
 
 A dependency is added with `cargo add`, never by editing `Cargo.toml` by hand, and every version in
@@ -262,8 +269,8 @@ let page_size = table.page_size(region);
 let translation = table.translate(virtual_base, page_size);
 ```
 
-Where the compiler needs a type it cannot infer, the variable carries it as an annotation, and the
-call carries no turbofish: `let client: Client<Composition> = Client::from(arguments);`.
+Where the compiler needs a type it cannot infer, the variable has it as an annotation, and the
+call has no turbofish: `let client: Client<Composition> = Client::from(arguments);`.
 
 ## Variables are nouns, functions are verbs
 
@@ -314,7 +321,7 @@ trait dictates stays as the trait declares it. The gate `signature` refuses a fu
 a `Result` and is not named `try_`.
 
 A function is named for what a program does, never for what a person does. A program does not take,
-hold, find or collect. It lexes, parses, resolves, counts, strips, decodes and compares.
+find or collect. It lexes, parses, resolves, counts, strips, decodes and compares.
 
 There is no `get_` prefix and no verb on something that only yields a field. `of`, `get`, `make`,
 `build`, `run`, `do`, `handle`, `process`, `execute`, `apply` and `perform` are banned outright as
@@ -379,7 +386,7 @@ before `Error`, and its module is `error`.
 
 A `match` names every variant of an enum of this repository, and no arm is the wildcard `_`. A
 struct whose fields are all read is destructured, `let Endpoint { host, port } = endpoint;`, and `..`
-stands only where a field is deliberately left unread.
+appears only where a field is deliberately left unread.
 
 ## Nothing is kept for later
 
@@ -404,7 +411,7 @@ Deciding and doing are two functions. A decision takes what it needs as an argum
 it produced, reads no clock and no file, keeps no state between calls, and yields the same result
 every time. Doing what that decision states touches the world and decides nothing.
 
-`main.rs` parses the command line, delegates, reports and sets the status. It only wires: it holds no
+`main.rs` parses the command line, delegates, reports and sets the status. It only wires: it contains no
 `impl`, no function besides `main`, no type of its own and no decision. The gate `test` refuses a
 `match` or an `if` in a `main.rs`.
 
@@ -429,21 +436,21 @@ end-to-end tests.
 
 ## State and threads
 
-The domain holds no state of its own between two calls. Where state is unavoidable, it is held by
-an adapter behind a port, and the domain computes the next state from the current one.
+The domain keeps no state of its own between two calls. Where state is unavoidable, an adapter
+keeps it behind a port, and the domain computes the next state from the current one.
 
 Every type of the domain is `Send` and `Sync`. `Rc` and `thread_local!` are absent from it. A port a
 service awaits returns a future that is `Send`. Shared state is owned by exactly one adapter and
-reached through messages or a database, never through a lock a caller holds.
+reached through messages or a database, never through a lock a caller acquires.
 
 **An adapter that owns state is an actor.** The actor is a task that owns the state and the
-receiving end of a channel. The handle holds the sending end, implements the port, and is cloned
-freely. The handle starts the task where it is constructed. A request that needs a response carries
+receiving end of a channel. The handle owns the sending end, implements the port, and is cloned
+freely. The handle starts the task where it is constructed. A request that needs a response contains
 the sending end of a `oneshot` channel.
 
 Every channel between actors is bounded. No cycle of bounded channels connects actors; where two
 need each other, the path back is a `oneshot` or a `try_send`. The task ends when the last handle is
-dropped. A handle that can outlive the owner of the actor holds a weak sender. A send that fails is
+dropped. A handle that can outlive the owner of the actor keeps a weak sender. A send that fails is
 information like every other error.
 
 ## The implementation is never visible from outside
@@ -460,7 +467,7 @@ begins with it.
 **A function aims at 25 lines** of body. It is a direction and no limit; a longer function has a
 reason, and the review asks for it. Test functions are free.
 
-**A module holds up to 500 lines** before its test module. A longer module likely holds a concept of
+**A module has up to 500 lines** before its test module. A longer module likely contains a concept of
 its own that moves into a module beneath it.
 
 **A parameter a function only passes on is forbidden.** The sequence belongs to whoever already has
@@ -481,17 +488,17 @@ Tests come first. A behavior is expressed as a failing test, the test is made to
 that resulted is what stays.
 
 A test lives inline in the file of the thing it proves, in a `#[cfg(test)] mod tests` at the bottom,
-and nowhere else. The directory `tests` of a crate holds only `tests/assets`, the data its tests
+and nowhere else. The directory `tests` of a crate contains only `tests/assets`, the data its tests
 read, such as fixtures under `tests/assets/fixtures`.
 
 A unit test starts no program and touches no infrastructure. A test that does is an end-to-end test
 under its own runner.
 
-A test module may use `use super::*;`. Every function of a test module that is no test stands in a
-submodule: `fixture` holds the factories, named for what they build, such as `account_factory`, and
+A test module may use `use super::*;`. Every function of a test module that is no test is in a
+submodule: `fixture` contains the factories, named for what they build, such as `account_factory`, and
 `helper` whatever else only tests need. A test calls them by their path.
 
-A string a test writes out that holds a quote or a line break is a raw string, `r#"..."#`.
+A string a test writes out that contains a quote or a line break is a raw string, `r#"..."#`.
 
 A name in a test is made of terms that production code spells somewhere in the tree. The gate of the
 vocabulary judges the names of a test against the terms of its crate, and the gate `unused-term`
@@ -568,7 +575,7 @@ No `#[allow(...)]` and no `#![allow(...)]` anywhere, for any lint. A lint that f
 pointing out that the code is wrong, so the code changes.
 
 The workspace forbids `unsafe_code` in every crate. Where the owner admits `unsafe` for one crate,
-its manifest names lints of its own, its `unsafe` stands in one module that wraps every unsafe call
+its manifest names lints of its own, its `unsafe` is in one module that wraps every unsafe call
 in a safe function, no raw handle leaves that module, and the conditions that make each call sound
 are written in its book. The gate `unsafe-code` refuses `unsafe` anywhere else.
 
@@ -592,7 +599,7 @@ satisfied, stop and ask.
 
 ### Shell
 
-- A variable is a noun for what it holds, and a function is a verb with its noun.
+- A variable is a noun for what it contains, and a function is a verb with its noun.
 - Control flow is `if`. `&&` and `||` are never used for control flow.
 - An error is never destroyed. No `2>/dev/null`, no `|| true`, no status left unchecked.
 - An option is written in its long form where the program has one, `--recursive`, not `-r`.

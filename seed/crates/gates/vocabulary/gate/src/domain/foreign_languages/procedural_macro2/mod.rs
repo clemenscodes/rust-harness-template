@@ -61,7 +61,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_name_of_the_procedural_macro2_is_a_name() {
+    fn every_name_in_the_procedural_macro2_is_a_name() {
         let procedural_macro2 = ProceduralMacro2;
 
         let foreign_language = ForeignLanguage::try_from(procedural_macro2);

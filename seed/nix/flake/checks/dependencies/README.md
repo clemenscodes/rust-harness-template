@@ -8,5 +8,5 @@ dependency with the scope `development`.
 
 `dependsOn` is the only place a crate declares what it depends on. moon reads the graph of the
 projects from it, so the constraints of `.moon/workspace.yml` judge every edge, and the task
-`sources` of `.moon/tasks/crate.yml` carries the hash of every crate a crate reaches, directly or
+`sources` of `.moon/tasks/crate.yml` has the hash of every crate a crate reaches, directly or
 through others, into the hash of its gates.

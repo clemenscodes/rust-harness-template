@@ -67,7 +67,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_definition_of_the_gates_coverage_command_line_context_is_a_term() {
+    fn every_definition_in_the_gates_coverage_command_line_context_is_a_term() {
         let gates_coverage_command_line_context = GatesCoverageCommandLineContext;
 
         let context = Context::try_from(gates_coverage_command_line_context);

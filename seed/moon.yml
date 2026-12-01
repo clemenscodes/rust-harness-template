@@ -210,6 +210,7 @@ tasks:
       - '/.github/**/*'
       - '/.gitignore'
       - '/.moon/**/*'
+      - '!/.moon/cache/**'
       - '/.taplo/**/*'
       - '/.taplo.toml'
       - '/.vscode/**/*'

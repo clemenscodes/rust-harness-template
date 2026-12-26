@@ -497,6 +497,17 @@ A test module may use `use super::*;`. Every function of a test module that is n
 submodule: `fixture` contains the factories, named for what they build, such as `account_factory`, and
 `helper` whatever else only tests need. A test calls them by their path.
 
+A fixture or a helper lives in the `tests` of the module whose concept it builds, exactly as an error
+lives with its concept. Another module that needs it imports it from its owner, and the `tests` of
+the owner is then `pub(crate)`:
+
+```rust
+use crate::identifier::tests::fixture::Identity;
+```
+
+No module reaches the `tests` of the crate root, which would collect the fixtures of every concept in
+one flat module. The gate `test` refuses it.
+
 A string a test writes out that contains a quote or a line break is a raw string, `r#"..."#`.
 
 A name in a test is made of terms that production code spells somewhere in the tree. The gate

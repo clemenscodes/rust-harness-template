@@ -49,6 +49,7 @@ in `rust-harness-gates`, for every project at once, and never circumvented here.
 
 ```toml
 nouns = ["posting"]
+texts = ["foo"]
 
 [admissions]
 unsafe-code = ["crates/memory/adapter/mapping"]
@@ -57,8 +58,8 @@ unsafe-code = ["crates/memory/adapter/mapping"]
 wgpu = ["Device", "create_buffer"]
 ```
 
-`nouns` lists nouns in -ing and -ed, `admissions` the paths a gate does not judge, and `languages`
-the names of a foreign crate its code uses.
+`nouns` lists nouns in -ing and -ed, `texts` more words no text may contain, `admissions` the paths a
+gate does not judge, and `languages` the names of a foreign crate its code uses.
 
 A gate of Nix is a check of the flake, so `nix flake check` runs the same gates.
 
@@ -172,7 +173,7 @@ depend on `domain_driven_design_adapter_repository_memory`.
 | `error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored |
 | `signature` | an `as` cast outside `From` or `TryFrom`, a function that returns a `Result` and is not named `try_`, a numeric literal with a suffix or underscores, lower-case hexadecimal |
 | `interface` | a glob import, a `pub use` past its own child, a `pub use` of another crate's item, a second publication of what a child published |
-| `test` | a source that starts a program or names a library behind infrastructure in a crate that is not end-to-end, a test attribute anywhere but in front of the test module at the bottom, a file under `tests` outside `tests/assets`, a decision inside a `src/main.rs` |
+| `test` | a source that starts a program or names a library behind infrastructure in a crate that is not end-to-end, a test attribute anywhere but in front of the test module at the bottom, a file under `tests` outside `tests/assets` and the suites a profile of `.config/nextest.toml` selects by `binary(~<suite>)`, a decision inside a `src/main.rs`, a module that reaches the `tests` of the crate root |
 | `layer` | a type whose `type Layer` is not the layer its path gives, a tag of moon that is not that layer, and a production dependency that points outward |
 | `adapter` | a production dependency on an adapter from a crate that is neither an adapter nor a program |
 | `dependencies` | a member of the workspace that is no crate, a crate that is no member, a crate without a `moon.yml`, a `dependsOn` that does not name exactly the path dependencies of its `Cargo.toml` with their scope |

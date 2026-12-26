@@ -6,12 +6,15 @@
   git,
   jq,
   llvmPackages_22,
+  mdbook,
   mkShellNoCC,
   moon,
   nil,
+  nixfmt,
   rust-formatter,
   rust-language-server,
   rustToolchain,
+  shellcheck,
   statix,
   test-processes,
 }:
@@ -28,9 +31,12 @@ mkShellNoCC {
     gates
     git
     llvmPackages_22.llvm
+    mdbook
     moon
     nil
+    nixfmt
     rustToolchain
+    shellcheck
     statix
   ];
 

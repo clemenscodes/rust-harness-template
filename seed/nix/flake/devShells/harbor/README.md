@@ -1,10 +1,10 @@
 # harbor
 
 The dev shell of the repository, entered with `nix develop`. It has the Rust toolchain of
-`rust-toolchain.toml`, moon, nextest, `cargo-llvm-cov` and LLVM for the coverage, and the tools of
-the gates of Nix: statix, deadnix, the formatter of the flake and jq.
+`rust-toolchain.toml`, moon, nextest, LLVM for the coverage, the formatter of the flake, jq, and
+`gates` with every tool `gates check` calls: nixfmt, statix, deadnix, shellcheck and mdbook.
 
-On every entry it installs the package `commit_gate` as the hook `commit-msg` of git, and it runs
+On every entry it installs `gates commit` as the hook `commit-msg` of git, and it runs
 `moon sync`, because `.moon/workspace.yml` turns the sync of the pipeline off: so the schemas under
 `.moon/cache/schemas` that every configuration of moon names in its `$schema` exist.
 

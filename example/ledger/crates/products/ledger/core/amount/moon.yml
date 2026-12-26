@@ -5,6 +5,3 @@ language: 'rust'
 stack: 'systems'
 layer: 'library'
 tags: ['crate', 'ledger', 'domain']
-
-dependsOn:
-  - 'stack_domain_driven_design_core'

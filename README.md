@@ -12,46 +12,38 @@ end by a fresh agent, and the defects it found folded back in.
 
 | Path | What it is |
 |---|---|
-| `seed/` | a complete repository named Harbor with no product: every gate, the dev shell, the building blocks of domain driven design, the repository in memory, the tools of the vocabulary and the coverage. `moon ci --downstream deep --include-relations` and `nix flake check` pass on it as it is |
+| `seed/` | a complete repository named Harbor with no product: the dev shell, the checks, the tasks of moon, the hooks and the binding documents. `moon ci --downstream deep --include-relations` and `nix flake check` pass on it as it is |
 | `BOOTSTRAP.md` | the playbook: rename the seed, add the first product crate by crate, prove every gate |
 | `PRINCIPLES.md` | the whole discipline on one page, for a person who wants the idea before the rules |
-| `example/ledger/` | a worked first product across all four layers, with its contexts |
+| `example/ledger/` | a worked first product across all four layers |
 | `crate_scaffold/` | the files of one new crate, with placeholders |
-| `tools/` | `write_context_modules.py` writes context modules of the vocabulary from a JSON file of terms; `prune_unused_terms.py` deletes the terms the gate reports as unused |
 
 The binding documents are `seed/CLAUDE.md` and the files directly in `seed/docs`: `STYLE.md`,
 `ARCHITECTURE.md`, `GATES.md`, `TOOLCHAIN.md`, `OUTPUTS.md`, `ROADMAP.md`.
 
+## What a project links
+
+A project contains no copy of what every project shares. Its root `Cargo.toml` links it, `Cargo.lock`
+pins the commit, and `cargo update --package <crate>` takes the newest one:
+
+| Repository | What it is |
+|---|---|
+| `rust-harness-gates` | the gates: rules and words as data, and one program that reads them. `gates/src/main.rs` calls it |
+| `ddd` | the building blocks of domain driven design as traits, and the generic repository in memory |
+
+The first build of a project fetches `rust-harness-gates` over ssh, since that repository is private,
+so a runner of the CI needs a key that reads it.
+
 ## Verified
 
-On copies in a scratch directory. The runs up to 2026-11-18 used the gate of that time, the command
-without flags over crate tasks with `runInCI: 'always'`, which the gate
-`moon ci --downstream deep --include-relations` replaced on 2026-11-21:
+On 2026-12-26, on copies in a scratch directory:
 
 | Run | Result |
 |---|---|
-| `seed/` as it is, 2026-11-17 | the gate of that time exit 0 (185 tasks), `nix flake check` exit 0 |
-| Phase 1 of `BOOTSTRAP.md`, renamed to Anchor, cold | the gate of that time exit 0 in 71 s on a warm Nix store |
-| Phase 2 with `example/ledger` | the gate of that time exit 0 (210 tasks), `nix flake check` exit 0, the program prints the balance |
-| `seed/` after the harness fixes taken back from Dusk Requiem | the gate of that time exit 0, `nix flake check` exit 0 |
-| `seed/` with `NATIVE_TEST_RUNNER` in the dev shell, on 2026-11-18, which the end-to-end crate `gates_coverage_adapter_process` reads and the shell had left out | the gate of that time exit 0 (247 tasks) on a fresh copy, without the variable in the outer environment |
-| `seed/` with the gate `word` reading every file, tests, strings, comments and documents included, the forms of `seed/nix/flake/checks/word/refused_forms.txt` refused in every text and every name, and the commit gate reading every message, on 2026-11-23 | `moon ci --downstream deep --include-relations` exit 0 (281 tasks) |
-
-The harness fixes of 2026-11-17, found in Dusk Requiem: every crate task lists its own sources as
-inputs; the coverage judge counts only regions under the crate's own `src`; a crate check without
-`inputs` gets empty defaults; and `nix run .#vocabulary` and `.#coverage` name their programs.
-
-The harness fixes of 2026-11-21, found in xbreak: moon judges a task affected by its own inputs, and
-along its `deps` only with `--downstream deep`, which follows dependents of any depth, and
-`--include-relations`, which counts a task an affected dependency marks, so the gate is
-`moon ci --downstream deep --include-relations`, every page names it with both flags, and the hook
-`.claude/hooks/moon-ci-relation-rule.sh` stops a run without them. `runInCI: 'always'` is gone,
-since it switched the affected check off instead of feeding it the relations. Every project declares
-its own inputs: a crate inherits the tasks `sources` and `documents`, the root `moon.yml` lists only
-paths of the root and depends on `#crate:sources` and `#crate:documents`, and the gate `pipeline`
-counts such a dependency as an input. The tests that create a directory in the temporary directory
-name it with the identifier of their process, since the gate runs the tests and the coverage of one
-crate side by side in two processes.
+| `seed/` as it is | `moon ci --downstream deep --include-relations` exit 0, `nix flake check` exit 0 |
+| Phase 2 of `BOOTSTRAP.md` with `example/ledger` | both exit 0, 22 tests, the program prints the balance |
+| the same with a name outside the vocabulary, a region without a test, and a crate of the domain that depends on the adapter from `ddd` | `language`, `coverage`, `layer` and `adapter` refuse it |
+| the gates against the ones they replace | the same findings, line by line, on code that breaks the rules |
 
 ## How to use it
 

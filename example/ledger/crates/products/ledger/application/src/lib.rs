@@ -5,4 +5,4 @@ pub mod repository;
 
 mod error;
 
-pub use error::Error;
+pub use error::LedgerError;

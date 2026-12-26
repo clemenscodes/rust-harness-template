@@ -8,8 +8,8 @@ rule of this repository, and it is not negotiable.
 - Every identifier and every term of a vocabulary contains a noun, the thing it names.
 - A participle, an adjective or an adverb comes only in front of the noun it qualifies, never
   alone. A word that only reports an act or a state names nothing.
-- It is strictly forbidden to enter a term without a noun into a vocabulary under
-  `crates/gates/vocabulary/gate/src/domain/contexts`, such as `Whole`, `Written` or `Own`.
+- It is strictly forbidden to enter a term without a noun into the `vocabulary.toml` of a crate, such
+  as `Whole`, `Written` or `Own`.
 - Where no noun fits, the name in the code is wrong: rename the code, and never admit the word.
 
 Before you add or change a term or an identifier, read "The first rule" and the rules of naming in
@@ -52,18 +52,14 @@ serves today is wrong, however little it is.
   20 seconds. The hook `.claude/hooks/test-time-bound-rule.sh` stops `cargo test`.
 - **`nextest` runs pure unit tests and nothing else.** A unit test starts no program and touches no
   infrastructure. A test against a browser, a display server, a GPU, a database or any real service
-  is an end-to-end test: its crate names `endToEnd = true` in its check and runs under its own
-  runner.
+  is an end-to-end test: the default filter of `.config/nextest.toml` leaves its crate out.
 - **Tests need full coverage.** A test may be as verbose as it likes; an audit reads production
   code. A fast suite beats a complete one: where full coverage would need a slow test, leave the
   gap and say so.
 - **Exactly one `moon ci --downstream deep --include-relations`, at the end, over the finished
   merged tree, and only the lead starts it.** An agent checks its own work with `cargo nextest run --profile debug -p <crate>` for the
-  crates it changed, `cargo fmt`, and, where it changed a term, the book of the vocabulary. Then it
-  runs the three gates that only read names, because they are quick:
-  `cargo run --release --locked --package gates_vocabulary_gate -- <crate source>` for every crate
-  it changed, and `nix build --no-link --print-build-logs .#checks.x86_64-linux.word` and
-  `.#checks.x86_64-linux.verb`, and nothing else, then hands over.
+  crates it changed, `cargo fmt`, and, where it changed a term, `gates book`. Then it runs
+  `gates check`, which judges the tree in about a second, and nothing else, then hands over.
 - **A fix counts only once it has lived the real path.** The real path is REAL_PATH. An agent
   writes the test that shows the defect, fixes it, runs the real program there, and proves that the
   defect is gone before it hands over. The owner is never the one who finds out that a fix does not
@@ -73,6 +69,8 @@ serves today is wrong, however little it is.
   reports to the lead after each milestone, and never resets or throws away work; it backs work up
   under `refs/backup` and finishes it. Agents are ordered by the crate graph: whoever makes a broken
   base crate compile goes first.
+- **The gates live in `rust-harness-gates`, never here.** `Cargo.lock` pins them. A gate that is wrong
+  is changed there, and `gates/setting.toml` contains only what the owner admits for this repository.
 - **Only a gate refuses.** In the code a failure is an error. The gate `word` enforces this.
 - **Every text a person reads is natural English** that sounds the way people speak.
 - **A decision of the owner remains valid.** It lives in the documents directly in `docs`, with its date.

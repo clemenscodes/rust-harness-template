@@ -2,7 +2,6 @@
 
 | Word | What it means |
 |---|---|
-| Account Presence | Whether the repository keeps the account of a name. |
 | Account Repository | The driven port that keeps the accounts of the ledger. |
 | Account Repository Type | The type of the adapter that fills the repository of the accounts. |
 | Ledger | The application service of the ledger, which posts amounts to accounts. |

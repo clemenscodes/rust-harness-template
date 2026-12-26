@@ -1,37 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-  "crates/gates/coverage/adapter/file_system",
-  "crates/gates/coverage/adapter/java_script_object_notation",
-  "crates/gates/coverage/adapter/process",
-  "crates/gates/coverage/adapter/syntax",
-  "crates/gates/coverage/application",
-  "crates/gates/coverage/command_line",
-  "crates/gates/coverage/core/compiler",
-  "crates/gates/coverage/core/gaps",
-  "crates/gates/coverage/core/invocation",
-  "crates/gates/coverage/core/mapping_presence",
-  "crates/gates/coverage/core/profile/directory",
-  "crates/gates/coverage/core/profile/tools",
-  "crates/gates/coverage/core/region",
-  "crates/gates/coverage/core/report",
-  "crates/gates/coverage/core/source",
-  "crates/gates/coverage/core/span",
-  "crates/gates/coverage/core/test/boundaries",
-  "crates/gates/coverage/core/test/build",
-  "crates/gates/vocabulary/gate",
-  "crates/gates/vocabulary/language/adapter/command_line",
-  "crates/gates/vocabulary/language/adapter/file_system",
-  "crates/gates/vocabulary/language/adapter/syntax",
-  "crates/gates/vocabulary/language/adapter/toms_obvious_minimal_language",
-  "crates/gates/vocabulary/language/application",
-  "crates/gates/vocabulary/language/core/books",
-  "crates/gates/vocabulary/language/core/dependencies",
-  "crates/gates/vocabulary/language/core/foreign_name",
-  "crates/gates/vocabulary/language/core/language",
-  "crates/gates/vocabulary/language/core/languages",
-  "crates/stack/domain_driven_design/adapter/repository/memory",
-  "crates/stack/domain_driven_design/core",
+  "gates",
 ]
 
 [workspace.package]
@@ -49,45 +19,11 @@ unsafe_code = "forbid"
 name = "harbor"
 
 [workspace.dependencies]
-gates_coverage_adapter_file_system = { path = "crates/gates/coverage/adapter/file_system" }
-gates_coverage_adapter_java_script_object_notation = { path = "crates/gates/coverage/adapter/java_script_object_notation" }
-gates_coverage_adapter_process = { path = "crates/gates/coverage/adapter/process" }
-gates_coverage_adapter_syntax = { path = "crates/gates/coverage/adapter/syntax" }
-gates_coverage_application = { path = "crates/gates/coverage/application" }
-gates_coverage_command_line = { path = "crates/gates/coverage/command_line" }
-gates_coverage_core_compiler = { path = "crates/gates/coverage/core/compiler" }
-gates_coverage_core_gaps = { path = "crates/gates/coverage/core/gaps" }
-gates_coverage_core_invocation = { path = "crates/gates/coverage/core/invocation" }
-gates_coverage_core_mapping_presence = { path = "crates/gates/coverage/core/mapping_presence" }
-gates_coverage_core_profile_directory = { path = "crates/gates/coverage/core/profile/directory" }
-gates_coverage_core_profile_tools = { path = "crates/gates/coverage/core/profile/tools" }
-gates_coverage_core_region = { path = "crates/gates/coverage/core/region" }
-gates_coverage_core_report = { path = "crates/gates/coverage/core/report" }
-gates_coverage_core_source = { path = "crates/gates/coverage/core/source" }
-gates_coverage_core_span = { path = "crates/gates/coverage/core/span" }
-gates_coverage_core_test_boundaries = { path = "crates/gates/coverage/core/test/boundaries" }
-gates_coverage_core_test_build = { path = "crates/gates/coverage/core/test/build" }
-gates_vocabulary_gate = { path = "crates/gates/vocabulary/gate" }
-gates_vocabulary_language_adapter_command_line = { path = "crates/gates/vocabulary/language/adapter/command_line" }
-gates_vocabulary_language_adapter_file_system = { path = "crates/gates/vocabulary/language/adapter/file_system" }
-gates_vocabulary_language_adapter_syntax = { path = "crates/gates/vocabulary/language/adapter/syntax" }
-gates_vocabulary_language_adapter_toms_obvious_minimal_language = { path = "crates/gates/vocabulary/language/adapter/toms_obvious_minimal_language" }
-gates_vocabulary_language_application = { path = "crates/gates/vocabulary/language/application" }
-gates_vocabulary_language_core_books = { path = "crates/gates/vocabulary/language/core/books" }
-gates_vocabulary_language_core_dependencies = { path = "crates/gates/vocabulary/language/core/dependencies" }
-gates_vocabulary_language_core_foreign_name = { path = "crates/gates/vocabulary/language/core/foreign_name" }
-gates_vocabulary_language_core_language = { path = "crates/gates/vocabulary/language/core/language" }
-gates_vocabulary_language_core_languages = { path = "crates/gates/vocabulary/language/core/languages" }
-stack_domain_driven_design_adapter_repository_memory = { path = "crates/stack/domain_driven_design/adapter/repository/memory" }
-stack_domain_driven_design_core = { path = "crates/stack/domain_driven_design/core" }
+rust_harness_gates = { git = "ssh://git@github.com/clemenscodes/rust-harness-gates" }
+stack_domain_driven_design_adapter_repository_memory = { git = "https://github.com/clemenscodes/ddd" }
+stack_domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
 clap ={ version = "=4.6.6", features = ["derive", "env", "string"] }
-proc-macro2 = { version = "=1.0.107", default-features = false, features = ["span-locations"] }
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
-syn ={ version = "=3.0.9", default-features = false, features = ["parsing", "full", "visit"] }
 tokio = { version = "=1.54.1", default-features = false, features = ["rt", "sync"] }
-toml = "=1.1.8"
-wasm-bindgen-futures = "=0.4.80"
 
 [profile.release]
 codegen-units = 1

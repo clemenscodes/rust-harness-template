@@ -31,7 +31,7 @@ release with one patch that adds the option `assignment_rhs_break`. `rustfmt.tom
 line of its token and breaks only inside itself.
 
 The dev shell puts this rustfmt first on `PATH` and names it in `RUSTFMT`, so `rustfmt`, `cargo fmt`
-and rust-analyzer all use it, and the check `rustfmt` runs `cargo fmt --all --check` with it. A new
+and rust-analyzer all use it, and the gate `rustfmt` runs `cargo fmt --all --check` with it. A new
 release of Rust needs a new hash of its source tarball in that package and a patch that applies.
 
 ## nextest

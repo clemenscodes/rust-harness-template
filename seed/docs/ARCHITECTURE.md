@@ -46,16 +46,22 @@ A type that is one of these and does not implement its trait is a defect.
 
 ## The kinds of crates
 
-`crates` contains three kinds of things, each in a directory of its own, so every child of a directory
+`crates` contains two kinds of things, each in a directory of its own, so every child of a directory
 is the same kind of thing as its siblings:
 
 | Directory | What it contains |
 |---|---|
-| `crates/stack` | the technology every product is built from, each family independent and knowing no product; `domain_driven_design` is always one of them |
+| `crates/stack` | the technology every product is built from, each family independent and knowing no product |
 | `crates/products` | the products, each composed from the stack |
-| `crates/gates` | what checks the code and refuses it: `vocabulary` and `coverage` |
 
-A crate is named for its full path, so the crates have `stack_`, `products_` and `gates_` in front.
+The family `domain_driven_design` of the stack is shared by every project, so it lives in the
+repository `ddd`, and the root `Cargo.toml` links its crates from there. They keep the names of their
+paths, `stack_domain_driven_design_core` and `stack_domain_driven_design_adapter_repository_memory`,
+and bring their own `vocabulary.toml`. The gates live in the repository `rust-harness-gates`, as
+`docs/GATES.md` states, and the crate `gates` at the root links them.
+
+A crate under `crates` is named for its full path, so the crates have `stack_` and `products_` in
+front.
 
 ## The shape of every family
 

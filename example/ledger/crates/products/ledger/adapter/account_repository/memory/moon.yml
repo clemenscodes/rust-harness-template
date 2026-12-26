@@ -9,7 +9,5 @@ tags: ['crate', 'ledger', 'infrastructure']
 dependsOn:
   - 'products_ledger_application'
   - 'products_ledger_core_account'
-  - 'stack_domain_driven_design_adapter_repository_memory'
-  - 'stack_domain_driven_design_core'
   - id: 'products_ledger_core_amount'
     scope: 'development'

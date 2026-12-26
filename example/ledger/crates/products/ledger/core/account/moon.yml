@@ -8,4 +8,3 @@ tags: ['crate', 'ledger', 'domain']
 
 dependsOn:
   - 'products_ledger_core_amount'
-  - 'stack_domain_driven_design_core'

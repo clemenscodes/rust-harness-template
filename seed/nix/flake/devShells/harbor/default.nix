@@ -1,9 +1,8 @@
 {
-  cargo-llvm-cov,
   cargo-nextest,
-  commitGate,
   deadnix,
   formatter,
+  gates,
   git,
   jq,
   llvmPackages_22,
@@ -22,11 +21,11 @@ mkShellNoCC {
   packages = [
     rust-formatter
     rust-language-server
-    cargo-llvm-cov
     cargo-nextest
     jq
     deadnix
     formatter
+    gates
     git
     llvmPackages_22.llvm
     moon
@@ -41,7 +40,7 @@ mkShellNoCC {
 
   shellHook = ''
     git config hook.commit_gate.event commit-msg
-    git config hook.commit_gate.command "${commitGate}/bin/commit_gate"
+    git config hook.commit_gate.command "${gates}/bin/gates commit"
     moon sync > /dev/null
   '';
 }

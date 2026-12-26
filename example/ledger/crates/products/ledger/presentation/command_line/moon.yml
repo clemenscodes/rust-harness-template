@@ -9,4 +9,3 @@ tags: ['crate', 'ledger', 'presentation']
 dependsOn:
   - 'products_ledger_adapter_account_repository_memory'
   - 'products_ledger_application'
-  - 'stack_domain_driven_design_core'

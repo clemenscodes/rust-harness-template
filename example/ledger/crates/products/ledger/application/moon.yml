@@ -9,4 +9,3 @@ tags: ['crate', 'ledger', 'application']
 dependsOn:
   - 'products_ledger_core_account'
   - 'products_ledger_core_amount'
-  - 'stack_domain_driven_design_core'

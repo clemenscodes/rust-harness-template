@@ -8,14 +8,13 @@ rule of this repository, by far, and it is not negotiable.
 Every identifier and every term of a vocabulary contains a noun, the thing it names. A participle,
 an adjective or an adverb comes only in front of the noun it qualifies and never alone, and a word
 that only reports an act or a state names nothing. `whole`, `written` and `own` are no names, and no
-vocabulary under `crates/gates/vocabulary/gate/src/domain/contexts` ever admits a term without a
-noun. Where no noun fits, the name in the code is wrong and the code is renamed, and the word is
-never admitted.
+`vocabulary.toml` ever admits a term without a noun. Where no noun fits, the name in the code is
+wrong and the code is renamed, and the word is never admitted.
 
 ## Words that are always wrong
 
-Some words are wrong in every technical text. `nix/flake/checks/word/refused_forms.txt` lists every
-form of them, and it is the one file that spells them. No identifier, string, comment, test, document
+Some words are wrong in every technical text. `words.toml` of `rust-harness-gates` lists
+every form of them, and it is the one file that spells them. No identifier, string, comment, test, document
 or commit message contains one. Every other rule of naming applies to names alone, and to every name,
 the names of tests included.
 
@@ -500,8 +499,8 @@ submodule: `fixture` contains the factories, named for what they build, such as 
 
 A string a test writes out that contains a quote or a line break is a raw string, `r#"..."#`.
 
-A name in a test is made of terms that production code spells somewhere in the tree. The gate of the
-vocabulary judges the names of a test against the terms of its crate, and the gate `unused-term`
+A name in a test is made of terms that production code spells somewhere in the tree. The gate
+`language` judges the names of a test against the terms of its crate, and the gate `unused-term`
 refuses a term that only a test spells. So a fixture is named for a concept the production code
 already has, such as `product_factory`, never for a word of a made-up domain.
 

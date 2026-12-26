@@ -16,7 +16,7 @@ That only works if names are strict, so naming is the first rule, above every ot
 - **Variables are nouns, functions are verbs.** A getter is the one function named for a noun.
 - **No abbreviations, no acronyms, no single letters.** `DomainDrivenDesign`, `x_axis`.
 - **Every crate has a vocabulary.** A gate refuses any identifier that is not made of terms of the
-  crate's context, of the contexts it depends on, or of the names of its foreign libraries. A new
+  crate's `vocabulary.toml`, of those of the crates it depends on, or of the names of its foreign libraries. A new
   word is a decision, and the book of terms is printed from the vocabulary.
 - **A list of refused words** (`get`, `handle`, `process`, `util`, `data`-style fillers, `found`,
   `written`, `one`, `other`, `of`, `at` ...) is enforced by a gate.
@@ -69,16 +69,17 @@ bounded channel. Every domain type is `Send + Sync`.
 - `moon ci --downstream deep --include-relations` is the gate, always with both flags. Nothing
   else counts: not one crate, not one test run. Without the flags moon skips the tests of every
   crate a change reaches, so a hook stops a run without them.
-- Every gate is a Nix check over a copy of the tree, and a moon task that runs it with an exact
-  list of inputs, so the cache reruns only what a change reaches. A gate never runs with `--force`.
-- Every project declares its own inputs. The root `moon.yml` knows no path of a project: its gates
-  depend on the tasks `sources` and `documents` of the projects they read. No glob reaches into a
-  directory of build output, since moon walks every file a glob can match.
+- The gates live in a repository of their own, as rules and words in data files and one program that
+  reads them. Every project links it through Cargo, and none contains a copy.
+- One check judges the tree in seconds, and every crate has its own tasks for its tests and its
+  coverage, so the cache reruns only what a change reaches. A gate never runs with `--force`.
+- Every project declares its own inputs. No glob reaches into a directory of build output, since moon
+  walks every file a glob can match.
 - A dev loop runs the program Cargo builds incrementally, never `nix build` of the package.
 - Every crate has full region coverage of its production code, measured per crate.
 - Unit tests are pure and time-bounded (nextest, 20 seconds). A test that touches a browser, a
   display, a GPU or a real service is an end-to-end test with its own runner.
-- Every gate has failed once on purpose, and `docs/GATES.md` shows what it printed.
+- Every rule of a gate has a case that breaks it, in the tests of the repository of the gates.
 - Commit messages are Conventional Commits, checked by a `commit-msg` hook.
 
 ## 8. The documents bind, and decisions are recorded

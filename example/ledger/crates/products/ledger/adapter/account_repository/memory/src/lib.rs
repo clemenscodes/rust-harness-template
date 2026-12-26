@@ -1,6 +1,6 @@
 use products_ledger_core_account::Account;
 use products_ledger_core_account::name::AccountName;
-use stack_domain_driven_design_adapter_repository_memory::Error;
+use stack_domain_driven_design_adapter_repository_memory::MemoryRepositoryError;
 use stack_domain_driven_design_adapter_repository_memory::Repository;
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::command::Command;
@@ -8,10 +8,10 @@ use stack_domain_driven_design_core::dispatch::Dispatch;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use stack_domain_driven_design_core::port::{DrivenPort, Port};
 use stack_domain_driven_design_core::repository;
-use stack_domain_driven_design_core::repository::{
-    Addition, AggregatePresence, Aggregates, Identities, OutcomePresence,
-};
+use stack_domain_driven_design_core::repository::{Addition, Aggregates, Identities};
 use tokio::runtime::TryCurrentError;
+
+type AccountRepositoryError = repository::RepositoryError<AccountName, MemoryRepositoryError>;
 
 #[derive(Clone, Debug)]
 pub struct AccountRepository {
@@ -39,12 +39,12 @@ impl TryFrom<()> for AccountRepository {
 }
 
 impl repository::Repository<Account> for AccountRepository {
-    type Error = Error;
+    type RepositoryError = MemoryRepositoryError;
 
     async fn try_read_aggregate(
         &self,
         account_name: &AccountName,
-    ) -> Result<AggregatePresence<Account>, Self::Error> {
+    ) -> Result<Account, AccountRepositoryError> {
         let Self { repository } = self;
         repository::Repository::try_read_aggregate(repository, account_name).await
     }
@@ -52,17 +52,20 @@ impl repository::Repository<Account> for AccountRepository {
     async fn try_read_aggregates(
         &self,
         account_names: &Identities<AccountName>,
-    ) -> Result<Aggregates<Account>, Self::Error> {
+    ) -> Result<Aggregates<Account>, Self::RepositoryError> {
         let Self { repository } = self;
         repository::Repository::try_read_aggregates(repository, account_names).await
     }
 
-    async fn try_add_aggregate(&self, account: &Account) -> Result<Addition, Self::Error> {
+    async fn try_add_aggregate(
+        &self,
+        account: &Account,
+    ) -> Result<Addition, Self::RepositoryError> {
         let Self { repository } = self;
         repository::Repository::try_add_aggregate(repository, account).await
     }
 
-    async fn try_save_aggregate(&self, account: &Account) -> Result<(), Self::Error> {
+    async fn try_save_aggregate(&self, account: &Account) -> Result<(), Self::RepositoryError> {
         let Self { repository } = self;
         repository::Repository::try_save_aggregate(repository, account).await
     }
@@ -70,7 +73,7 @@ impl repository::Repository<Account> for AccountRepository {
     async fn try_change_aggregate<CommandType>(
         &self,
         dispatch: Dispatch<AccountName, CommandType>,
-    ) -> Result<OutcomePresence<CommandType::Outcome>, Self::Error>
+    ) -> Result<CommandType::Outcome, AccountRepositoryError>
     where
         CommandType: Command<Account> + Send + 'static,
         CommandType::Outcome: Send + 'static,
@@ -82,7 +85,7 @@ impl repository::Repository<Account> for AccountRepository {
     async fn try_delete_aggregate(
         &self,
         account_name: &AccountName,
-    ) -> Result<AggregatePresence<Account>, Self::Error> {
+    ) -> Result<Account, AccountRepositoryError> {
         let Self { repository } = self;
         repository::Repository::try_delete_aggregate(repository, account_name).await
     }
@@ -167,7 +170,7 @@ mod tests {
         let amount = Amount::from(1250);
         let posting = fixture::Posting { amount };
 
-        let outcome_presence = runtime.block_on(async {
+        let outcome = runtime.block_on(async {
             let account_repository = AccountRepository::try_from(()).unwrap();
             account_repository
                 .try_save_aggregate(&account)
@@ -180,10 +183,7 @@ mod tests {
                 .unwrap()
         });
 
-        assert_eq!(
-            outcome_presence,
-            OutcomePresence::Presence { outcome: amount }
-        );
+        assert_eq!(outcome, amount);
     }
 
     #[test]
@@ -192,7 +192,7 @@ mod tests {
         let account = fixture::account_factory();
         let account_name = account.identity().clone();
 
-        let aggregate_presence = runtime.block_on(async {
+        let absence = runtime.block_on(async {
             let account_repository = AccountRepository::try_from(()).unwrap();
             account_repository
                 .try_add_aggregate(&account)
@@ -205,9 +205,10 @@ mod tests {
             account_repository
                 .try_read_aggregate(&account_name)
                 .await
-                .unwrap()
+                .unwrap_err()
         });
 
-        assert_eq!(aggregate_presence, AggregatePresence::Absence);
+        let identity = account_name;
+        assert_eq!(absence, AccountRepositoryError::Absence { identity });
     }
 }

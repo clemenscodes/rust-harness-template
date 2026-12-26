@@ -140,7 +140,8 @@ against the real thing in its own end-to-end tests.
 Only a program declares Cargo features, and every feature takes one adapter into the composition of
 that program. No library declares a feature or a `#[cfg(feature = ...)]`, so every library is always
 compiled and tested whole. A capability a release leaves out is an adapter of a port, never a branch
-inside the code that contains the port.
+inside the code that contains the port. The one exception is the feature `fixture`, which only
+publishes the fixtures of a crate to the tests of another, as `docs/STYLE.md` states.
 
 ## Every product runs headless
 

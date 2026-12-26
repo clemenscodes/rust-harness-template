@@ -45,8 +45,7 @@ on `PATH` as `gates`:
 `cargo update --package rust_harness_gates` takes the newest gates. A rule that is wrong is changed
 in `rust-harness-gates`, for every project at once, and never circumvented here.
 
-`gates/setting.toml` contains what only this repository needs, and each entry is a dated decision of
-the owner in `docs/ROADMAP.md`:
+`gates/setting.toml` contains what only this repository needs, and the owner decides each entry:
 
 ```toml
 nouns = ["posting"]
@@ -170,7 +169,7 @@ depend on `domain_driven_design_adapter_repository_memory`.
 | `sibling` | sibling directories, crates or modules whose names begin with the same word |
 | `verb` | a function named for a thing whose body is no getter |
 | `word` | in every file of the tree, a text or a name that contains a word that is wrong in every technical text, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
-| `error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored (owner, 2026-12-25) |
+| `error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored |
 | `signature` | an `as` cast outside `From` or `TryFrom`, a function that returns a `Result` and is not named `try_`, a numeric literal with a suffix or underscores, lower-case hexadecimal |
 | `interface` | a glob import, a `pub use` past its own child, a `pub use` of another crate's item, a second publication of what a child published |
 | `test` | a source that starts a program or names a library behind infrastructure in a crate that is not end-to-end, a test attribute anywhere but in front of the test module at the bottom, a file under `tests` outside `tests/assets`, a decision inside a `src/main.rs` |

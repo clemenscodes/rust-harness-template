@@ -29,8 +29,8 @@ driven design with the repository in memory from `ddd`.
      `Cargo.toml`, `nix/flake/default.nix` and both files of `nix/flake/devShells/anchor`
    - replace `REAL_PATH` in `CLAUDE.md` with the real path
    - `grep --recursive --line-number --ignore-case harbor .` prints nothing
-3. Write the goal into `docs/ROADMAP.md` and the decisions of Phase 0 under "Decided by the owner",
-   each with its date.
+3. Write the goal into `docs/ROADMAP.md` and each decision of Phase 0 as a rule into
+   the document it concerns.
 4. `git init --initial-branch=main`, then `git add --all`. A flake sees only files git knows.
 5. `nix develop --command moon ci --downstream deep --include-relations` exits 0. The first run builds the gates and the patched rustfmt, about a
    minute on a warm store and much longer on an empty one.
@@ -104,4 +104,4 @@ Lift these from `~/.local/src/duskrequiem` only when the product needs them:
 - every entry of `gates/setting.toml`, such as a noun that ends in -ing or -ed
 - the real path and the performance target
 
-Every decision goes into the binding document it changes, with its date: "(owner, YYYY-MM-DD)".
+Every decision becomes a rule in the binding document it changes, without a date.

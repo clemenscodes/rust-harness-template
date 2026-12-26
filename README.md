@@ -5,9 +5,6 @@ Requiem: domain driven design, hexagonal architecture enforced by the crate grap
 style checked by gates, Nix for reproducible checks, moon for a cached CI, and hooks that keep
 agents inside the rules.
 
-Distilled from `~/.local/src/duskrequiem` at commit `1f2174f63` (2026-11-17), then driven end to
-end by a fresh agent, and the defects it found folded back in.
-
 ## What is here
 
 | Path | What it is |

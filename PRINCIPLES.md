@@ -82,11 +82,12 @@ bounded channel. Every domain type is `Send + Sync`.
 - Every rule of a gate has a case that breaks it, in the tests of the repository of the gates.
 - Commit messages are Conventional Commits, checked by a `commit-msg` hook.
 
-## 8. The documents bind, and decisions are recorded
+## 8. The documents bind, and none is a diary
 
 Only the files directly in `docs` bind. A design or a plan in a subdirectory is a working note. A
-decision of the owner is written into the binding documents with its date, and an agent never asks
-what the documents already answer.
+decision of the owner becomes the rule in the document it concerns, without a date, and an agent
+never asks what the documents already answer. The roadmap states the finished product, and git has
+the history.
 
 ## 9. Design for the finished product
 

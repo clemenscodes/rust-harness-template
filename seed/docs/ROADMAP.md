@@ -11,13 +11,12 @@ finished product, never for a milestone.
 
 ## Approach
 
-How the product is built from the stack, and in which order the families come.
+Which families of crates the product is built from, and in which order they come.
 
 ## Decided by the owner
 
 Every decision of the owner that no other document in `docs` contains, each with its date:
 
-- (owner, 2026-11-17) The stack has one family for now, `domain_driven_design`.
 - (owner, 2026-11-17) The product ships for `x86_64-unknown-linux-gnu` alone.
 - (owner, 2026-11-17) No module admits `unsafe`.
 - (owner, 2026-11-23) The gate `word` checks everything without exception: tests, strings, comments,
@@ -31,6 +30,8 @@ Every decision of the owner that no other document in `docs` contains, each with
 - (owner, 2026-12-26) The books of terms are printed, never a source.
 - (owner, 2026-12-26) The building blocks of domain driven design live in a repository of their own,
   `ddd`, and every project links them.
+- (owner, 2026-12-26) The directories `products` and `stack` do not exist. Every family lives directly
+  under `crates`, so no path and no import starts with either word.
 
 ## Open
 

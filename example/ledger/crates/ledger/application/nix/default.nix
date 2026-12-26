@@ -1,0 +1,3 @@
+{
+  name = "ledger_application";
+}

@@ -51,7 +51,7 @@ bounded channel. Every domain type is `Send + Sync`.
 - Every family of crates has the same shape: `core` (domain, a crate per concept), `application`
   (one crate, the use cases as commands and queries), `adapter` (one crate per technology, under a
   directory named for its port), `presentation` (programs only).
-- A crate is named for its path. `crates/stack/x/adapter/y/z` is `stack_x_adapter_y_z`.
+- A crate is named for its path. `crates/x/adapter/y/z` is `x_adapter_y_z`.
 - moon tags every crate with its layer and its family, and the tag relationships refuse every edge
   that points outward. A presentation reaches the application, never the core.
 - Nothing re-exports another crate's item. The application translates its core into types of its

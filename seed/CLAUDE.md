@@ -73,5 +73,7 @@ serves today is wrong, however little it is.
   is changed there, and `gates/setting.toml` contains only what the owner admits for this repository.
 - **Only a gate refuses.** In the code a failure is an error. The gate `word` enforces this.
 - **Every text a person reads is natural English** that sounds the way people speak.
+- **No document counts anything** (owner, 2026-12-26): no number of tests, lines, crates, files or
+  gates. A count drifts with every commit and tells nobody anything. A limit of a rule is no count.
 - **A decision of the owner remains valid.** It lives in the documents directly in `docs`, with its date.
   A brief or a test never overturns one; a finding against one goes to the owner as a proposal.

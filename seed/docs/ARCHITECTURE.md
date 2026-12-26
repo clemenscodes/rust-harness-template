@@ -6,7 +6,7 @@ states how code is written; this page states where it lives and what may reach w
 
 ## The layers
 
-Every type belongs to exactly one layer, and the crate `stack_domain_driven_design_core` makes that
+Every type belongs to exactly one layer, and the crate `domain_driven_design_core` makes that
 a fact the compiler checks: a type implements `Layer` once, so a second layer on it is a conflicting
 implementation that does not compile.
 
@@ -17,14 +17,14 @@ implementation that does not compile.
 | infrastructure | the adapters that fill the ports: a database, the file system, the clock, the network, a process |
 | presentation | what a person or a program reaches: a command line, a page, the listener of a protocol, a window |
 
-An inner layer never names an outer one. The markers of `stack_domain_driven_design_core` label the
+An inner layer never names an outer one. The markers of `domain_driven_design_core` label the
 seams, and the graph of the crates is the wall, because a crate that is no dependency cannot be
 reached at all. moon enforces the layers through the tags of `docs/GATES.md`.
 
 ## Every concept is its building block
 
 Every concept is the building block of domain driven design that it is, and implements its trait
-from `stack_domain_driven_design_core`. A layer marker alone is never enough.
+from `domain_driven_design_core`. A layer marker alone is never enough.
 
 | What the concept is | Its building block |
 |---|---|
@@ -44,24 +44,17 @@ from `stack_domain_driven_design_core`. A layer marker alone is never enough.
 
 A type that is one of these and does not implement its trait is a defect.
 
-## The kinds of crates
+## The families of crates
 
-`crates` contains two kinds of things, each in a directory of its own, so every child of a directory
-is the same kind of thing as its siblings:
+Every child of `crates` is a family: a product, or a technology products are built from. No directory
+groups them, so a path and a name start with the family itself: `crates/ledger/core/account` is the
+crate `ledger_core_account`. A technology knows no product.
 
-| Directory | What it contains |
-|---|---|
-| `crates/stack` | the technology every product is built from, each family independent and knowing no product |
-| `crates/products` | the products, each composed from the stack |
-
-The family `domain_driven_design` of the stack is shared by every project, so it lives in the
-repository `ddd`, and the root `Cargo.toml` links its crates from there. They keep the names of their
-paths, `stack_domain_driven_design_core` and `stack_domain_driven_design_adapter_repository_memory`,
-and bring their own `vocabulary.toml`. The gates live in the repository `rust-harness-gates`, as
-`docs/GATES.md` states, and the crate `gates` at the root links them.
-
-A crate under `crates` is named for its full path, so the crates have `stack_` and `products_` in
-front.
+The family `domain_driven_design` is shared by every project, so it lives in the repository `ddd`, and
+the root `Cargo.toml` links its crates from there: `domain_driven_design_core` and
+`domain_driven_design_adapter_repository_memory`. They bring their own `vocabulary.toml`. The gates
+live in the repository `rust-harness-gates`, as `docs/GATES.md` states, and the crate `gates` at the
+root links them.
 
 ## The shape of every family
 
@@ -160,8 +153,8 @@ exactly as the real program does. A change of what a person sees still lives the
 The tag relationships of moon in `.moon/workspace.yml` enforce who knows whom, and `docs/GATES.md`
 lists them with an edge each refuses. Every crate has the tag of its layer and the tag of its
 family, and the tags of the families encode only what the layers cannot. A product knows the
-families of the stack it composes, and no family of the stack knows a product, so a second product
-reuses the stack unchanged.
+technologies it composes, and no technology knows a product, so a second product reuses them
+unchanged.
 
 ## The implementation is never visible from outside
 

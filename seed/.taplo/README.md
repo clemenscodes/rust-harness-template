@@ -9,10 +9,10 @@ That file is the Cargo schema of SchemaStore, `https://www.schemastore.org/cargo
 site. So it references no other file. With those references the editor failed on lint tables of a crate
 manifest that Cargo accepts.
 
-To renew it, fetch the five files, put each of the four lint schemas, without its `$schema`, its
+To renew it, fetch these files, put each lint schema, without its `$schema`, its
 `$id` and its `definitions`, in place of every reference to it, and put an object of any content
 in place of the reference to `quikrun.json`.
 
-The gate `word` reads this file too, so the copy leaves out the three Clippy lints of `await` whose
-names contain a word of `nix/flake/checks/word/refused_forms.txt`, and two descriptions are
-reworded. To renew the file, drop those three lints and reword those descriptions again.
+The gate `word` reads this file too, so the copy leaves out the Clippy lints of `await` whose
+names contain a word that `words.toml` of `rust-harness-gates` refuses, and the descriptions with
+such a word are reworded. To renew the file, drop those lints and reword those descriptions again.

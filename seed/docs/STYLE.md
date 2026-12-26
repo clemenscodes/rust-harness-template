@@ -165,7 +165,7 @@ need. There are never too many crates, only too few. A crate never contains anot
 that belong together are directories side by side below a directory that is no crate.
 
 A crate is named for its full path under `crates`, every segment joined by an underscore:
-`crates/stack/domain_driven_design/core` is `stack_domain_driven_design_core`. Its project of moon
+`crates/domain_driven_design/core` is `domain_driven_design_core`. Its project of moon
 has the same `id`. The gate `crate-name` refuses every other name.
 
 The root of a crate contains the directories `docs`, `assets`, `nix`, `src` and `tests` and no other,

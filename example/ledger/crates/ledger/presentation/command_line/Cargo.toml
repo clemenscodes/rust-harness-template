@@ -1,0 +1,20 @@
+[package]
+name = "ledger_presentation_command_line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The command line of the ledger: it posts an amount to an account and prints the balance."
+
+[[bin]]
+name = "ledger_presentation_command_line"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+ledger_adapter_account_repository_memory.workspace = true
+ledger_application.workspace = true
+domain_driven_design_core.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }

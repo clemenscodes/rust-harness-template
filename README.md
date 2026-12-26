@@ -15,7 +15,7 @@ end by a fresh agent, and the defects it found folded back in.
 | `seed/` | a complete repository named Harbor with no product: the dev shell, the checks, the tasks of moon, the hooks and the binding documents. `moon ci --downstream deep --include-relations` and `nix flake check` pass on it as it is |
 | `BOOTSTRAP.md` | the playbook: rename the seed, add the first product crate by crate, prove every gate |
 | `PRINCIPLES.md` | the whole discipline on one page, for a person who wants the idea before the rules |
-| `example/ledger/` | a worked first product across all four layers |
+| `example/ledger/` | a worked first product across every layer |
 | `crate_scaffold/` | the files of one new crate, with placeholders |
 
 The binding documents are `seed/CLAUDE.md` and the files directly in `seed/docs`: `STYLE.md`,
@@ -33,17 +33,6 @@ pins the commit, and `cargo update --package <crate>` takes the newest one:
 
 The first build of a project fetches `rust-harness-gates` over ssh, since that repository is private,
 so a runner of the CI needs a key that reads it.
-
-## Verified
-
-On 2026-12-26, on copies in a scratch directory:
-
-| Run | Result |
-|---|---|
-| `seed/` as it is | `moon ci --downstream deep --include-relations` exit 0, `nix flake check` exit 0 |
-| Phase 2 of `BOOTSTRAP.md` with `example/ledger` | both exit 0, 22 tests, the program prints the balance |
-| the same with a name outside the vocabulary, a region without a test, and a crate of the domain that depends on the adapter from `ddd` | `language`, `coverage`, `layer` and `adapter` refuse it |
-| the gates against the ones they replace | the same findings, line by line, on code that breaks the rules |
 
 ## How to use it
 

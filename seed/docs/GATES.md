@@ -31,7 +31,7 @@ revision with its base, which takes the whole history, so the workflow checks ou
 
 No gate lives in this repository. The repository `rust-harness-gates` contains them, as rules and
 words in data files and one program that reads them, and every project links it through Cargo: the
-crate `gates` at the root contains three lines and depends on `rust_harness_gates`. `Cargo.lock` pins
+crate `gates` at the root only calls them and depends on `rust_harness_gates`. `Cargo.lock` pins
 the commit, `nix/flake/packages/gates` builds the program from that commit, and the dev shell puts it
 on `PATH` as `gates`:
 
@@ -52,7 +52,7 @@ the owner in `docs/ROADMAP.md`:
 nouns = ["posting"]
 
 [admissions]
-unsafe-code = ["crates/stack/memory/adapter/mapping"]
+unsafe-code = ["crates/memory/adapter/mapping"]
 
 [languages]
 wgpu = ["Device", "create_buffer"]
@@ -131,7 +131,7 @@ and the tag of its family:
 
 | Tag | Crates |
 |---|---|
-| the name of a product | every crate under `crates/products/<product>`, one tag for every product |
+| the name of a product | every crate under `crates/<product>`, one tag for every product |
 | `nostd` | every crate built without the standard library |
 
 `.moon/workspace.yml` admits for a crate of each tag only the dependencies tagged as follows, and
@@ -144,15 +144,15 @@ always admitted:
 | `application` | `application`, `domain` |
 | `infrastructure` | `infrastructure`, `application`, `domain` |
 | `presentation` | `presentation`, `application`, `infrastructure` |
-| a product | the product itself and the families of the stack it composes |
+| a product | the product itself and the technologies it composes |
 | `nostd` | `nostd`, so a crate built without the standard library never reaches a crate built with it |
 
-A family of the stack never admits the tag of a product. The dependencies of the scopes
+A technology never admits the tag of a product. The dependencies of the scopes
 `development` and `build` count as well, so a test of the domain names no adapter.
 
 A linked crate, such as those of domain driven design, is no project of moon. The gates `layer` and
 `adapter` read its layer from its name, so a crate that is neither an adapter nor a program cannot
-depend on `stack_domain_driven_design_adapter_repository_memory`.
+depend on `domain_driven_design_adapter_repository_memory`.
 
 ## What each gate refuses
 

@@ -1,0 +1,11 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'ledger_presentation_command_line'
+language: 'rust'
+stack: 'systems'
+layer: 'application'
+tags: ['crate', 'ledger', 'presentation']
+
+dependsOn:
+  - 'ledger_adapter_account_repository_memory'
+  - 'ledger_application'

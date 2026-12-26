@@ -1,0 +1,7 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'ledger_core_amount'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'ledger', 'domain']

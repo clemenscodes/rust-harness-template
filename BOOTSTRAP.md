@@ -37,20 +37,20 @@ driven design with the repository in memory from `ddd`.
 
 ## Phase 2: the first product
 
-The worked example is `$TEMPLATE/example/ledger`: five crates that cross all four layers, with
+The worked example is `$TEMPLATE/example/ledger`: crates that cross every layer, with
 their vocabularies. Read it before you write a crate. Build the slice of the product the same way, one
 crate at a time, starting from `$TEMPLATE/crate_scaffold`:
 
 ```
-crates/products/<product>/core/<concept>          domain, a crate for every concept
-crates/products/<product>/application             application, one crate of the use cases
-crates/products/<product>/adapter/<port>/<tool>   infrastructure, a crate for every tool
-crates/products/<product>/presentation/<program>  presentation, programs only
+crates/<product>/core/<concept>          domain, a crate for every concept
+crates/<product>/application             application, one crate of the use cases
+crates/<product>/adapter/<port>/<tool>   infrastructure, a crate for every tool
+crates/<product>/presentation/<program>  presentation, programs only
 ```
 
 The slice is one value object, one aggregate, one command with its handler in the application, one
 driven port of the application, its adapter over the generic repository in memory
-(`stack_domain_driven_design_adapter_repository_memory`), and one program that runs the command.
+(`domain_driven_design_adapter_repository_memory`), and one program that runs the command.
 Design each of them for the finished product, never for the slice.
 
 Every crate costs all of the following, and a gate refuses the crate where one is missing:
@@ -58,7 +58,7 @@ Every crate costs all of the following, and a gate refuses the crate where one i
 1. **The crate**: `Cargo.toml` from the scaffold, its path in `members` and in
    `[workspace.dependencies]` of the root `Cargo.toml`. A program adds `[[bin]]` and takes
    `layer: 'application'` in its `moon.yml`, as
-   `example/ledger/crates/products/ledger/presentation/command_line` shows.
+   `example/ledger/crates/ledger/presentation/command_line` shows.
 2. **moon**: `moon.yml` with the tags `crate`, the product and its layer, and a `dependsOn` that
    names exactly its path dependencies, a dev-dependency with `scope: 'development'`. A linked crate
    is no project of moon and is not named. The first crate of a product adds the product's tag to
@@ -100,7 +100,7 @@ Lift these from `~/.local/src/duskrequiem` only when the product needs them:
 
 - every name of a directory, a crate and a term of a vocabulary
 - every exception to a rule of `docs/STYLE.md`, such as a module that may contain `unsafe`
-- the families of the stack and their tag relationships
+- the families of crates and their tag relationships
 - every entry of `gates/setting.toml`, such as a noun that ends in -ing or -ed
 - the real path and the performance target
 

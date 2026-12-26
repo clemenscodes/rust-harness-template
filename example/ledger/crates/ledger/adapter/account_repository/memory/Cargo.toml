@@ -19,4 +19,5 @@ domain_driven_design_core.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 
 [dev-dependencies]
+ledger_core_account = { workspace = true, features = ["fixture"] }
 ledger_core_amount.workspace = true

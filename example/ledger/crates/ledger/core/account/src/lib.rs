@@ -54,9 +54,20 @@ impl From<AccountName> for Account {
     }
 }
 
-#[cfg(test)]
-mod tests {
+#[cfg(any(test, feature = "fixture"))]
+pub mod tests {
+    #[cfg(test)]
     use super::*;
+
+    pub mod fixture {
+        use crate::Account;
+        use crate::name::AccountName;
+
+        pub fn account_factory() -> Account {
+            let account_name = AccountName::from(String::from("cash"));
+            Account::from(account_name)
+        }
+    }
 
     #[test]
     fn a_new_account_is_named_by_its_name_and_starts_with_a_zero_balance() {
@@ -70,8 +81,7 @@ mod tests {
 
     #[test]
     fn an_amount_posted_to_an_account_adds_to_its_balance() {
-        let account_name = AccountName::from(String::from("cash"));
-        let opened_account = Account::from(account_name);
+        let opened_account = fixture::account_factory();
         let amount = Amount::from(1250);
         let addend = Amount::from(-250);
 

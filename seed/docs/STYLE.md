@@ -508,6 +508,44 @@ use crate::identifier::tests::fixture::Identity;
 No module reaches the `tests` of the crate root, which would collect the fixtures of every concept in
 one flat module. The gate `test` refuses it.
 
+Another crate that needs a fixture never copies it. The owner publishes the fixture under the feature
+`fixture`. The fixture stays in `tests`, always: the feature makes `tests` and `fixture` public, and an
+import only the tests need is `#[cfg(test)]`:
+
+```rust
+#[cfg(any(test, feature = "fixture"))]
+pub mod tests {
+    #[cfg(test)]
+    use super::*;
+
+    pub mod fixture {
+        use crate::Account;
+        use crate::name::AccountName;
+
+        pub fn account_factory() -> Account {
+            let account_name = AccountName::from(String::from("cash"));
+            Account::from(account_name)
+        }
+    }
+}
+```
+
+The owner declares `fixture = []` under `[features]`, and a library only its fixture needs is an
+optional dependency the feature enables. The consumer enables the feature in `[dev-dependencies]` and
+nowhere else, and its tests import the fixture by the path it has in the owner:
+
+```toml
+[dev-dependencies]
+ledger_core_account = { workspace = true, features = ["fixture"] }
+```
+
+```rust
+use ledger_core_account::tests::fixture::account_factory;
+```
+
+So no build of a program contains a fixture. The gate `test` refuses the feature in `[dependencies]`,
+in the root `Cargo.toml` and behind any other feature. A fixture nobody outside needs stays private.
+
 A string a test writes out that contains a quote or a line break is a raw string, `r#"..."#`.
 
 A name in a test is made of terms that production code spells somewhere in the tree. The gate

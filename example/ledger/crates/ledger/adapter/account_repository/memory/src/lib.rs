@@ -100,6 +100,7 @@ mod tests {
     use domain_driven_design_core::entity::Entity;
     use domain_driven_design_core::layer::ApplicationLayer;
     use domain_driven_design_core::repository::Repository as RepositoryPort;
+    use ledger_core_account::tests::fixture::account_factory;
     use ledger_core_amount::Amount;
     use tokio::runtime::Builder;
 
@@ -124,11 +125,6 @@ mod tests {
                 Change::from((posted_account, balance))
             }
         }
-
-        pub(super) fn account_factory() -> Account {
-            let account_name = AccountName::from(String::from("cash"));
-            Account::from(account_name)
-        }
     }
 
     #[test]
@@ -143,7 +139,7 @@ mod tests {
     #[test]
     fn an_account_the_repository_adds_is_read_back_by_its_name() {
         let runtime = Builder::new_current_thread().build().unwrap();
-        let account = fixture::account_factory();
+        let account = account_factory();
         let account_name = account.identity().clone();
         let account_names = Identities::from_iter([account_name.clone()]);
 
@@ -165,7 +161,7 @@ mod tests {
     #[test]
     fn an_account_change_yields_its_outcome_and_is_kept() {
         let runtime = Builder::new_current_thread().build().unwrap();
-        let account = fixture::account_factory();
+        let account = account_factory();
         let account_name = account.identity().clone();
         let amount = Amount::from(1250);
         let posting = fixture::Posting { amount };
@@ -189,7 +185,7 @@ mod tests {
     #[test]
     fn a_deleted_account_is_gone_from_the_repository() {
         let runtime = Builder::new_current_thread().build().unwrap();
-        let account = fixture::account_factory();
+        let account = account_factory();
         let account_name = account.identity().clone();
 
         let absence = runtime.block_on(async {

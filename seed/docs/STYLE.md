@@ -149,7 +149,8 @@ Two siblings whose names begin with the same word are two parts of one concept, 
 missing as their parent. `session_key` beside `session_request` is wrong; they are `session/key`
 and `session/request`. The same applies to crates. Where a sibling already is that concept, the
 others become its children. Where the shared word is no noun, the names change, never the rule. The
-gate `sibling` refuses such a pair.
+gate `sibling` refuses such a pair. The rule does not apply to the families directly under `crates`:
+each is a concept of its own, so `account` beside `account_supervision` is correct.
 
 Every child of a directory is the same kind of thing as its siblings. If the sentence that names
 the children needs "and also", something belongs one level down.

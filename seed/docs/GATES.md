@@ -167,7 +167,7 @@ depend on `domain_driven_design_infrastructure_repository_memory`.
 | `ubiquitous-language` | a book `docs/UBIQUITOUS_LANGUAGE.md` that differs from what `gates book` prints from the `vocabulary.toml` |
 | `participle` | a term whose head, its last word, is a participle; a noun of a product that ends in -ing or -ed, such as `Posting`, joins `nouns` in `gates/setting.toml` |
 | `unused-term` | a term no package name and no identifier of production code spells |
-| `sibling` | sibling directories, crates or modules whose names begin with the same word |
+| `sibling` | sibling directories, crates or modules whose names begin with the same word, but for the families directly under `crates` |
 | `verb` | a function named for a thing whose body is no getter |
 | `word` | in every file of the tree, a text or a name that contains a word that is wrong in every technical text, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
 | `error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored |

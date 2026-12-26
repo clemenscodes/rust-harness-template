@@ -60,7 +60,8 @@ bounded channel. Every domain type is `Send + Sync`.
 ## 6. The tree follows the domain
 
 - A file is `lib.rs`, `main.rs` or `mod.rs`. A concept is a directory; a `mod.rs` contains one type.
-- Two siblings that share a first word are missing their parent, and a gate says so.
+- Two siblings that share a first word are missing their parent, and a gate says so. The families directly
+  under `crates` are exempt.
 - No `util`, `common`, `shared`, `helpers`. Those are concepts that were not found.
 - A module aims at 500 lines and a function at 25. Both are directions, and a longer one has a reason.
 

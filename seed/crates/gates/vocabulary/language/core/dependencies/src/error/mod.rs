@@ -4,15 +4,15 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum DependenciesError {
     Entry { foreign_name: ForeignName },
 }
 
-impl Layer for Error {
+impl Layer for DependenciesError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for DependenciesError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Entry { foreign_name } => {
@@ -22,7 +22,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for DependenciesError {}
 
 #[cfg(test)]
 mod tests {
@@ -33,7 +33,7 @@ mod tests {
     fn a_second_entry_for_a_dependency_is_named_with_its_foreign_name_in_the_error() {
         let foreign_name_text = "anchor";
         let foreign_name = ForeignName::from(foreign_name_text);
-        let error = Error::Entry { foreign_name };
+        let error = DependenciesError::Entry { foreign_name };
 
         let error_text = error.to_string();
 
@@ -45,7 +45,7 @@ mod tests {
     fn an_entry_error_has_no_source() {
         let foreign_name_text = "anchor";
         let foreign_name = ForeignName::from(foreign_name_text);
-        let error = Error::Entry { foreign_name };
+        let error = DependenciesError::Entry { foreign_name };
 
         let source = error.source();
 

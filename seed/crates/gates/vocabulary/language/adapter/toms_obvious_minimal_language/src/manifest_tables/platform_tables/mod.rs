@@ -1,6 +1,5 @@
-use crate::manifest_tables::ManifestTables;
+use gates_vocabulary_language_core_dependencies::decoder;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use std::io::{self, ErrorKind};
 use std::vec::IntoIter;
 use toml::{Table, Value};
 
@@ -14,16 +13,13 @@ impl Layer for PlatformTables<'_> {
 }
 
 impl<'manifest> TryFrom<&'manifest Table> for PlatformTables<'manifest> {
-    type Error = io::Error;
+    type Error = decoder::DecoderError;
 
     fn try_from(target: &'manifest Table) -> Result<Self, Self::Error> {
-        let error_kind = ErrorKind::InvalidData;
-        let target_error_text = ManifestTables::TARGET_ERROR_TEXT;
         let mut platform_tables = Vec::new();
         for platform_value in target.values() {
             let Value::Table(platform_table) = platform_value else {
-                let error = io::Error::new(error_kind, target_error_text);
-                return Err(error);
+                return Err(decoder::DecoderError::Target);
             };
             platform_tables.push(platform_table);
         }

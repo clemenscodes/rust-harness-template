@@ -1,8 +1,5 @@
-mod error;
-
-use crate::error::Error;
-use gates_vocabulary_language_core_books::writer::{DirectoryPresence, Writer};
-use gates_vocabulary_language_core_language::reader::Reader;
+use gates_vocabulary_language_core_books::writer::{self, DirectoryPresence, Writer};
+use gates_vocabulary_language_core_language::reader::{self, Reader};
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use stack_domain_driven_design_core::port::{DrivenPort, Port};
@@ -39,14 +36,20 @@ impl FileSystem {
         PathBuf::from(temporary_path_text)
     }
 
-    fn try_walk_directory(&self, directory: &Path) -> io::Result<Vec<PathBuf>> {
+    fn try_walk_directory(&self, directory: &Path) -> Result<Vec<PathBuf>, reader::ReaderError> {
         let source_extension = OsStr::new(Self::SOURCE_EXTENSION);
         let directory_criterion = |file_type: FileType| file_type.is_dir();
         let mut source_paths = Vec::new();
         let mut pending_directories = vec![directory.to_path_buf()];
         while let Some(pending_directory) = pending_directories.pop() {
-            let directory_entries: Vec<DirEntry> = read_dir(pending_directory)
-                .and_then(Iterator::collect)?;
+            let directory_error = |error: io::Error| {
+                let path = pending_directory.clone();
+                let kind = error.kind();
+                reader::ReaderError::Directory { path, kind }
+            };
+            let directory_entries: Vec<DirEntry> = read_dir(&pending_directory)
+                .and_then(Iterator::collect)
+                .map_err(directory_error)?;
             for directory_entry in directory_entries {
                 let path = directory_entry.path();
                 if directory_entry.file_type().is_ok_and(directory_criterion) {
@@ -62,13 +65,21 @@ impl FileSystem {
 }
 
 impl Reader for FileSystem {
-    fn try_open_file(&self, path: &Path) -> io::Result<Box<dyn Read + Send>> {
-        let file = File::open(path)?;
+    fn try_open_file(&self, path: &Path) -> Result<Box<dyn Read + Send>, reader::ReaderError> {
+        let file_error = |error: io::Error| {
+            let file_path = path.to_path_buf();
+            let kind = error.kind();
+            reader::ReaderError::File {
+                path: file_path,
+                kind,
+            }
+        };
+        let file = File::open(path).map_err(file_error)?;
         let reader: Box<dyn Read + Send> = Box::new(file);
         Ok(reader)
     }
 
-    fn try_list_sources(&self, path: &Path) -> io::Result<Vec<PathBuf>> {
+    fn try_list_sources(&self, path: &Path) -> Result<Vec<PathBuf>, reader::ReaderError> {
         match path.is_dir() {
             true => self.try_walk_directory(path),
             false => {
@@ -80,34 +91,50 @@ impl Reader for FileSystem {
 }
 
 impl Writer for FileSystem {
-    fn try_create_file(&self, path: &Path) -> io::Result<Box<dyn Write + Send>> {
+    fn try_create_file(&self, path: &Path) -> Result<Box<dyn Write + Send>, writer::WriterError> {
         let temporary_path = self.compose_temporary_path(path);
-        let file = File::create(temporary_path)?;
+        let file_error = |error: io::Error| {
+            let file_path = path.to_path_buf();
+            let kind = error.kind();
+            writer::WriterError::File {
+                path: file_path,
+                kind,
+            }
+        };
+        let file = File::create(temporary_path).map_err(file_error)?;
         let writer: Box<dyn Write + Send> = Box::new(file);
         Ok(writer)
     }
 
-    fn try_replace_file(&self, path: &Path) -> io::Result<()> {
+    fn try_replace_file(&self, path: &Path) -> Result<(), writer::WriterError> {
         let temporary_path = self.compose_temporary_path(path);
         let Err(replacement_error) = rename(&temporary_path, path) else {
             return Ok(());
         };
+        let file_path = path.to_path_buf();
+        let replacement_kind = replacement_error.kind();
         let removal = remove_file(&temporary_path);
         match removal {
-            Ok(()) => Err(replacement_error),
+            Ok(()) => Err(writer::WriterError::Replacement {
+                path: file_path,
+                kind: replacement_kind,
+            }),
             Err(error) => {
-                let removal_error = Error::Removal {
-                    replacement_error,
+                let kind = error.kind();
+                Err(writer::WriterError::Removal {
+                    path: file_path,
+                    replacement_kind,
                     temporary_path,
-                    error,
-                };
-                let file_system_error = io::Error::other(removal_error);
-                Err(file_system_error)
+                    kind,
+                })
             }
         }
     }
 
-    fn try_detect_directory(&self, directory: &Path) -> io::Result<DirectoryPresence> {
+    fn try_detect_directory(
+        &self,
+        directory: &Path,
+    ) -> Result<DirectoryPresence, writer::WriterError> {
         let presence = DirectoryPresence::Presence;
         let absence = DirectoryPresence::Absence;
         match metadata(directory) {
@@ -116,7 +143,11 @@ impl Writer for FileSystem {
                 false => Ok(absence),
             },
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(absence),
-            Err(error) => Err(error),
+            Err(error) => {
+                let path = directory.to_path_buf();
+                let kind = error.kind();
+                Err(writer::WriterError::Directory { path, kind })
+            }
         }
     }
 }
@@ -173,10 +204,13 @@ mod tests {
         let file = file_system.try_open_file(path);
 
         let error = file.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
-        let error_kind_expectation = ErrorKind::NotFound;
-        let expectation = Some(error_kind_expectation);
-        assert_eq!(error_kind, expectation);
+        let file_path = path.to_path_buf();
+        let kind = ErrorKind::NotFound;
+        let expectation = Some(reader::ReaderError::File {
+            path: file_path,
+            kind,
+        });
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -226,10 +260,13 @@ mod tests {
         let source_paths = file_system.try_walk_directory(path);
 
         let error = source_paths.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
-        let error_kind_expectation = ErrorKind::NotADirectory;
-        let expectation = Some(error_kind_expectation);
-        assert_eq!(error_kind, expectation);
+        let directory_path = path.to_path_buf();
+        let kind = ErrorKind::NotADirectory;
+        let expectation = Some(reader::ReaderError::Directory {
+            path: directory_path,
+            kind,
+        });
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -240,11 +277,10 @@ mod tests {
 
         let file = file_system.try_create_file(path);
 
-        let error = file.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
-        let error_kind_expectation = ErrorKind::NotFound;
-        let expectation = Some(error_kind_expectation);
-        assert_eq!(error_kind, expectation);
+        let error = file.err().map(|error| error.to_string());
+        let expectation_text = "[LANGUAGE] cannot write `nowhere/mod.rs`: entity not found.";
+        let expectation = Some(String::from(expectation_text));
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -263,9 +299,8 @@ mod tests {
         let text = read_to_string(&path).unwrap();
         remove_dir_all(&directory).unwrap();
         let error = replacement.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
         let expectation = None;
-        assert_eq!(error_kind, expectation);
+        assert_eq!(error, expectation);
         let text_expectation = "struct Treasure;";
         assert_eq!(text, text_expectation);
     }
@@ -287,9 +322,8 @@ mod tests {
         let text = read_to_string(&path).unwrap();
         remove_dir_all(&directory).unwrap();
         let error = replacement.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
         let expectation = None;
-        assert_eq!(error_kind, expectation);
+        assert_eq!(error, expectation);
         let text_expectation = "struct Chest;";
         assert_eq!(text, text_expectation);
     }
@@ -323,10 +357,9 @@ mod tests {
         let text = read_to_string(&path).unwrap();
         remove_dir_all(&directory).unwrap();
         let error = file.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
-        let error_kind_expectation = ErrorKind::IsADirectory;
-        let expectation = Some(error_kind_expectation);
-        assert_eq!(error_kind, expectation);
+        let kind = ErrorKind::IsADirectory;
+        let expectation = Some(writer::WriterError::File { path, kind });
+        assert_eq!(error, expectation);
         let text_expectation = "struct Treasure;";
         assert_eq!(text, text_expectation);
     }
@@ -348,10 +381,9 @@ mod tests {
         let entry_count = read_dir(&directory).unwrap().count();
         remove_dir_all(&directory).unwrap();
         let error = replacement.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
-        let error_kind_expectation = ErrorKind::IsADirectory;
-        let expectation = Some(error_kind_expectation);
-        assert_eq!(error_kind, expectation);
+        let kind = ErrorKind::IsADirectory;
+        let expectation = Some(writer::WriterError::Replacement { path, kind });
+        assert_eq!(error, expectation);
         let count_expectation: usize = 1;
         assert_eq!(entry_count, count_expectation);
     }
@@ -365,15 +397,17 @@ mod tests {
         let replacement = file_system.try_replace_file(path);
 
         let error = replacement.err();
-        let error_text = error.as_ref().map(io::Error::to_string);
+        let file_path = path.to_path_buf();
+        let replacement_kind = ErrorKind::NotFound;
         let temporary_path = file_system.compose_temporary_path(path);
-        let temporary_path_text = temporary_path.display();
-        let absence_text = "No such file or directory (os error 2)";
-        let text_expectation = format!(
-            "{absence_text}, and the temporary file `{temporary_path_text}` remains because it cannot be removed: {absence_text}"
-        );
-        let expectation = Some(text_expectation);
-        assert_eq!(error_text, expectation);
+        let kind = ErrorKind::NotFound;
+        let expectation = Some(writer::WriterError::Removal {
+            path: file_path,
+            replacement_kind,
+            temporary_path,
+            kind,
+        });
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -421,9 +455,9 @@ mod tests {
         let presence = file_system.try_detect_directory(directory);
 
         let error = presence.err();
-        let error_kind = error.as_ref().map(io::Error::kind);
-        let error_kind_expectation = ErrorKind::NotADirectory;
-        let expectation = Some(error_kind_expectation);
-        assert_eq!(error_kind, expectation);
+        let path = directory.to_path_buf();
+        let kind = ErrorKind::NotADirectory;
+        let expectation = Some(writer::WriterError::Directory { path, kind });
+        assert_eq!(error, expectation);
     }
 }

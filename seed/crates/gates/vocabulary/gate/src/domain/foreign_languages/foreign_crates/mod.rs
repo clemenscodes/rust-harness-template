@@ -8,7 +8,7 @@ use crate::domain::foreign_languages::tokio::Tokio;
 use crate::domain::foreign_languages::toms_obvious_minimal_language::TomsObviousMinimalLanguage;
 use crate::domain::foreign_languages::web::assembly_binding_generator::WebAssemblyBindingGenerator;
 use crate::domain::foreign_languages::web::assembly_binding_generator::futures::WebAssemblyBindingGeneratorFutures;
-use gates_vocabulary_language_core_languages::Error;
+use gates_vocabulary_language_core_languages::LanguagesError;
 use gates_vocabulary_language_core_languages::foreign_languages::ForeignLanguage;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -22,7 +22,7 @@ impl Layer for ForeignCrates {
 impl ForeignCrates {
     fn compose_notation_foreign_language_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<ForeignLanguage, Error>> {
+    ) -> impl IntoIterator<Item = Result<ForeignLanguage, LanguagesError>> {
         let serde = Serde;
         let serde_java_script_object_notation = SerdeJavaScriptObjectNotation;
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
@@ -35,7 +35,7 @@ impl ForeignCrates {
 
     fn compose_concurrency_foreign_language_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<ForeignLanguage, Error>> {
+    ) -> impl IntoIterator<Item = Result<ForeignLanguage, LanguagesError>> {
         let tokio = Tokio;
         let web_assembly_binding_generator = WebAssemblyBindingGenerator;
         let web_assembly_binding_generator_futures = WebAssemblyBindingGeneratorFutures;
@@ -48,7 +48,7 @@ impl ForeignCrates {
 
     fn compose_program_foreign_language_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<ForeignLanguage, Error>> {
+    ) -> impl IntoIterator<Item = Result<ForeignLanguage, LanguagesError>> {
         let command_line_argument_parser = CommandLineArgumentParser;
         let procedural_macro2 = ProceduralMacro2;
         let standard_library = StandardLibrary;
@@ -63,7 +63,7 @@ impl ForeignCrates {
 
     pub(super) fn compose_foreign_language_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<ForeignLanguage, Error>> {
+    ) -> impl IntoIterator<Item = Result<ForeignLanguage, LanguagesError>> {
         let notation_foreign_language_outcomes = self.compose_notation_foreign_language_outcomes();
         let concurrency_foreign_language_outcomes = self
             .compose_concurrency_foreign_language_outcomes();

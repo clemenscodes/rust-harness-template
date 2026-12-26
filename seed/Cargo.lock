@@ -334,6 +334,7 @@ dependencies = [
  "gates_vocabulary_language_adapter_syntax",
  "gates_vocabulary_language_adapter_toms_obvious_minimal_language",
  "gates_vocabulary_language_application",
+ "gates_vocabulary_language_core_languages",
  "stack_domain_driven_design_core",
 ]
 

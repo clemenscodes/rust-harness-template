@@ -1,5 +1,6 @@
 use crate::layer::DomainLayer;
 use crate::layer::Layer;
+use crate::value_object::ValueObject;
 use alloc::vec::Vec;
 use core::slice::Iter;
 
@@ -37,6 +38,8 @@ impl<'identities, Identity> IntoIterator for &'identities Identities<Identity> {
 impl<Identity> Layer for Identities<Identity> {
     type Layer = DomainLayer;
 }
+
+impl<Identity> ValueObject for Identities<Identity> where Identities<Identity>: Clone + Eq {}
 
 #[cfg(test)]
 mod tests {

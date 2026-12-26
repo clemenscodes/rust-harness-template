@@ -73,6 +73,13 @@ the environment its `nix/default.nix` names in its attribute `check`. An end-to-
 `endToEnd = true` there, is left out by the `default-filter` of `.config/nextest.toml`, and runs
 under the runner its check names.
 
+A crate built without the standard library, tagged `nostd`, names `cargo/compilation/web_assembly`
+in its own `moon.yml` and in its `ci`, which runs `cargo check --release --locked --target
+wasm32v1-none --package <crate>` with the target directory `target/moon/compilation`, and
+`nix/build/compilation/web_assembly` in its `pure`, which builds the check
+`compilation-web_assembly-<crate>` that the attribute `compilationTargets` of its `nix/default.nix`
+names. A check links nothing.
+
 ## The commit message
 
 The message of a commit is judged when the commit is made, by the hook `commit-msg`. The dev shell
@@ -132,12 +139,14 @@ A family of the stack never admits the tag of a product. The dependencies of the
 | `<crate>:cargo/crate` | a crate that does not build, and a test of it that fails |
 | `<crate>:cargo/vocabulary` | an identifier not made, without a gap, of whole terms of its languages: its own context, the contexts of its path dependencies, the foreign languages its manifest names, and Rust; a comment; a test attribute anywhere but in front of the test module at the bottom; an identifier with digits or letters outside ASCII. A name the code declares, a binding, a field or an item, passes only on the terms of the contexts; a name a foreign language lists may be used but not declared again, so a parameter `runtime` needs the term `Runtime` |
 | `<crate>:cargo/coverage` | a region of production code that no test reaches; `src/main.rs` and the test module are not judged. Only the regions under the `src` of the crate count: the measurement hands `llvm-cov export` that directory, and where none of its sources contains a region, `llvm-cov` exports every file the tests reach instead, so the measurement then writes the empty report |
+| `<crate>:cargo/compilation/<target>` | for a crate whose `nix/default.nix` names the attribute `compilationTargets`, such as `stack_domain_driven_design_core` for `web_assembly`, a crate that does not compile for that target, checked through `cargo check` without linking |
 | `nix/build/ubiquitous-language` | a book `docs/UBIQUITOUS_LANGUAGE.md` that differs from what the vocabulary prints, a crate with a context and no book, a context that names no crate |
 | `nix/build/participle` | a term whose head, its last word, is a participle, the nouns of its list excepted; a noun of a product that ends in -ing or -ed, such as `Posting`, joins that list with a dated decision of the owner |
 | `nix/build/unused-term` | a term no package name and no identifier of production code spells |
 | `nix/build/sibling` | two sibling directories, crates or modules whose names begin with the same word |
 | `nix/build/verb` | a function named for a thing whose body is no getter |
 | `nix/build/word` | in every file of the tree, a text or a name that contains a word `nix/flake/checks/word/refused_forms.txt` lists, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
+| `nix/build/error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored (owner, 2026-12-25) |
 | `nix/build/signature` | an `as` cast outside `From` or `TryFrom`, a function that returns a `Result` and is not named `try_`, a numeric literal with a suffix or underscores, lower-case hexadecimal |
 | `nix/build/interface` | a glob import, a `pub use` past its own child, a `pub use` of another crate's item, a second publication of what a child published |
 | `nix/build/test` | a source that starts a program in a crate that is not end-to-end, a unit-tested source that names a library behind infrastructure, an end-to-end crate nextest's default filter leaves in, a file under `tests` outside `tests/assets`, a decision inside a `src/main.rs` |
@@ -312,6 +321,16 @@ Broken by a function `amount_limit` that returns a `Result` and the number `1_00
 [SIGNATURE] 2 signatures and numbers break a rule of docs/STYLE.md.
 ```
 
+### `nix/build/error`
+
+Broken by `pub enum Error { Absence }` in `products_ledger_core_amount`.
+
+```
+[ERROR] error reads the production code of every source under `crates`.
+[ERROR] ./crates/products/ledger/core/amount/src/lib.rs:3: the type `Error` belongs to no concept. Name it for the concept that fails, as docs/STYLE.md states.
+[ERROR] 1 findings break the rules of errors of docs/STYLE.md (owner, 2026-12-25): every concept owns its error, and an error wraps the concrete error of a port as a typed field, never as a text.
+```
+
 ### `nix/build/interface`
 
 Broken by `pub use stack_domain_driven_design_core::value_object::ValueObject;` in `products_ledger_core_amount`.
@@ -481,6 +500,27 @@ which every tag of a layer would admit.
   │ stack_domain_driven_design_adapter_repository_memory. The tag #nostd
   │ requires a dependency to have one of the following tags: #nostd, #tool,
   │ #nostd.
+```
+
+### `<crate>:cargo/compilation/web_assembly`
+
+Broken by `extern crate std;` in the `lib.rs` of `stack_domain_driven_design_core`.
+
+```
+error[E0463]: can't find crate for `std`
+ --> crates/stack/domain_driven_design/core/src/lib.rs:4:1
+  |
+4 | extern crate std;
+  | ^^^^^^^^^^^^^^^^^ can't find crate
+  |
+  = note: the `wasm32v1-none` target may not support the standard library
+
+For more information about this error, try `rustc --explain E0463`.
+error: could not compile `stack_domain_driven_design_core` (lib) due to 1 previous error
+
+  × Task stack_domain_driven_design_core:cargo/compilation/web_assembly failed
+  │ to run.
+  ╰─▶ Process cargo failed: exit code 101
 ```
 
 ### `the hook commit-msg`

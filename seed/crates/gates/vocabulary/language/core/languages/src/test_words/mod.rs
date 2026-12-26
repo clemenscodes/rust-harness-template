@@ -1,5 +1,5 @@
-use gates_vocabulary_language_core_language::Error;
 use gates_vocabulary_language_core_language::Language;
+use gates_vocabulary_language_core_language::LanguageError;
 use gates_vocabulary_language_core_language::vocabulary::{Spellings, Vocabulary};
 use stack_domain_driven_design_core::factory::Factory;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -15,9 +15,9 @@ impl Layer for TestWords {
 
 impl Factory<Language> for TestWords {
     type Blueprint<'blueprint> = ();
-    type Error = Error;
+    type FactoryError = LanguageError;
 
-    fn try_create_product(&self, _: ()) -> Result<Language, Error> {
+    fn try_create_product(&self, _: ()) -> Result<Language, LanguageError> {
         let Self { word_texts } = self;
         let test_word_texts: &[&str] = word_texts;
         let spellings = Spellings::try_from(test_word_texts)?;
@@ -101,8 +101,8 @@ mod tests {
 
         let text_literal = "test word";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let error = Error::Word { error: word_error };
+        let word_error = word::WordError::Word { text };
+        let error = LanguageError::Word { error: word_error };
         let expectation = Err(error);
         assert_eq!(language, expectation);
     }

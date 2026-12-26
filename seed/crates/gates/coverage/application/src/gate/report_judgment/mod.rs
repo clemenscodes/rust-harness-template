@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::gate::GateError;
 use crate::gate::Judgment;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use stack_domain_driven_design_core::query::Query;
@@ -16,5 +16,5 @@ impl<InputType> Layer for ReportJudgment<InputType> {
 }
 
 impl<InputType: Read> Query for ReportJudgment<InputType> {
-    type Output = Result<Judgment, Error>;
+    type Output = Result<Judgment, GateError>;
 }

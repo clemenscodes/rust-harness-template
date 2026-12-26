@@ -13,8 +13,10 @@ such crate in every profile, so `cargo nextest run` on a machine never reaches t
 
 Every crate of the flake gets its check `<crate>`, which builds and tests it, and its check
 `coverage-<crate>`; every crate that has a context under `crates/gates/vocabulary/gate/src/domain/contexts`
-gets its check `vocabulary-<crate>`. Beside them are the gates of the whole tree: `format`,
-`statix`, `deadnix`, `comment`, `unsafe-code`, `ubiquitous-language`, `participle`, `sibling`, `verb`,
+gets its check `vocabulary-<crate>`. Every crate whose `nix/default.nix` names
+`compilationTargets` gets its check `compilation-<target>-<crate>` for every target it names, as
+`compilation/README.md` states. Beside them are the gates of the whole tree: `format`, `statix`,
+`deadnix`, `comment`, `unsafe-code`, `ubiquitous-language`, `participle`, `sibling`, `verb`,
 `unused-term`, `rustfmt`, `word`, `signature`, `interface`, `test`, `layer`, `adapter`,
 `dependencies`, `crate-name`, `pipeline`, `outputs`, `book`, `shell` and `license`. Each check reads
 only the paths it needs, cut out of the tree. `docs/GATES.md` states what each refuses and what
@@ -39,10 +41,9 @@ the packages it names, called with `callPackage`, whose result extends what the 
 names for the check `coverage-<crate>` alone: the `arguments` of `cargo llvm-cov`, the `tools` the
 build runs and the `environment`, added to the one of `check`.
 
-The generators of the checks `browser-<crate>`, `feature-<feature>-<crate>` and
-`compilation-<target>-<crate>` are left out of this repository. A product that ships for the browser,
-declares Cargo features in a program or compiles for another target lifts them from the repository
-this harness comes from.
+The generators of the checks `browser-<crate>` and `feature-<feature>-<crate>` are left out of this
+repository. A product that ships for the browser or declares Cargo features in a program lifts them
+from the repository this harness comes from.
 
 The gates that judge the production code of Rust read what `tool_vocabulary --tokens` prints, so they
 read what Rust tokenizes and what syn declares and never a string, a comment or a test module.

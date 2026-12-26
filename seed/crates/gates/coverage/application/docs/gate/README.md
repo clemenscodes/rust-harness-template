@@ -8,8 +8,12 @@ gaps of the report outside them, every region no test reaches outside a test mod
 `src/main.rs`.
 
 It answers with a `gate::Judgment`. Its `outcome` is `Outcome::Success` where no gap remains and
-`Outcome::Error` otherwise, and it reads as the success text or as a line for every gap. A report
-whose file cannot be read is `Error::ReportExport`, a report the decoder refuses `Error::Report`, a
-source that cannot be read `Error::Source` and a source that is no Rust `Error::Syntax`.
+`Outcome::Error` otherwise, and it reads as the success text or as a line for every gap.
+
+The gate has its own `gate::GateError`, which wraps the error of each port it reaches as a typed field:
+`gate::GateError::Reader` with the `reader::ReaderError` for a report file or a source that cannot be read,
+`gate::GateError::Decoder` with the `decoder::DecoderError` for a report the decoder refuses, and
+`gate::GateError::Parser` with the `parser::ParserError` for a source that is no Rust. No error of a port
+becomes a text before the program writes it.
 
 The judgment only reads, so it is a query.

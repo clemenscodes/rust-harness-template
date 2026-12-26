@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -94,16 +94,6 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["File", "Index"];
-            let definition = "The index of the file of an export region among the filenames of its function.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["File", "Count"];
-            let definition = "How many filenames a function of an export has, below which a file index has to be.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Locate", "Filename"];
             let definition = "To locate the filename of a file index among the filenames of a function, and to refuse a file index past them.";
             TermText::new(spelling, definition)
@@ -155,7 +145,7 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         },
         {
             let spelling: &[&str] = &["Syntax"];
-            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser.";
+            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at, and which it converts into the error of the parser.";
             TermText::new(spelling, definition)
         },
         {
@@ -179,11 +169,6 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Message"];
-            let definition = "A message of Cargo in JSON on the output of a build. Also the error of a line of that output that is no such message.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Reason"];
             let definition = "The reason of a message of Cargo, such as compiler-artifact.";
             TermText::new(spelling, definition)
@@ -196,11 +181,6 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
         {
             let spelling: &[&str] = &["Test", "Executable"];
             let definition = "An executable of a test that a message of Cargo names, with the manifest of its package.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Test", "Executable", "Absence"];
-            let definition = "A message or a build that names no test executable.";
             TermText::new(spelling, definition)
         },
         {
@@ -234,40 +214,15 @@ impl GatesCoverageAdapterJavaScriptObjectNotationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Write", "Input", "Error"];
-            let definition = "To write the error of an input that cannot be read, naming the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Export", "Error"];
-            let definition = "To write the error of a report that is no llvm-cov export, naming the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Message", "Error"];
-            let definition = "To write the error of a line of the output of a build that is no message of Cargo, naming the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Test", "Executable", "Absence"];
-            let definition = "To write the error of a build that made no executable of a test.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "File", "Error"];
-            let definition = "To write the error of a region whose file index is past the file indexes of its function.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Position", "Error"];
-            let definition = "To write the error of a position of a region that is no position, naming the path of its source.";
+            let spelling: &[&str] = &["Compose", "Category"];
+            let definition = "To compose the category of the decoder out of the category serde_json gives its error.";
             TermText::new(spelling, definition)
         },
     ];
 }
 
 impl TryFrom<GatesCoverageAdapterJavaScriptObjectNotationContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(
         _: GatesCoverageAdapterJavaScriptObjectNotationContext,

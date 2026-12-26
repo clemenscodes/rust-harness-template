@@ -5,7 +5,7 @@ mod error;
 mod rust;
 mod test_words;
 
-pub use error::Error;
+pub use error::LanguagesError;
 
 use crate::contexts::{Context, Contexts};
 use crate::foreign_languages::{ForeignLanguage, ForeignLanguages};
@@ -68,14 +68,16 @@ impl Languages {
 }
 
 impl TryFrom<(Vec<Context>, Vec<ForeignLanguage>)> for Languages {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(
         (context_list, foreign_language_list): (Vec<Context>, Vec<ForeignLanguage>),
     ) -> Result<Self, Self::Error> {
         let rust_language = Rust::try_from(());
         let test_words = TestWords::from(());
-        let test_word_language = test_words.try_create_product(()).map_err(Error::from);
+        let test_word_language = test_words
+            .try_create_product(())
+            .map_err(LanguagesError::from);
         let rust_languages = |rust: Rust| {
             let word_languages = |word_language: Language| {
                 let foreign_languages: ForeignLanguages = foreign_language_list

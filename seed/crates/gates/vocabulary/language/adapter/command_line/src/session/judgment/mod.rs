@@ -37,7 +37,7 @@ impl<ErrorStream> From<ErrorStream> for Judgment<ErrorStream> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gates_vocabulary_language_application::Error;
+    use gates_vocabulary_language_application::gate::GateError;
     use std::io::BufWriter;
     use std::path::PathBuf;
 
@@ -47,7 +47,7 @@ mod tests {
         pub(super) fn judgment_errors() -> Result<(), Errors> {
             let path_text = "crates/harbor";
             let path = PathBuf::from(path_text);
-            let error = Error::SourceAbsence { path };
+            let error = GateError::SourceAbsence { path };
             let errors = Errors::from(error);
             Err(errors)
         }

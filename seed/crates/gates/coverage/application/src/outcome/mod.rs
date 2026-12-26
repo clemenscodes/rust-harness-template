@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::measurement::MeasurementError;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use std::process::ExitCode;
 
@@ -12,8 +12,8 @@ impl Layer for Outcome {
     type Layer = ApplicationLayer;
 }
 
-impl From<&Result<(), Error>> for Outcome {
-    fn from(measurement: &Result<(), Error>) -> Self {
+impl From<&Result<(), MeasurementError>> for Outcome {
+    fn from(measurement: &Result<(), MeasurementError>) -> Self {
         match measurement {
             Ok(()) => Self::Success,
             Err(_) => Self::Error,
@@ -57,7 +57,7 @@ mod tests {
     #[test]
     fn a_measurement_that_writes_its_report_is_a_success_and_a_failing_measurement_is_an_error() {
         let success_measurement = Ok(());
-        let error_measurement = Err(Error::Words);
+        let error_measurement = Err(MeasurementError::Words);
 
         let success_outcome = Outcome::from(&success_measurement);
         let error_outcome = Outcome::from(&error_measurement);

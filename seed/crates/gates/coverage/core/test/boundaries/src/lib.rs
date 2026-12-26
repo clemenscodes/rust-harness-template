@@ -1,8 +1,5 @@
-mod parser;
-
+pub mod parser;
 pub mod test_boundary;
-
-pub use parser::Parser;
 
 use crate::test_boundary::TestBoundary;
 use gates_coverage_core_span::Span;

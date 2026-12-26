@@ -1,7 +1,7 @@
 mod export_region;
 mod kind;
 
-use crate::error::Error;
+use crate::error::JavaScriptObjectNotationError;
 use crate::export::data::functions::function::export_regions::export_region::ExportRegion;
 use crate::export::data::functions::function::export_regions::kind::Kind;
 use crate::export::data::functions::function::filenames::Filenames;
@@ -20,7 +20,10 @@ impl Layer for ExportRegions {
 }
 
 impl ExportRegions {
-    pub(super) fn try_decode_regions(&self, filenames: &Filenames) -> Result<Regions, Error> {
+    pub(super) fn try_decode_regions(
+        &self,
+        filenames: &Filenames,
+    ) -> Result<Regions, JavaScriptObjectNotationError> {
         let Self { export_regions } = self;
         let mut region_sequence = Vec::new();
         for export_region in export_regions {
@@ -129,7 +132,10 @@ mod tests {
 
         let regions = export_regions.try_decode_regions(&filenames);
 
-        let error_text = regions.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            regions.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] a region refers to file index 1, but the file indexes of its function end before 1.";
         assert_eq!(error_text, expectation);
     }
@@ -143,7 +149,10 @@ mod tests {
 
         let regions = export_regions.try_decode_regions(&filenames);
 
-        let error_text = regions.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            regions.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] crates/harbor/src/lib.rs:4:1: the span ends at 3:9, before it starts.";
         assert_eq!(error_text, expectation);
     }

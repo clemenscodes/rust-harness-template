@@ -1,6 +1,4 @@
-mod profile_store;
-
-pub use profile_store::ProfileStore;
+pub mod profile_store;
 
 use gates_coverage_core_invocation::Variable;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};

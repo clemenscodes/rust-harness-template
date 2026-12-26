@@ -14,7 +14,7 @@ pub mod source;
 pub mod vocabulary;
 
 pub use code::Code;
-pub use error::Error;
+pub use error::LanguageError;
 pub use term_text::TermText;
 pub use terms::Terms;
 pub use unknown_vocabulary::UnknownVocabulary;
@@ -60,7 +60,7 @@ impl From<Vocabulary> for Language {
 }
 
 impl TryFrom<&[TermText]> for Language {
-    type Error = Error;
+    type Error = LanguageError;
 
     fn try_from(term_texts: &[TermText]) -> Result<Self, Self::Error> {
         let terms = Terms::try_from(term_texts)?;
@@ -72,7 +72,7 @@ impl TryFrom<&[TermText]> for Language {
 }
 
 impl TryFrom<&[&str]> for Language {
-    type Error = Error;
+    type Error = LanguageError;
 
     fn try_from(name_texts: &[&str]) -> Result<Self, Self::Error> {
         let names = Names::try_from(name_texts)?;
@@ -290,13 +290,13 @@ pub(crate) mod tests {
 
         let text_literal = "not a word";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let spelling_error = term::spelling::Error::Word { error: word_error };
-        let term_error = term::Error::Spelling {
+        let word_error = word::WordError::Word { text };
+        let spelling_error = term::spelling::SpellingError::Word { error: word_error };
+        let term_error = term::TermError::Spelling {
             term_text,
             error: spelling_error,
         };
-        let error = Error::Term { error: term_error };
+        let error = LanguageError::Term { error: term_error };
         let expectation = Err(error);
         assert_eq!(language, expectation);
     }
@@ -340,8 +340,8 @@ pub(crate) mod tests {
 
         let text_literal = "_";
         let text = String::from(text_literal);
-        let name_error = name::Error::Name { text };
-        let error = Error::Name { error: name_error };
+        let name_error = name::NameError::Name { text };
+        let error = LanguageError::Name { error: name_error };
         let expectation = Err(error);
         assert_eq!(language, expectation);
     }

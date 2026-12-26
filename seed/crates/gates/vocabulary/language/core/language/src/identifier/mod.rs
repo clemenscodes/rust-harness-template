@@ -23,7 +23,7 @@ impl Identifier {
 }
 
 impl TryFrom<&str> for Identifier {
-    type Error = word::Error;
+    type Error = word::WordError;
 
     fn try_from(text: &str) -> Result<Self, Self::Error> {
         let pieces = Pieces::from(text);
@@ -90,7 +90,7 @@ pub(crate) mod tests {
 
         let word_text_literal = "2";
         let word_text = String::from(word_text_literal);
-        let error = word::Error::Word { text: word_text };
+        let error = word::WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(identifier, expectation);
     }
@@ -103,7 +103,7 @@ pub(crate) mod tests {
 
         let word_text_literal = "1";
         let word_text = String::from(word_text_literal);
-        let error = word::Error::Word { text: word_text };
+        let error = word::WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(identifier, expectation);
     }
@@ -116,7 +116,7 @@ pub(crate) mod tests {
 
         let word_text_literal = "слово";
         let word_text = String::from(word_text_literal);
-        let error = word::Error::Word { text: word_text };
+        let error = word::WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(identifier, expectation);
     }

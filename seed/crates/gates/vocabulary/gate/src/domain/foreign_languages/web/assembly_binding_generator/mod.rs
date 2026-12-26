@@ -1,7 +1,7 @@
 pub(in crate::domain::foreign_languages) mod futures;
 
 use gates_vocabulary_language_core_foreign_name::ForeignName;
-use gates_vocabulary_language_core_languages::Error;
+use gates_vocabulary_language_core_languages::LanguagesError;
 use gates_vocabulary_language_core_languages::foreign_languages::ForeignLanguage;
 use stack_domain_driven_design_core::anti_corruption_layer::AntiCorruptionLayer;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -40,7 +40,7 @@ impl WebAssemblyBindingGenerator {
 }
 
 impl TryFrom<WebAssemblyBindingGenerator> for ForeignLanguage {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: WebAssemblyBindingGenerator) -> Result<Self, Self::Error> {
         let foreign_name_text = WebAssemblyBindingGenerator::NAME;

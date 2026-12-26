@@ -2,7 +2,7 @@ mod context;
 
 pub use context::Context;
 
-use crate::Error;
+use crate::LanguagesError;
 use crate::foreign_languages::ForeignLanguages;
 use gates_vocabulary_language_core_language::Language;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -38,7 +38,7 @@ impl Contexts {
         language
     }
 
-    pub fn try_select_context(&self, path: &Path) -> Result<&Context, Error> {
+    pub fn try_select_context(&self, path: &Path) -> Result<&Context, LanguagesError> {
         let Self { contexts } = self;
         let current_directory = Component::CurDir;
         let component_criterion = |component: &Component<'_>| *component != current_directory;
@@ -51,7 +51,7 @@ impl Contexts {
             }
         }
         let error_path = path.to_path_buf();
-        let error = Error::Context { path: error_path };
+        let error = LanguagesError::Context { path: error_path };
         Err(error)
     }
 }
@@ -160,7 +160,7 @@ mod tests {
         let context = contexts.try_select_context(path);
 
         let error_path = PathBuf::from(path_text);
-        let error = Error::Context { path: error_path };
+        let error = LanguagesError::Context { path: error_path };
         let expectation = Err(error);
         assert_eq!(context, expectation);
     }
@@ -174,7 +174,7 @@ mod tests {
         let context = contexts.try_select_context(path);
 
         let error_path = PathBuf::from(path_text);
-        let error = Error::Context { path: error_path };
+        let error = LanguagesError::Context { path: error_path };
         let expectation = Err(error);
         assert_eq!(context, expectation);
     }
@@ -188,7 +188,7 @@ mod tests {
         let context = contexts.try_select_context(path);
 
         let error_path = PathBuf::from(path_text);
-        let error = Error::Context { path: error_path };
+        let error = LanguagesError::Context { path: error_path };
         let expectation = Err(error);
         assert_eq!(context, expectation);
     }

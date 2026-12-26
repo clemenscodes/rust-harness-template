@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -44,11 +44,6 @@ impl GatesVocabularyLanguageAdapterFileSystemContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Temporary", "Path"];
-            let definition = "The path of a file with a suffix, beside the file, which a text is first put into and then renamed over the file.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Compose", "Temporary", "Path"];
             let definition = "To compose the temporary path beside the path of a file.";
             TermText::new(spelling, definition)
@@ -64,23 +59,13 @@ impl GatesVocabularyLanguageAdapterFileSystemContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Removal"];
-            let definition = "The removal of a temporary file whose replacement failed, and the error where that removal failed as well.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Replacement"];
-            let definition = "The renaming of the temporary file of a path over that file.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Metadata"];
             let definition = "What the file system states about a path, such as whether it is a directory.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Error", "Kind"];
-            let definition = "The kind of an io::Error, such as the invalid data of a manifest that is no TOML.";
+            let definition = "The kind of an io::Error, such as not found for a directory that is absent.";
             TermText::new(spelling, definition)
         },
         {
@@ -102,7 +87,7 @@ impl GatesVocabularyLanguageAdapterFileSystemContext {
 }
 
 impl TryFrom<GatesVocabularyLanguageAdapterFileSystemContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesVocabularyLanguageAdapterFileSystemContext) -> Result<Self, Self::Error> {
         let directory_name = GatesVocabularyLanguageAdapterFileSystemContext::DIRECTORY_NAME;

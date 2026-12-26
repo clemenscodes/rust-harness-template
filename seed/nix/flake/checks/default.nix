@@ -16,11 +16,13 @@ let
   inherit (lib)
     any
     attrNames
+    concatMap
     concatStringsSep
     filter
     hasPrefix
     hasSuffix
     listToAttrs
+    mapAttrsToList
     nameValuePair
     optionalAttrs
     removePrefix
@@ -127,8 +129,23 @@ let
       )
     ) crates
   );
+  compilationChecks = listToAttrs (
+    concatMap (
+      crate:
+      mapAttrsToList (
+        targetName: targetTriple:
+        nameValuePair "compilation-${targetName}-${crate.name}" (
+          callPackage ./compilation {
+            inherit craneLibrary targetTriple;
+            inherit (crate) name;
+            source = crateSource crate;
+          }
+        )
+      ) crate.compilationTargets
+    ) (filter (crate: crate ? compilationTargets) crates)
+  );
   dependencyTable = callPackage ./dependency_table { };
-  gates = crateChecks // vocabularyChecks // coverageChecks // treeChecks;
+  gates = crateChecks // vocabularyChecks // coverageChecks // compilationChecks // treeChecks;
   treeChecks = {
     format = callPackage ./format { inherit formatter self; };
     statix = callPackage ./statix { inherit self; };
@@ -193,6 +210,10 @@ let
     signature = callPackage ./signature {
       inherit vocabulary;
       source = sourceTree "signature" [ "crates" ];
+    };
+    error = callPackage ./error {
+      inherit vocabulary;
+      source = sourceTree "error" [ "crates" ];
     };
     interface = callPackage ./interface {
       inherit vocabulary;

@@ -38,7 +38,7 @@ impl FromIterator<Name> for Names {
 }
 
 impl TryFrom<&[&str]> for Names {
-    type Error = name::Error;
+    type Error = name::NameError;
 
     fn try_from(name_texts: &[&str]) -> Result<Self, Self::Error> {
         let mut name_list = Vec::new();
@@ -104,8 +104,8 @@ mod tests {
         let text = String::from(text_literal);
         let word_text_literal = "is empty";
         let word_text = String::from(word_text_literal);
-        let word_error = word::Error::Word { text: word_text };
-        let error = name::Error::Word {
+        let word_error = word::WordError::Word { text: word_text };
+        let error = name::NameError::Word {
             text,
             error: word_error,
         };

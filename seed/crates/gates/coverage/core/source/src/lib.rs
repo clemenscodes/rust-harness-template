@@ -1,6 +1,4 @@
-mod reader;
-
-pub use reader::Reader;
+pub mod reader;
 
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;

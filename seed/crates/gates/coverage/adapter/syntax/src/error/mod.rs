@@ -1,12 +1,10 @@
-use gates_coverage_core_test_boundaries::test_boundary;
+use gates_coverage_core_test_boundaries::{parser, test_boundary};
 use proc_macro2::LineColumn;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use std::error;
-use std::fmt;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
-pub enum Error {
+pub enum SyntaxError {
     Syntax {
         path: PathBuf,
         line: usize,
@@ -14,15 +12,15 @@ pub enum Error {
         error: ::syn::Error,
     },
     TestBoundary {
-        error: test_boundary::Error,
+        error: test_boundary::TestBoundaryError,
     },
 }
 
-impl Layer for Error {
+impl Layer for SyntaxError {
     type Layer = InfrastructureLayer;
 }
 
-impl From<(&Path, ::syn::Error)> for Error {
+impl From<(&Path, ::syn::Error)> for SyntaxError {
     fn from((source_path, error): (&Path, ::syn::Error)) -> Self {
         let path = source_path.to_path_buf();
         let LineColumn {
@@ -39,76 +37,75 @@ impl From<(&Path, ::syn::Error)> for Error {
     }
 }
 
-impl From<test_boundary::Error> for Error {
-    fn from(error: test_boundary::Error) -> Self {
+impl From<test_boundary::TestBoundaryError> for SyntaxError {
+    fn from(error: test_boundary::TestBoundaryError) -> Self {
         Self::TestBoundary { error }
     }
 }
 
-impl fmt::Display for Error {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Syntax {
+impl From<SyntaxError> for parser::ParserError {
+    fn from(error: SyntaxError) -> Self {
+        match error {
+            SyntaxError::Syntax {
                 path,
                 line,
                 column,
                 error,
-            } => {
-                let path_text = path.display();
-                write!(
-                    formatter,
-                    "[COVERAGE] {path_text}:{line}:{column}: the source is not valid Rust: {error}."
-                )
-            }
-            Self::TestBoundary { error } => write!(formatter, "{error}"),
+            } => Self::Syntax {
+                path,
+                line,
+                column,
+                foreign_message: error.to_string(),
+            },
+            SyntaxError::TestBoundary { error } => Self::TestBoundary { error },
         }
     }
 }
-
-impl error::Error for Error {}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn a_source_that_is_no_rust_names_its_path_its_line_its_column_and_the_syn_error() {
+    fn a_source_that_is_no_rust_is_a_parser_error_with_its_path_its_line_its_column_and_the_syn_message()
+     {
         let path_text = "crates/harbor/src/lib.rs";
-        let path = PathBuf::from(path_text);
-        let line: usize = 3;
-        let column: usize = 9;
+        let path = Path::new(path_text);
         let span = proc_macro2::Span::call_site();
-        let syntax_error_text = "expected item";
-        let syntax_error = ::syn::Error::new(span, syntax_error_text);
-        let error = Error::Syntax {
-            path,
+        let syntax_error = ::syn::Error::new(span, "expected item");
+        let error = SyntaxError::from((path, syntax_error));
+
+        let parser_error = parser::ParserError::from(error);
+
+        let source_path = path.to_path_buf();
+        let line: usize = 1;
+        let column: usize = 1;
+        let foreign_message = String::from("expected item");
+        let expectation = parser::ParserError::Syntax {
+            path: source_path,
             line,
             column,
-            error: syntax_error,
+            foreign_message,
         };
-
-        let error_text = error.to_string();
-
-        let expectation = "[COVERAGE] crates/harbor/src/lib.rs:3:9: the source is not valid Rust: expected item.";
-        assert_eq!(error_text, expectation);
+        assert_eq!(parser_error, expectation);
     }
 
     #[test]
-    fn a_test_module_that_is_no_line_range_states_its_test_boundary_error() {
+    fn a_test_module_that_is_no_line_range_is_a_parser_error_with_its_test_boundary_error() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let opening_line: usize = 5;
         let closing_line: usize = 3;
-        let line_error = test_boundary::Error::Line {
+        let line_error = test_boundary::TestBoundaryError::Line {
             path,
             opening_line,
             closing_line,
         };
-        let error = Error::from(line_error);
+        let error = SyntaxError::from(line_error.clone());
 
-        let error_text = error.to_string();
+        let parser_error = parser::ParserError::from(error);
 
-        let expectation = "[COVERAGE] a test module in `crates/harbor/src/lib.rs` opens on line 5 and closes on line 3, but its opening line must be at least 1 and at most its closing line.";
-        assert_eq!(error_text, expectation);
+        let expectation = parser::ParserError::TestBoundary { error: line_error };
+        assert_eq!(parser_error, expectation);
     }
 }

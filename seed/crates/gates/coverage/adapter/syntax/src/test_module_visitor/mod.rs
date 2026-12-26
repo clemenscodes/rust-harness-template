@@ -12,7 +12,7 @@ use std::vec::IntoIter;
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub(super) struct TestModuleVisitor {
     path: PathBuf,
-    test_boundaries: Vec<Result<TestBoundary, test_boundary::Error>>,
+    test_boundaries: Vec<Result<TestBoundary, test_boundary::TestBoundaryError>>,
 }
 
 impl Layer for TestModuleVisitor {
@@ -66,8 +66,8 @@ impl From<&Path> for TestModuleVisitor {
 }
 
 impl IntoIterator for TestModuleVisitor {
-    type Item = Result<TestBoundary, test_boundary::Error>;
-    type IntoIter = IntoIter<Result<TestBoundary, test_boundary::Error>>;
+    type Item = Result<TestBoundary, test_boundary::TestBoundaryError>;
+    type IntoIter = IntoIter<Result<TestBoundary, test_boundary::TestBoundaryError>>;
 
     fn into_iter(self) -> Self::IntoIter {
         let Self {

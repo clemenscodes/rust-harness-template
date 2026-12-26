@@ -2,7 +2,7 @@
 
 The press `press::Press` is an application service over the writer of the books, a driven port of
 the core. It runs one command, `press::BookEdition`, through its `SynchronousCommandHandler`, and
-answers with the `press::edition::Edition` of every book, or with the `Error` that refused the
+answers with the `press::edition::Edition` of every book, or with the `press::PressError` that refused the
 edition as a whole.
 
 With no directory the book edition issues every book, with directories it issues the books of the
@@ -24,8 +24,9 @@ The edition contains a `press::edition::BookEntry` for every book, in the order 
 - `BookEntry::Publication`, a book that went out, with the count of its terms;
 - `BookEntry::Omission`, a book of an edition of no directory whose `docs` directory is absent,
   which is passed over;
-- `BookEntry::Error`, the error of a book that cannot be written, `Error::Book`, or of a directory
-  whose presence cannot be detected, `Error::Directory`.
+- `BookEntry::Error`, the error of a book whose text cannot be written, `press::PressError::Book`, or
+  the `writer::WriterError` of a book that cannot be created or replaced or of a directory whose presence
+  cannot be detected, `press::PressError::Writer`.
 
 A book edition that names directories writes each book without a look at its directory. Each entry
 reads as the line the command line reports.

@@ -1,4 +1,7 @@
+use gates_vocabulary_language_core_dependencies::decoder;
 use gates_vocabulary_language_core_language::defects::Defects;
+use gates_vocabulary_language_core_language::parser;
+use gates_vocabulary_language_core_language::reader;
 use gates_vocabulary_language_core_language::{UnknownVocabulary, UnusedTerms};
 use gates_vocabulary_language_core_languages as languages;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
@@ -7,19 +10,22 @@ use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
-#[derive(Debug)]
-pub enum Error {
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum GateError {
+    Reader {
+        error: reader::ReaderError,
+    },
     File {
         path: PathBuf,
-        error: io::Error,
+        kind: io::ErrorKind,
     },
     Manifest {
         path: PathBuf,
-        error: io::Error,
+        error: decoder::DecoderError,
     },
     Syntax {
         path: PathBuf,
-        error: io::Error,
+        error: parser::ParserError,
     },
     Language {
         path: PathBuf,
@@ -33,53 +39,43 @@ pub enum Error {
     SourceAbsence {
         path: PathBuf,
     },
-    Book {
-        path: PathBuf,
-        error: io::Error,
-    },
-    Directory {
-        path: PathBuf,
-        error: io::Error,
-    },
     Vocabulary {
-        error: languages::Error,
+        error: languages::LanguagesError,
     },
 }
 
-impl Layer for Error {
+impl Layer for GateError {
     type Layer = ApplicationLayer;
 }
 
-impl Error {
+impl GateError {
     const LINE_SEPARATOR: &'static str = "\n";
 
     fn try_write_file_error(
         formatter: &mut fmt::Formatter<'_>,
         path: &Path,
-        error: &io::Error,
+        kind: io::ErrorKind,
     ) -> fmt::Result {
         let path_text = path.display();
-        write!(formatter, "[LANGUAGE] cannot read `{path_text}`: {error}.")
+        write!(formatter, "[LANGUAGE] cannot read `{path_text}`: {kind}.")
     }
 
     fn try_write_manifest_error(
         formatter: &mut fmt::Formatter<'_>,
         path: &Path,
-        error: &io::Error,
+        error: &decoder::DecoderError,
     ) -> fmt::Result {
         let path_text = path.display();
-        let manifest_error_text = error.to_string();
-        let reason = manifest_error_text.trim_end();
         write!(
             formatter,
-            "[LANGUAGE] `{path_text}` is not a valid crate manifest: {reason}."
+            "[LANGUAGE] `{path_text}` is not a valid crate manifest: {error}."
         )
     }
 
     fn try_write_syntax_error(
         formatter: &mut fmt::Formatter<'_>,
         path: &Path,
-        error: &io::Error,
+        error: &parser::ParserError,
     ) -> fmt::Result {
         let path_text = path.display();
         write!(formatter, "[LANGUAGE] {path_text}:{error}.")
@@ -128,33 +124,13 @@ impl Error {
             "[LANGUAGE] there is no Rust source under `{path_text}`."
         )
     }
-
-    fn try_write_book_error(
-        formatter: &mut fmt::Formatter<'_>,
-        path: &Path,
-        error: &io::Error,
-    ) -> fmt::Result {
-        let path_text = path.display();
-        write!(formatter, "[LANGUAGE] cannot write `{path_text}`: {error}.")
-    }
-
-    fn try_write_directory_error(
-        formatter: &mut fmt::Formatter<'_>,
-        path: &Path,
-        error: &io::Error,
-    ) -> fmt::Result {
-        let path_text = path.display();
-        write!(
-            formatter,
-            "[LANGUAGE] cannot check whether `{path_text}` is a directory: {error}."
-        )
-    }
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for GateError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::File { path, error } => Self::try_write_file_error(formatter, path, error),
+            Self::Reader { error } => write!(formatter, "{error}"),
+            Self::File { path, kind } => Self::try_write_file_error(formatter, path, *kind),
             Self::Manifest { path, error } => {
                 Self::try_write_manifest_error(formatter, path, error)
             }
@@ -168,33 +144,34 @@ impl fmt::Display for Error {
                 Self::try_write_terms_error(formatter, path, unused_terms)
             }
             Self::SourceAbsence { path } => Self::try_write_source_absence(formatter, path),
-            Self::Book { path, error } => Self::try_write_book_error(formatter, path, error),
-            Self::Directory { path, error } => {
-                Self::try_write_directory_error(formatter, path, error)
-            }
             Self::Vocabulary { error } => write!(formatter, "[LANGUAGE] {error}."),
         }
     }
 }
 
-impl error::Error for Error {
+impl error::Error for GateError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
-            Self::File { error, .. } => Some(error),
+            Self::Reader { error } => Some(error),
             Self::Manifest { error, .. } => Some(error),
             Self::Syntax { error, .. } => Some(error),
-            Self::Language { .. } => None,
-            Self::Terms { .. } => None,
-            Self::SourceAbsence { .. } => None,
-            Self::Book { error, .. } => Some(error),
-            Self::Directory { error, .. } => Some(error),
             Self::Vocabulary { error } => Some(error),
+            Self::File { .. }
+            | Self::Language { .. }
+            | Self::Terms { .. }
+            | Self::SourceAbsence { .. } => None,
         }
     }
 }
 
-impl From<languages::Error> for Error {
-    fn from(error: languages::Error) -> Self {
+impl From<reader::ReaderError> for GateError {
+    fn from(error: reader::ReaderError) -> Self {
+        Self::Reader { error }
+    }
+}
+
+impl From<languages::LanguagesError> for GateError {
+    fn from(error: languages::LanguagesError) -> Self {
         Self::Vocabulary { error }
     }
 }
@@ -203,46 +180,92 @@ impl From<languages::Error> for Error {
 mod tests {
     use super::*;
     use crate::gate::tests::fixture as source_fixture;
+    use gates_vocabulary_language_core_foreign_name::ForeignName;
     use gates_vocabulary_language_core_language::Language;
     use gates_vocabulary_language_core_language::defects::defect::Defect;
     use std::error::Error as _;
 
     #[test]
-    fn a_file_that_could_not_be_read_names_the_path_and_the_error() {
-        let path_text = "crates/harbor/src/lib.rs";
+    fn a_reader_error_reads_as_the_reader_states_it_and_has_it_as_its_source() {
+        let path_text = "crates/harbor/src";
         let path = PathBuf::from(path_text);
-        let file_error_text = "No such file or directory (os error 2)";
-        let file_error = io::Error::other(file_error_text);
-        let error = Error::File {
-            path,
-            error: file_error,
-        };
+        let kind = io::ErrorKind::PermissionDenied;
+        let reader_error = reader::ReaderError::Directory { path, kind };
+        let reader_text = reader_error.to_string();
+        let error = GateError::from(reader_error);
 
         let error_text = error.to_string();
+        let source_text = error.source().map(ToString::to_string);
 
-        let expectation = "[LANGUAGE] cannot read `crates/harbor/src/lib.rs`: No such file or directory (os error 2).";
-        assert_eq!(error_text, expectation);
+        let source_expectation = Some(reader_text.clone());
+        assert_eq!(error_text, reader_text);
+        assert_eq!(source_text, source_expectation);
     }
 
     #[test]
-    fn a_manifest_that_could_not_be_decoded_names_the_path_and_the_error_without_its_last_line_break()
-     {
+    fn a_file_that_could_not_be_read_names_the_path_and_the_kind_and_has_no_source() {
+        let path_text = "crates/harbor/src/lib.rs";
+        let path = PathBuf::from(path_text);
+        let kind = io::ErrorKind::InvalidData;
+        let error = GateError::File { path, kind };
+
+        let error_text = error.to_string();
+        let source_text = error.source().map(ToString::to_string);
+
+        let expectation = "[LANGUAGE] cannot read `crates/harbor/src/lib.rs`: invalid data.";
+        assert_eq!(error_text, expectation);
+        assert_eq!(source_text, None);
+    }
+
+    #[test]
+    fn a_manifest_that_could_not_be_decoded_names_the_path_and_has_the_decoder_error_as_its_source()
+    {
         let path_text = "crates/harbor/Cargo.toml";
         let path = PathBuf::from(path_text);
-        let manifest_error_text = r#"TOML parse error at line 1, column 14
-invalid table header
-"#;
-        let manifest_error = io::Error::other(manifest_error_text);
-        let error = Error::Manifest {
+        let foreign_name = ForeignName::from("port");
+        let decoder_error = decoder::DecoderError::Path { foreign_name };
+        let error = GateError::Manifest {
             path,
-            error: manifest_error,
+            error: decoder_error,
         };
 
         let error_text = error.to_string();
+        let source_text = error.source().map(ToString::to_string);
 
-        let expectation = r#"[LANGUAGE] `crates/harbor/Cargo.toml` is not a valid crate manifest: TOML parse error at line 1, column 14
-invalid table header."#;
+        let expectation = "[LANGUAGE] `crates/harbor/Cargo.toml` is not a valid crate manifest: the path of the dependency `port` is not a string.";
+        let source_expectation = Some(String::from(
+            "the path of the dependency `port` is not a string",
+        ));
         assert_eq!(error_text, expectation);
+        assert_eq!(source_text, source_expectation);
+    }
+
+    #[test]
+    fn a_source_the_parser_refuses_names_the_path_and_has_the_parser_error_as_its_source() {
+        let path_text = "crates/harbor/src/lib.rs";
+        let path = PathBuf::from(path_text);
+        let line: usize = 1;
+        let column: usize = 4;
+        let foreign_message = String::from("expected `;`");
+        let parser_error = parser::ParserError::Syntax {
+            line,
+            column,
+            foreign_message,
+        };
+        let error = GateError::Syntax {
+            path,
+            error: parser_error,
+        };
+
+        let error_text = error.to_string();
+        let source_text = error.source().map(ToString::to_string);
+
+        let expectation = "[LANGUAGE] crates/harbor/src/lib.rs:1:4: the source is not valid Rust: expected `;`.";
+        let source_expectation = Some(String::from(
+            "1:4: the source is not valid Rust: expected `;`",
+        ));
+        assert_eq!(error_text, expectation);
+        assert_eq!(source_text, source_expectation);
     }
 
     #[test]
@@ -256,7 +279,7 @@ invalid table header."#;
         let vocabulary = language.vocabulary();
         let unknown_vocabulary = vocabulary.select_unknown_vocabulary(production_code);
         let defects = Defects::default();
-        let error = Error::Language {
+        let error = GateError::Language {
             path,
             unknown_vocabulary,
             defects,
@@ -280,7 +303,7 @@ invalid table header."#;
         let test_attribute = Defect::TestAttribute { line, column };
         let defect_list = [comment, test_attribute];
         let defects = defect_list.into_iter().collect();
-        let error = Error::Language {
+        let error = GateError::Language {
             path,
             unknown_vocabulary,
             defects,
@@ -294,89 +317,12 @@ invalid table header."#;
     }
 
     #[test]
-    fn a_file_error_has_the_error_from_the_file_as_its_source() {
-        let path_text = "crates/harbor/src/lib.rs";
-        let path = PathBuf::from(path_text);
-        let file_error_text = "torn";
-        let file_error = io::Error::other(file_error_text);
-        let error = Error::File {
-            path,
-            error: file_error,
-        };
-
-        let source = error.source();
-
-        let source_text = source.map(ToString::to_string);
-        let expectation_text = "torn";
-        let text_expectation = String::from(expectation_text);
-        let expectation = Some(text_expectation);
-        assert_eq!(source_text, expectation);
-    }
-
-    #[test]
-    fn a_manifest_error_has_the_decoder_error_as_its_source() {
-        let path_text = "crates/harbor/Cargo.toml";
-        let path = PathBuf::from(path_text);
-        let manifest_error_text = "no table";
-        let manifest_error = io::Error::other(manifest_error_text);
-        let error = Error::Manifest {
-            path,
-            error: manifest_error,
-        };
-
-        let source = error.source();
-
-        let source_text = source.map(ToString::to_string);
-        let expectation_text = "no table";
-        let text_expectation = String::from(expectation_text);
-        let expectation = Some(text_expectation);
-        assert_eq!(source_text, expectation);
-    }
-
-    #[test]
-    fn a_source_the_parser_refuses_names_the_path_and_the_error() {
-        let path_text = "crates/harbor/src/lib.rs";
-        let path = PathBuf::from(path_text);
-        let syntax_error_text = "1:4: the source is not valid Rust";
-        let syntax_error = io::Error::other(syntax_error_text);
-        let error = Error::Syntax {
-            path,
-            error: syntax_error,
-        };
-
-        let error_text = error.to_string();
-
-        let expectation = "[LANGUAGE] crates/harbor/src/lib.rs:1:4: the source is not valid Rust.";
-        assert_eq!(error_text, expectation);
-    }
-
-    #[test]
-    fn a_syntax_error_has_the_parser_error_as_its_source() {
-        let path_text = "crates/harbor/src/lib.rs";
-        let path = PathBuf::from(path_text);
-        let syntax_error_text = "torn";
-        let syntax_error = io::Error::other(syntax_error_text);
-        let error = Error::Syntax {
-            path,
-            error: syntax_error,
-        };
-
-        let source = error.source();
-
-        let source_text = source.map(ToString::to_string);
-        let expectation_text = "torn";
-        let text_expectation = String::from(expectation_text);
-        let expectation = Some(text_expectation);
-        assert_eq!(source_text, expectation);
-    }
-
-    #[test]
     fn a_language_error_has_no_source() {
         let path_text = "crates/harbor/src/lib.rs";
         let path = PathBuf::from(path_text);
         let unknown_vocabulary = UnknownVocabulary::default();
         let defects = Defects::default();
-        let error = Error::Language {
+        let error = GateError::Language {
             path,
             unknown_vocabulary,
             defects,
@@ -394,7 +340,7 @@ invalid table header."#;
         let path_text = "crates/harbor";
         let path = PathBuf::from(path_text);
         let unused_terms = UnusedTerms::default();
-        let error = Error::Terms { path, unused_terms };
+        let error = GateError::Terms { path, unused_terms };
 
         let source = error.source();
 
@@ -407,7 +353,7 @@ invalid table header."#;
     fn a_directory_without_a_source_names_its_path() {
         let path_text = "crates/harbor";
         let path = PathBuf::from(path_text);
-        let error = Error::SourceAbsence { path };
+        let error = GateError::SourceAbsence { path };
 
         let error_text = error.to_string();
 
@@ -419,7 +365,7 @@ invalid table header."#;
     fn a_source_absence_error_has_no_source() {
         let path_text = "crates/harbor";
         let path = PathBuf::from(path_text);
-        let error = Error::SourceAbsence { path };
+        let error = GateError::SourceAbsence { path };
 
         let source = error.source();
 
@@ -429,40 +375,12 @@ invalid table header."#;
     }
 
     #[test]
-    fn a_book_error_and_a_directory_error_have_the_writer_error_as_their_source() {
-        let book_path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
-        let book_path = PathBuf::from(book_path_text);
-        let book_error_text = "no room";
-        let book_io_error = io::Error::other(book_error_text);
-        let book_error = Error::Book {
-            path: book_path,
-            error: book_io_error,
-        };
-        let directory_path_text = "crates/harbor/docs";
-        let directory_path = PathBuf::from(directory_path_text);
-        let directory_error_text = "no sight";
-        let directory_io_error = io::Error::other(directory_error_text);
-        let directory_error = Error::Directory {
-            path: directory_path,
-            error: directory_io_error,
-        };
-
-        let book_source = book_error.source().map(ToString::to_string);
-        let directory_source = directory_error.source().map(ToString::to_string);
-
-        let book_expectation = Some(String::from(book_error_text));
-        let directory_expectation = Some(String::from(directory_error_text));
-        assert_eq!(book_source, book_expectation);
-        assert_eq!(directory_source, directory_expectation);
-    }
-
-    #[test]
     fn a_vocabulary_error_reads_as_the_languages_error_and_has_it_as_its_source() {
         let path_text = "contexts/treasure";
         let path = PathBuf::from(path_text);
-        let languages_error = languages::Error::Context { path };
+        let languages_error = languages::LanguagesError::Context { path };
         let languages_text = languages_error.to_string();
-        let error = Error::from(languages_error);
+        let error = GateError::from(languages_error);
 
         let error_text = error.to_string();
         let source_text = error.source().map(ToString::to_string);

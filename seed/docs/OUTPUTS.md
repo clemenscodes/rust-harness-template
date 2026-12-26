@@ -21,6 +21,7 @@ row that names an output that is gone.
 | `rustfmt` | check | a source rustfmt would change |
 | `shell` | check | a shell script shellcheck refuses |
 | `sibling` | check | two siblings that share their first word |
+| `error` | check | an error that belongs to no concept or flattens a fault into a text, against `docs/STYLE.md` |
 | `signature` | check | a signature or a number against `docs/STYLE.md` |
 | `statix` | check | a lint of statix |
 | `test` | check | a unit test that touches infrastructure, a decision in a `main` |
@@ -122,6 +123,7 @@ row that names an output that is gone.
 | `coverage-gates_vocabulary_language_core_languages` | check | the regions of the crate `gates_vocabulary_language_core_languages` no test reaches |
 | `coverage-stack_domain_driven_design_adapter_repository_memory` | check | the regions of the crate `stack_domain_driven_design_adapter_repository_memory` no test reaches |
 | `coverage-stack_domain_driven_design_core` | check | the regions of the crate `stack_domain_driven_design_core` no test reaches |
+| `compilation-web_assembly-stack_domain_driven_design_core` | check | the crate `stack_domain_driven_design_core`, compiled for WebAssembly without the standard library |
 | `commit_gate` | package | the hook `commit-msg` |
 | `coverage` | package | the program `tool_coverage` |
 | `vocabulary` | package | the program `tool_vocabulary` |
@@ -129,4 +131,5 @@ row that names an output that is gone.
 | `formatter` | formatter | the formatter of `nix fmt` |
 
 Every crate adds three rows of its own: `<crate>` (the crate, built and tested), `vocabulary-<crate>`
-(its identifiers against its vocabulary) and `coverage-<crate>` (the regions its tests reach).
+(its identifiers against its vocabulary) and `coverage-<crate>` (the regions its tests reach). A
+crate tagged `nostd` adds a fourth, `compilation-web_assembly-<crate>`.

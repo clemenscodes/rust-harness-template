@@ -514,7 +514,8 @@ over function paths, so it adds no region, and the arm that reports an error is 
 calls with an error.
 
 Every test is three blocks in this order, the arrangement, the act and the assertion, separated by
-exactly one blank line and by nothing else.
+exactly one blank line and by nothing else. A test with nothing to arrange starts with its act, so
+it has two blocks, the act and the assertion (owner, 2026-12-12).
 
 ```rust
 #[cfg(test)]

@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -73,12 +73,7 @@ impl GatesVocabularyLanguageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Error", "Kind"];
-            let definition = "The kind of an io::Error, such as the invalid data of a manifest that is no TOML.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Reason"];
-            let definition = "The text of the error of a decoder without the line break at its end, which the error of a manifest names.";
+            let definition = "The kind of an io::Error, such as not found for a manifest that is absent.";
             TermText::new(spelling, definition)
         },
         {
@@ -337,11 +332,6 @@ impl GatesVocabularyLanguageApplicationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Write", "Directory", "Error"];
-            let definition = "To write the error of a directory whose presence the writer cannot detect, naming its path and the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Selection"];
             let definition = "The part of the concept of a token that selects the tokens of a run, the token selection.";
             TermText::new(spelling, definition)
@@ -365,7 +355,7 @@ impl GatesVocabularyLanguageApplicationContext {
 }
 
 impl TryFrom<GatesVocabularyLanguageApplicationContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesVocabularyLanguageApplicationContext) -> Result<Self, Self::Error> {
         let directory_name = GatesVocabularyLanguageApplicationContext::DIRECTORY_NAME;

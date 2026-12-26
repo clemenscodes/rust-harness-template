@@ -1,5 +1,5 @@
 use gates_coverage_core_invocation::Completion;
-use gates_coverage_core_invocation::Spawner;
+use gates_coverage_core_invocation::spawner::{self, Spawner};
 use gates_coverage_core_invocation::{Invocation, Stream};
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
@@ -21,12 +21,23 @@ impl Port for Process {}
 impl DrivenPort for Process {}
 
 impl Spawner for Process {
-    fn try_spawn_invocation(&self, invocation: &Invocation) -> io::Result<Completion> {
+    fn try_spawn_invocation(
+        &self,
+        invocation: &Invocation,
+    ) -> Result<Completion, spawner::SpawnerError> {
         let mut command = self.compose_command(invocation);
+        let program_start_error = |error: io::Error| {
+            let program = invocation.program().to_os_string();
+            let kind = error.kind();
+            spawner::SpawnerError::ProgramStart { program, kind }
+        };
         let stream_output = match invocation.stream() {
-            Stream::Capture => command.stderr(Stdio::inherit()).output()?,
+            Stream::Capture => command
+                .stderr(Stdio::inherit())
+                .output()
+                .map_err(program_start_error)?,
             Stream::Inheritance => {
-                let status = command.status()?;
+                let status = command.status().map_err(program_start_error)?;
                 Output {
                     status,
                     stdout: Vec::new(),
@@ -140,8 +151,11 @@ mod tests {
 
         let completion = process.try_spawn_invocation(&invocation);
 
-        let error_kind = completion.unwrap_err().kind();
-        assert_eq!(error_kind, io::ErrorKind::NotFound);
+        let error = completion.unwrap_err();
+        let program = OsString::from("coverage-probe-program-that-does-not-exist");
+        let kind = io::ErrorKind::NotFound;
+        let expectation = spawner::SpawnerError::ProgramStart { program, kind };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -155,7 +169,10 @@ mod tests {
 
         let completion = process.try_spawn_invocation(&invocation);
 
-        let error_kind = completion.unwrap_err().kind();
-        assert_eq!(error_kind, io::ErrorKind::NotFound);
+        let error = completion.unwrap_err();
+        let program = OsString::from("coverage-probe-program-that-does-not-exist");
+        let kind = io::ErrorKind::NotFound;
+        let expectation = spawner::SpawnerError::ProgramStart { program, kind };
+        assert_eq!(error, expectation);
     }
 }

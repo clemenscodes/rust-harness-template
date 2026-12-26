@@ -1,14 +1,14 @@
 mod error;
 mod test_module_visitor;
 
-use error::Error;
+use error::SyntaxError;
 
 use crate::test_module_visitor::TestModuleVisitor;
 use ::syn::File;
 use ::syn::visit::Visit;
 use gates_coverage_core_source::Source;
-use gates_coverage_core_test_boundaries::Parser;
 use gates_coverage_core_test_boundaries::TestBoundaries;
+use gates_coverage_core_test_boundaries::parser::{self, Parser};
 use proc_macro2::TokenStream;
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
@@ -29,20 +29,23 @@ impl Port for Syntax {}
 impl DrivenPort for Syntax {}
 
 impl Parser for Syntax {
-    type Error = Error;
-
-    fn try_parse_test_boundaries(&self, source: &Source) -> Result<TestBoundaries, Self::Error> {
+    fn try_parse_test_boundaries(
+        &self,
+        source: &Source,
+    ) -> Result<TestBoundaries, parser::ParserError> {
         let path = source.path();
         let text = source.text();
         let source_tokens = TokenStream::from_str(text).map_err(::syn::Error::from);
-        let syntax_error = |error| Error::from((path, error));
+        let syntax_error = |error| SyntaxError::from((path, error));
         let file: File = source_tokens
             .and_then(::syn::parse2)
             .map_err(syntax_error)?;
         let mut test_module_visitor = TestModuleVisitor::from(path);
         test_module_visitor.visit_file(&file);
         let test_boundaries = Result::from_iter(test_module_visitor);
-        test_boundaries.map_err(Error::from)
+        test_boundaries
+            .map_err(SyntaxError::from)
+            .map_err(parser::ParserError::from)
     }
 }
 

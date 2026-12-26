@@ -7,7 +7,8 @@ tests of a package instrumented and writes the report the gate judges. It is a c
 
 Its `lib.rs` publishes its services `gate::Gate` and `measurement::Measurement`, the query
 `gate::ReportJudgment` with its answer `gate::Judgment`, the command `measurement::ReportMeasurement`,
-the `Outcome` either comes to and its `Error`; its parts are private modules. Each service takes the
+the error of each use case, `gate::GateError` and `measurement::MeasurementError`, and the `Outcome` either comes to;
+its parts are private modules. Each service takes the
 driven ports of the core it needs as type parameters, the decoder, the reader and the parser for the
 gate and the spawner, the profile store and the decoder for the measurement, so the program
 `tool_coverage` composes the adapters and names no crate of the core. The application writes to no

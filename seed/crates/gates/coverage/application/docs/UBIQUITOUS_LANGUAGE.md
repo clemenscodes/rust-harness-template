@@ -14,7 +14,7 @@
 | Compose Variables | To compose the variables every invocation of a measurement gets: the profile variable and the instrumentation. |
 | Coverage | The crate that judges whether the tests of a crate reach every region of its sources outside their test modules, and the context of that crate. |
 | Decide Outcome | To decide the outcome of a judgment from its gaps: a success where no gap remains, and an error otherwise. |
-| Decode Report | To decode a report out of an input through the decoder, or the error of the decoder as text. |
+| Decode Report | To decode a report out of an input through the decoder. |
 | Decode Report File | To open the report at a path through the reader and decode it, or the error that its file cannot be read. |
 | Errors | The stream the command line writes every error and every gap of a judgment to, and the error of a measurement. |
 | Exit Code | The status the program of coverage ends with, a success for the outcome of a success and a failure for the outcome of an error. |
@@ -39,10 +39,8 @@
 | Process | The adapter of the spawner over the processes of the operating system. |
 | Profile Absence | Tests that left no profile, so their build was not instrumented. |
 | Profile Root Name | The name profiles of the profile root. |
-| Program Start | The start of a program that failed, with its cause. |
 | Read Test Boundaries | To read the source of every path a report names, to parse the test boundaries of each of those sources with the parser and to form the test boundaries of them all, and to refuse a source that cannot be read and a source that is no Rust. |
 | Removal | The removal of the profile directory of a measurement, whose error the measurement reports after the error of its assignment. |
-| Report Export | The error of a report whose file cannot be read, naming its path and the cause. |
 | Report File | The report a measurement writes, with its path and its export. |
 | Report Judgment | The query of the gate that judges the report in a file at a path or on an input, and answers with its judgment or the error that refused it. |
 | Report Measurement | The command of a measurement, read from its words: the path of its report, the command that compiles the tests and the command that runs them. |
@@ -53,12 +51,8 @@
 | Service | A service of the program that its mode chooses: the judgment of a report or a measurement, as main composes it. |
 | Success | The outcome of a gate whose count of gaps is zero, a report without a region with no case of its own, which ends the program with the exit code of a success. |
 | Success Text | The line the gate writes to the output where no gap remains. |
-| Syntax | The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser. |
+| Syntax | The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at, and which it converts into the error of the parser. |
 | Test Word | A word of the command that runs the tests. |
 | Write Failure | To write the failure of a program, naming the program and its exit status. |
 | Write Profile Absence | To write the error of tests that left no profile, because their build was not instrumented. |
-| Write Profile Directory Error | To write the error of a profile directory that cannot be created, listed or removed, naming the cause. |
-| Write Program Start Error | To write the error of a program that cannot start, naming the program and the cause. |
-| Write Report Export Error | To write the error of a report whose file cannot be read, naming its path and the cause. |
-| Write Source Error | To write the error of a source that cannot be read, naming its path and the cause. |
 | Write Words Error | To write the error of words that are no measurement, naming what a measurement takes. |

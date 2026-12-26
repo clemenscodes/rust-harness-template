@@ -3,12 +3,12 @@ mod export;
 mod message;
 mod regions;
 
-use error::Error;
+use error::JavaScriptObjectNotationError;
 use message::{Message, TestExecutable};
 
 use crate::export::Export;
-use gates_coverage_core_report::Decoder;
 use gates_coverage_core_report::Report;
+use gates_coverage_core_report::decoder::{self, Decoder};
 use gates_coverage_core_test_build::TestBuild;
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
@@ -29,22 +29,21 @@ impl Port for JavaScriptObjectNotation {}
 impl DrivenPort for JavaScriptObjectNotation {}
 
 impl Decoder for JavaScriptObjectNotation {
-    type Error = Error;
-
-    fn try_decode_report(&self, input: impl Read) -> Result<Report, Self::Error> {
-        let text = io::read_to_string(input)?;
-        let export: Export = serde_json::from_str(&text)?;
+    fn try_decode_report(&self, input: impl Read) -> Result<Report, decoder::DecoderError> {
+        let text = io::read_to_string(input).map_err(JavaScriptObjectNotationError::from)?;
+        let export: Export = serde_json::from_str(&text)
+            .map_err(JavaScriptObjectNotationError::from)?;
         let regions = export.try_decode_regions()?;
         let report = Report::from_iter(regions);
         Ok(report)
     }
 
-    fn try_decode_test_build(&self, output: &[u8]) -> Result<TestBuild, Self::Error> {
-        let text = io::read_to_string(output)?;
+    fn try_decode_test_build(&self, output: &[u8]) -> Result<TestBuild, decoder::DecoderError> {
+        let text = io::read_to_string(output).map_err(JavaScriptObjectNotationError::from)?;
         let test_executables = self.try_decode_test_executables(&text)?;
         let first_test_executable = test_executables
             .first()
-            .ok_or(Error::TestExecutableAbsence)?;
+            .ok_or(JavaScriptObjectNotationError::TestExecutableAbsence)?;
         let manifest_path = first_test_executable.manifest_path().clone();
         let executable_sequence = test_executables
             .iter()
@@ -56,12 +55,15 @@ impl Decoder for JavaScriptObjectNotation {
 }
 
 impl JavaScriptObjectNotation {
-    fn try_decode_test_executables(&self, text: &str) -> Result<Vec<TestExecutable>, Error> {
+    fn try_decode_test_executables(
+        &self,
+        text: &str,
+    ) -> Result<Vec<TestExecutable>, JavaScriptObjectNotationError> {
         let mut test_executables = Vec::new();
         let message_criterion = |message_text: &&str| !message_text.trim().is_empty();
         for message_text in text.lines().filter(message_criterion) {
             let message: Message = serde_json::from_str(message_text)
-                .map_err(|error| Error::Message { error })?;
+                .map_err(|error| JavaScriptObjectNotationError::Message { error })?;
             if let Ok(test_executable) = TestExecutable::try_from(message) {
                 test_executables.push(test_executable);
             }
@@ -123,9 +125,10 @@ mod tests {
 
         let report = java_script_object_notation.try_decode_report(input);
 
-        let error_text = report.unwrap_err().to_string();
-        let expectation = "[COVERAGE] cannot read the input: stream did not contain valid UTF-8.";
-        assert_eq!(error_text, expectation);
+        let error = report.unwrap_err();
+        let kind = io::ErrorKind::InvalidData;
+        let expectation = decoder::DecoderError::Input { kind };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -136,9 +139,18 @@ mod tests {
 
         let report = java_script_object_notation.try_decode_report(input);
 
-        let error_text = report.unwrap_err().to_string();
-        let expectation = "[COVERAGE] the report is not an llvm-cov export: expected ident at line 1 column 2.";
-        assert_eq!(error_text, expectation);
+        let error = report.unwrap_err();
+        let line: usize = 1;
+        let column: usize = 2;
+        let category = decoder::Category::Syntax;
+        let foreign_message = String::from("expected ident at line 1 column 2");
+        let expectation = decoder::DecoderError::Export {
+            category,
+            line,
+            column,
+            foreign_message,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -149,9 +161,14 @@ mod tests {
 
         let report = java_script_object_notation.try_decode_report(input);
 
-        let error_text = report.unwrap_err().to_string();
-        let expectation = "[COVERAGE] a region refers to file index 0, but the file indexes of its function end before 0.";
-        assert_eq!(error_text, expectation);
+        let error = report.unwrap_err();
+        let file_index: usize = 0;
+        let file_count: usize = 0;
+        let expectation = decoder::DecoderError::File {
+            file_index,
+            file_count,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -184,9 +201,9 @@ mod tests {
 
         let test_build = java_script_object_notation.try_decode_test_build(output);
 
-        let error_text = test_build.unwrap_err().to_string();
-        let expectation = "[COVERAGE] the build made no executable of a test, so no test can be measured.";
-        assert_eq!(error_text, expectation);
+        let error = test_build.unwrap_err();
+        let expectation = decoder::DecoderError::TestExecutableAbsence;
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -197,9 +214,18 @@ mod tests {
 
         let test_build = java_script_object_notation.try_decode_test_build(output);
 
-        let error_text = test_build.unwrap_err().to_string();
-        let expectation = "[COVERAGE] a line of the output of the build is no message of Cargo: expected value at line 1 column 1.";
-        assert_eq!(error_text, expectation);
+        let error = test_build.unwrap_err();
+        let line: usize = 1;
+        let column: usize = 1;
+        let category = decoder::Category::Syntax;
+        let foreign_message = String::from("expected value at line 1 column 1");
+        let expectation = decoder::DecoderError::Message {
+            category,
+            line,
+            column,
+            foreign_message,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -209,8 +235,9 @@ mod tests {
 
         let test_build = java_script_object_notation.try_decode_test_build(output);
 
-        let error_text = test_build.unwrap_err().to_string();
-        let expectation = "[COVERAGE] cannot read the input: stream did not contain valid UTF-8.";
-        assert_eq!(error_text, expectation);
+        let error = test_build.unwrap_err();
+        let kind = io::ErrorKind::InvalidData;
+        let expectation = decoder::DecoderError::Input { kind };
+        assert_eq!(error, expectation);
     }
 }

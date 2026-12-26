@@ -20,7 +20,7 @@ impl TestModule<'_> {
     pub(super) fn compose_test_boundaries(
         &self,
         path: &Path,
-    ) -> Vec<Result<TestBoundary, test_boundary::Error>> {
+    ) -> Vec<Result<TestBoundary, test_boundary::TestBoundaryError>> {
         let Self { attributes, .. } = *self;
         let mut test_boundaries = Vec::new();
         for attribute in attributes {
@@ -40,7 +40,7 @@ impl TestModule<'_> {
         &self,
         path: &Path,
         opening_line: usize,
-    ) -> Result<TestBoundary, test_boundary::Error> {
+    ) -> Result<TestBoundary, test_boundary::TestBoundaryError> {
         let Self { closing_line, .. } = *self;
         let test_boundary_path = path.to_path_buf();
         TestBoundary::try_from((test_boundary_path, opening_line, closing_line))

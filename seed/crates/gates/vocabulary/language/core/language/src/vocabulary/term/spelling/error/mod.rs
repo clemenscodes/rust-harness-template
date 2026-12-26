@@ -4,16 +4,16 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum SpellingError {
     Term,
-    Word { error: word::Error },
+    Word { error: word::WordError },
 }
 
-impl Layer for Error {
+impl Layer for SpellingError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for SpellingError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Term => {
@@ -24,7 +24,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {
+impl error::Error for SpellingError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
             Self::Term => None,
@@ -33,8 +33,8 @@ impl error::Error for Error {
     }
 }
 
-impl From<word::Error> for Error {
-    fn from(error: word::Error) -> Self {
+impl From<word::WordError> for SpellingError {
+    fn from(error: word::WordError) -> Self {
         Self::Word { error }
     }
 }
@@ -46,7 +46,7 @@ mod tests {
 
     #[test]
     fn a_term_without_a_word_states_what_a_term_needs() {
-        let error = Error::Term;
+        let error = SpellingError::Term;
 
         let error_text = error.to_string();
 
@@ -58,8 +58,8 @@ mod tests {
     fn a_spelling_from_a_text_that_is_no_word_states_the_word_error() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let error = Error::from(word_error);
+        let word_error = word::WordError::Word { text };
+        let error = SpellingError::from(word_error);
 
         let error_text = error.to_string();
 
@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn a_term_without_a_word_has_no_source() {
-        let error = Error::Term;
+        let error = SpellingError::Term;
 
         let source = error.source();
 
@@ -82,8 +82,8 @@ mod tests {
     fn a_spelling_from_a_text_that_is_no_word_has_the_word_error_as_its_source() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let error = Error::from(word_error);
+        let word_error = word::WordError::Word { text };
+        let error = SpellingError::from(word_error);
 
         let source = error.source();
 

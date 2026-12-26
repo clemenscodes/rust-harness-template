@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::Error;
+pub use error::PositionError;
 
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
@@ -28,13 +28,13 @@ impl Position {
 }
 
 impl TryFrom<(usize, usize)> for Position {
-    type Error = Error;
+    type Error = PositionError;
 
     fn try_from((line, column): (usize, usize)) -> Result<Self, Self::Error> {
         let first_line = Self::FIRST_LINE;
         let first_column = Self::FIRST_COLUMN;
         if line < first_line || column < first_column {
-            let position_error = Error::Position { line, column };
+            let position_error = PositionError::Position { line, column };
             return Err(position_error);
         }
         let position = Self { line, column };
@@ -95,7 +95,7 @@ mod tests {
 
         let position = Position::try_from((line, column));
 
-        let position_error = Error::Position { line, column };
+        let position_error = PositionError::Position { line, column };
         let expectation = Err(position_error);
         assert_eq!(position, expectation);
     }
@@ -107,7 +107,7 @@ mod tests {
 
         let position = Position::try_from((line, column));
 
-        let position_error = Error::Position { line, column };
+        let position_error = PositionError::Position { line, column };
         let expectation = Err(position_error);
         assert_eq!(position, expectation);
     }

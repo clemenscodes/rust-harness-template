@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -93,7 +93,7 @@ impl GatesCoverageAdapterSyntaxContext {
         },
         {
             let spelling: &[&str] = &["Syntax"];
-            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser.";
+            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at, and which it converts into the error of the parser.";
             TermText::new(spelling, definition)
         },
         {
@@ -140,7 +140,7 @@ impl GatesCoverageAdapterSyntaxContext {
 }
 
 impl TryFrom<GatesCoverageAdapterSyntaxContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageAdapterSyntaxContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageAdapterSyntaxContext::DIRECTORY_NAME;

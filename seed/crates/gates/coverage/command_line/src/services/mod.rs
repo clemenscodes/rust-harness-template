@@ -3,9 +3,9 @@ use gates_coverage_adapter_file_system::FileSystem;
 use gates_coverage_adapter_java_script_object_notation::JavaScriptObjectNotation;
 use gates_coverage_adapter_process::Process;
 use gates_coverage_adapter_syntax::Syntax;
-use gates_coverage_application::gate::{Gate, Judgment, ReportJudgment};
-use gates_coverage_application::measurement::{Measurement, ReportMeasurement};
-use gates_coverage_application::{Error, Outcome};
+use gates_coverage_application::Outcome;
+use gates_coverage_application::gate::{self, Gate, Judgment, ReportJudgment};
+use gates_coverage_application::measurement::{self, Measurement, ReportMeasurement};
 use stack_domain_driven_design_core::command::SynchronousCommandHandler;
 use stack_domain_driven_design_core::layer::{Layer, PresentationLayer};
 use stack_domain_driven_design_core::query::SynchronousQueryHandler;
@@ -58,7 +58,7 @@ impl<InputType: Read, OutputType: Write, ErrorsType: Write>
     }
 
     fn try_report_judgment(
-        judgment: Result<Judgment, Error>,
+        judgment: Result<Judgment, gate::GateError>,
         output: &mut OutputType,
         errors: &mut ErrorsType,
     ) -> io::Result<Outcome> {
@@ -89,7 +89,10 @@ impl<InputType: Read, OutputType: Write, ErrorsType: Write>
         let report_dispatch = |command: ReportMeasurement| measurement.dispatch_command(command);
         let measurement_outcome = report_measurement.and_then(report_dispatch);
         let outcome = Outcome::from(&measurement_outcome);
-        let measurement_errors: Vec<Error> = measurement_outcome.err().into_iter().collect();
+        let measurement_errors: Vec<measurement::MeasurementError> = measurement_outcome
+            .err()
+            .into_iter()
+            .collect();
         for error in measurement_errors {
             writeln!(errors, "{error}")?;
         }
@@ -155,7 +158,7 @@ mod tests {
         let exit_code = services.try_respond_exit_code(mode).unwrap();
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = r#"[COVERAGE] cannot read the report `nowhere/harbor.json`: No such file or directory (os error 2).
+        let error_expectation = r#"[COVERAGE] cannot read the report `nowhere/harbor.json`: entity not found.
 "#;
         let exit_code_expectation = ExitCode::FAILURE;
         assert_eq!(error_text, error_expectation);
@@ -359,7 +362,7 @@ mod tests {
         let exit_code = services.try_respond_exit_code(mode).unwrap();
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = "[COVERAGE] cannot keep the profiles of the measurement in a directory of their own";
+        let error_expectation = "[COVERAGE] cannot store the profiles of the measurement in the directory `/proc/coverage/profiles/";
         let exit_code_expectation = ExitCode::FAILURE;
         assert!(error_text.starts_with(error_expectation));
         assert_eq!(exit_code, exit_code_expectation);

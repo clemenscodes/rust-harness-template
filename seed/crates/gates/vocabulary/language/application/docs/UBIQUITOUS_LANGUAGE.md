@@ -20,7 +20,7 @@
 | Crate Examination | The part of an examination that every source of one crate shares: the package identifier and the languages of its production code and of its tests, composed once for the crate; a source outside every crate has one of its own. |
 | Dependency Language | The language of the crates a source depends on: the languages of the contexts the paths of the closure of a dependency list are in, and the foreign languages its foreign names name. |
 | Edition | The outcome of a book edition: a book entry for every book of it. |
-| Error Kind | The kind of an io::Error, such as the invalid data of a manifest that is no TOML. |
+| Error Kind | The kind of an io::Error, such as not found for a manifest that is absent. |
 | Examination | A source as the gate reads it at a path, with the language of its production code and the test language of its test code. |
 | Foreign Language List | The foreign languages of a vocabulary, as the port of the vocabulary lists them. |
 | Gate | The service that reads and parses the sources of a run and refuses a source where its text is no Rust, where its production code or its test code names or declares an unknown identifier or where it has a defect, and that refuses a context where its terms contain an unused term. |
@@ -45,7 +45,6 @@
 | Read Dependencies | To read the dependencies and the development dependencies of the crate a source belongs to from the manifests of the directories above it, and to close both dependency lists over the manifests of the crates they lead to, through the reader and the decoder. |
 | Read Manifest | To read and decode the manifest of a directory, its paths resolved against that directory, or its absence where the directory has none. |
 | Read Source | To read the text of a path through the reader and to parse it through the parser, and to refuse a file the reader cannot read and a text the parser cannot parse. |
-| Reason | The text of the error of a decoder without the line break at its end, which the error of a manifest names. |
 | Report | The part of the concept of a token that a token selection answers with, the token report. |
 | Scope | The part of the concept of a token that names the code a token selection reads, the token scope. |
 | Select Crate Examination | To select the crate examination of a source: the one of its crate directory where an earlier source of that crate composed it, and a new one composed from its manifest where none did. |
@@ -64,7 +63,6 @@
 | Token Selection | The query of a gate that selects the tokens in its token scope of every source under its paths and answers with their token report. |
 | Vocabulary | The port through which the application lists the contexts of the vocabulary and its foreign languages, which the program of the gate fills with its own. |
 | Write Book | To put the text of a book into its file through a writer, to flush the file and to replace it. |
-| Write Directory Error | To write the error of a directory whose presence the writer cannot detect, naming its path and the cause. |
 | Write File Error | To write the error of a file that cannot be read, naming its path and the cause. |
 | Write Language Error | To write one line for every occurrence of unknown vocabulary and for every defect of a source, each naming its path. |
 | Write Manifest Error | To write the error of a crate manifest that cannot be decoded, naming its path and the reason without its last line break. |

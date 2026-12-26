@@ -12,6 +12,8 @@ dependsOn:
   - 'gates_vocabulary_language_adapter_toms_obvious_minimal_language'
   - 'gates_vocabulary_language_application'
   - 'stack_domain_driven_design_core'
+  - id: 'gates_vocabulary_language_core_languages'
+    scope: 'development'
 
 tasks:
   cargo/vocabulary:

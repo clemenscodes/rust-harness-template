@@ -1,4 +1,4 @@
-use crate::error::Error;
+use crate::error::JavaScriptObjectNotationError;
 use serde::Deserialize;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use std::path::{Path, PathBuf};
@@ -14,13 +14,16 @@ impl Layer for Filenames {
 }
 
 impl Filenames {
-    pub(super) fn try_locate_filename(&self, file_index: usize) -> Result<&Path, Error> {
+    pub(super) fn try_locate_filename(
+        &self,
+        file_index: usize,
+    ) -> Result<&Path, JavaScriptObjectNotationError> {
         let Self { filenames } = self;
         match filenames.get(file_index) {
             Some(filename) => Ok(filename),
             None => {
                 let file_count = filenames.len();
-                let file_error = Error::File {
+                let file_error = JavaScriptObjectNotationError::File {
                     file_index,
                     file_count,
                 };
@@ -61,7 +64,10 @@ mod tests {
 
         let filename = filenames.try_locate_filename(file_index);
 
-        let error_text = filename.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            filename.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] a region refers to file index 1, but the file indexes of its function end before 1.";
         assert_eq!(error_text, expectation);
     }

@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -81,11 +81,16 @@ impl GatesCoverageAdapterFileSystemContext {
             let definition = "To select the path of every profile among the directory entries of a profile directory, in their order.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Compose", "Profile", "Directory", "Error"];
+            let definition = "To compose the error of the profile store for a profile directory the file system cannot create, list or remove, out of its path and the kind of the error of the file system.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesCoverageAdapterFileSystemContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageAdapterFileSystemContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageAdapterFileSystemContext::DIRECTORY_NAME;

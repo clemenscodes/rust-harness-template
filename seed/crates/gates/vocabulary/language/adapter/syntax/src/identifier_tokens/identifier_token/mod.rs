@@ -68,7 +68,7 @@ impl From<Literal> for IdentifierToken {
 }
 
 impl TryFrom<&IdentifierToken> for Occurrence {
-    type Error = word::Error;
+    type Error = word::WordError;
 
     fn try_from(identifier_token: &IdentifierToken) -> Result<Self, Self::Error> {
         let text = identifier_token.text();

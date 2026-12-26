@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -136,11 +136,21 @@ impl GatesCoverageCoreInvocationContext {
             let definition = "The values of a list one after another, as an iterator yields them, such as the arguments of the program or the words of a command.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Kind"];
+            let definition = "The kind of the error of the spawner, as the standard library names it, such as entity not found, which the error of the spawner names.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Program", "Start"];
+            let definition = "The error of the spawner for a program that cannot start, which names the program and the kind of the error.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesCoverageCoreInvocationContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageCoreInvocationContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageCoreInvocationContext::DIRECTORY_NAME;

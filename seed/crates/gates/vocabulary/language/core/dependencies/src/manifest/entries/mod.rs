@@ -2,7 +2,7 @@ mod entry;
 
 pub use entry::Entry;
 
-use crate::Error;
+use crate::DependenciesError;
 use gates_vocabulary_language_core_foreign_name::ForeignName;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
@@ -30,7 +30,7 @@ impl Entries {
 }
 
 impl TryFrom<Vec<Entry>> for Entries {
-    type Error = Error;
+    type Error = DependenciesError;
 
     fn try_from(entry_list: Vec<Entry>) -> Result<Self, Self::Error> {
         let mut entries = BTreeMap::new();
@@ -38,7 +38,7 @@ impl TryFrom<Vec<Entry>> for Entries {
             let foreign_name = entry.foreign_name().clone();
             match entries.contains_key(&foreign_name) {
                 true => {
-                    let error = Error::Entry { foreign_name };
+                    let error = DependenciesError::Entry { foreign_name };
                     return Err(error);
                 }
                 false => {
@@ -127,7 +127,7 @@ pub(crate) mod tests {
         let entries = Entries::try_from(entry_list);
 
         let foreign_name = ForeignName::from(foreign_name_text);
-        let error = Error::Entry { foreign_name };
+        let error = DependenciesError::Entry { foreign_name };
         let expectation = Err(error);
         assert_eq!(entries, expectation);
     }

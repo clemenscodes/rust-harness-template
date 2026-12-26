@@ -2,7 +2,7 @@ mod definition;
 mod error;
 pub mod spelling;
 
-pub use error::Error;
+pub use error::TermError;
 
 use crate::TermText;
 use crate::vocabulary::term::definition::Definition;
@@ -36,11 +36,11 @@ impl Term {
 }
 
 impl TryFrom<TermText> for Term {
-    type Error = Error;
+    type Error = TermError;
 
     fn try_from(term_text: TermText) -> Result<Self, Self::Error> {
-        let spelling_error = |error| Error::Spelling { term_text, error };
-        let definition_error = |error| Error::Definition { term_text, error };
+        let spelling_error = |error| TermError::Spelling { term_text, error };
+        let definition_error = |error| TermError::Definition { term_text, error };
         let spelling_text = term_text.spelling_text();
         let spelling = Spelling::try_from(spelling_text).map_err(spelling_error)?;
         let definition_text = term_text.definition_text();
@@ -185,8 +185,8 @@ mod tests {
 
         let term = Term::try_from(term_text);
 
-        let spelling_error = spelling::Error::Term;
-        let error = Error::Spelling {
+        let spelling_error = spelling::SpellingError::Term;
+        let error = TermError::Spelling {
             term_text,
             error: spelling_error,
         };
@@ -207,9 +207,9 @@ mod tests {
 
         let text_literal = "season_profile";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let spelling_error = spelling::Error::Word { error: word_error };
-        let error = Error::Spelling {
+        let word_error = word::WordError::Word { text };
+        let spelling_error = spelling::SpellingError::Word { error: word_error };
+        let error = TermError::Spelling {
             term_text,
             error: spelling_error,
         };
@@ -229,8 +229,8 @@ mod tests {
         let term = Term::try_from(term_text);
 
         let text = String::new();
-        let definition_error = definition::Error::Definition { text };
-        let error = Error::Definition {
+        let definition_error = definition::DefinitionError::Definition { text };
+        let error = TermError::Definition {
             term_text,
             error: definition_error,
         };

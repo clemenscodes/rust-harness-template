@@ -3,15 +3,15 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum WordError {
     Word { text: String },
 }
 
-impl Layer for Error {
+impl Layer for WordError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for WordError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Word { text } => {
@@ -21,7 +21,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for WordError {}
 
 #[cfg(test)]
 mod tests {
@@ -31,7 +31,7 @@ mod tests {
     fn a_text_that_yields_no_word_is_named_in_the_error() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let error = Error::Word { text };
+        let error = WordError::Word { text };
 
         let error_text = error.to_string();
 

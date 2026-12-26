@@ -1,7 +1,6 @@
-use crate::Error;
 use crate::vocabulary::ForeignLanguageList;
-use gates_vocabulary_language_core_languages::Languages;
 use gates_vocabulary_language_core_languages::contexts::Context;
+use gates_vocabulary_language_core_languages::{self as languages, Languages};
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -17,10 +16,10 @@ impl ContextList {
     pub(crate) fn try_compose_languages(
         self,
         foreign_language_list: ForeignLanguageList,
-    ) -> Result<Languages, Error> {
+    ) -> Result<Languages, languages::LanguagesError> {
         let Self { contexts } = self;
         let foreign_languages = foreign_language_list.into_iter().collect();
-        Languages::try_from((contexts, foreign_languages)).map_err(Error::from)
+        Languages::try_from((contexts, foreign_languages))
     }
 }
 

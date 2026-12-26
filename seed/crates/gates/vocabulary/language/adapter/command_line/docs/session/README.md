@@ -37,4 +37,5 @@ The crates of the library publish these names.
 | `gates_vocabulary_language_application::vocabulary::Vocabulary` | the port that lists the contexts as a `ContextList` and the foreign languages as a `ForeignLanguageList`, each collected from its items |
 | `gates_vocabulary_language_adapter_command_line::Session` | the vocabulary, the report and the error stream, from `(vocabulary, report, errors)` |
 | `gates_vocabulary_language_adapter_command_line::CommandLine` | the arguments, parsed by clap: the paths, `--book`, `--terms` or `--tokens`, and `try_respond_exit_code` |
-| `gates_vocabulary_language_application::Error` | why the vocabulary, a source or a book failed, the error a port of the vocabulary answers with |
+| `gates_vocabulary_language_application::gate::GateError` | why the vocabulary or a source failed the gate |
+| `gates_vocabulary_language_application::press::PressError` | why the vocabulary or a book failed the press |

@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::Error;
+pub use error::SpellingError;
 
 use crate::vocabulary::name::Name;
 use crate::vocabulary::word::Word;
@@ -43,7 +43,7 @@ impl From<&Name> for Spelling {
 }
 
 impl TryFrom<&[&str]> for Spelling {
-    type Error = Error;
+    type Error = SpellingError;
 
     fn try_from(word_texts: &[&str]) -> Result<Self, Self::Error> {
         let mut words = Vec::new();
@@ -53,7 +53,7 @@ impl TryFrom<&[&str]> for Spelling {
         }
         match words.is_empty() {
             true => {
-                let error = Error::Term;
+                let error = SpellingError::Term;
                 Err(error)
             }
             false => {
@@ -107,7 +107,7 @@ mod tests {
 
         let spelling = Spelling::try_from(word_texts);
 
-        let error = Error::Term;
+        let error = SpellingError::Term;
         let expectation = Err(error);
         assert_eq!(spelling, expectation);
     }
@@ -120,8 +120,8 @@ mod tests {
 
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let error = Error::Word { error: word_error };
+        let word_error = word::WordError::Word { text };
+        let error = SpellingError::Word { error: word_error };
         let expectation = Err(error);
         assert_eq!(spelling, expectation);
     }

@@ -1,8 +1,9 @@
+pub mod spawner;
+
 mod error;
 mod request;
-mod spawner;
 
-pub use error::Error;
+pub use error::MemoryRepositoryError;
 
 use request::Request;
 use spawner::Spawner;
@@ -13,9 +14,9 @@ use stack_domain_driven_design_core::dispatch::Dispatch;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use stack_domain_driven_design_core::port::{DrivenPort, Port};
 use stack_domain_driven_design_core::repository;
-use stack_domain_driven_design_core::repository::{
-    Addition, AggregatePresence, Aggregates, Identities, OutcomePresence,
-};
+use stack_domain_driven_design_core::repository::{Addition, Aggregates, Identities};
+
+type RepositoryError<Identity> = repository::RepositoryError<Identity, MemoryRepositoryError>;
 use std::collections::BTreeMap;
 use tokio::runtime::TryCurrentError;
 use tokio::sync::{mpsc, oneshot};
@@ -50,7 +51,7 @@ where
     async fn try_request_change<ChangeType, Outcome>(
         &self,
         change: ChangeType,
-    ) -> Result<Outcome, Error>
+    ) -> Result<Outcome, MemoryRepositoryError>
     where
         ChangeType: FnOnce(&mut BTreeMap<Identity, Aggregate>) -> Outcome + Send + 'static,
         Outcome: Send + 'static,
@@ -58,12 +59,18 @@ where
         let Self { request_sender } = self;
         let (response_sender, response_receiver) = oneshot::channel();
         let request = Request::from((change, response_sender));
-        let request_outcome = request_sender.send(request).await.map_err(Error::from);
-        let response = response_receiver.await.map_err(Error::from);
+        let request_outcome = request_sender
+            .send(request)
+            .await
+            .map_err(MemoryRepositoryError::from);
+        let response = response_receiver.await.map_err(MemoryRepositoryError::from);
         request_outcome.and(response)
     }
 
-    fn try_block_change<ChangeType, Outcome>(&self, change: ChangeType) -> Result<Outcome, Error>
+    fn try_block_change<ChangeType, Outcome>(
+        &self,
+        change: ChangeType,
+    ) -> Result<Outcome, MemoryRepositoryError>
     where
         ChangeType: FnOnce(&mut BTreeMap<Identity, Aggregate>) -> Outcome + Send + 'static,
         Outcome: Send + 'static,
@@ -71,19 +78,28 @@ where
         let Self { request_sender } = self;
         let (response_sender, response_receiver) = oneshot::channel();
         let request = Request::from((change, response_sender));
-        let request_outcome = request_sender.blocking_send(request).map_err(Error::from);
-        let response = response_receiver.blocking_recv().map_err(Error::from);
+        let request_outcome = request_sender
+            .blocking_send(request)
+            .map_err(MemoryRepositoryError::from);
+        let response = response_receiver
+            .blocking_recv()
+            .map_err(MemoryRepositoryError::from);
         request_outcome.and(response)
     }
 
     fn compose_aggregate_read(
         identity: &Identity,
-    ) -> impl FnOnce(&mut BTreeMap<Identity, Aggregate>) -> AggregatePresence<Aggregate> + Send + 'static
-    {
+    ) -> impl FnOnce(
+        &mut BTreeMap<Identity, Aggregate>,
+    ) -> Result<Aggregate, RepositoryError<Identity>>
+    + Send
+    + 'static {
         let aggregate_identity = identity.clone();
         move |aggregates: &mut BTreeMap<Identity, Aggregate>| {
-            let stored_aggregate = aggregates.get(&aggregate_identity).cloned();
-            AggregatePresence::from(stored_aggregate)
+            let maybe_stored_aggregate = aggregates.get(&aggregate_identity).cloned();
+            maybe_stored_aggregate.ok_or(RepositoryError::Absence {
+                identity: aggregate_identity,
+            })
         }
     }
 
@@ -129,7 +145,9 @@ where
 
     fn compose_aggregate_change<CommandType>(
         dispatch: Dispatch<Identity, CommandType>,
-    ) -> impl FnOnce(&mut BTreeMap<Identity, Aggregate>) -> OutcomePresence<CommandType::Outcome>
+    ) -> impl FnOnce(
+        &mut BTreeMap<Identity, Aggregate>,
+    ) -> Result<CommandType::Outcome, RepositoryError<Identity>>
     + Send
     + 'static
     where
@@ -145,21 +163,26 @@ where
                     let stored_aggregate = change.aggregate().clone();
                     let outcome = change.outcome();
                     aggregates.insert(identity, stored_aggregate);
-                    OutcomePresence::Presence { outcome }
+                    Ok(outcome)
                 }
-                None => OutcomePresence::Absence,
+                None => Err(RepositoryError::Absence { identity }),
             }
         }
     }
 
     fn compose_aggregate_deletion(
         identity: &Identity,
-    ) -> impl FnOnce(&mut BTreeMap<Identity, Aggregate>) -> AggregatePresence<Aggregate> + Send + 'static
-    {
+    ) -> impl FnOnce(
+        &mut BTreeMap<Identity, Aggregate>,
+    ) -> Result<Aggregate, RepositoryError<Identity>>
+    + Send
+    + 'static {
         let aggregate_identity = identity.clone();
         move |aggregates: &mut BTreeMap<Identity, Aggregate>| {
-            let stored_aggregate = aggregates.remove(&aggregate_identity);
-            AggregatePresence::from(stored_aggregate)
+            let maybe_stored_aggregate = aggregates.remove(&aggregate_identity);
+            maybe_stored_aggregate.ok_or(RepositoryError::Absence {
+                identity: aggregate_identity,
+            })
         }
     }
 }
@@ -173,6 +196,17 @@ where
 
     fn try_from(_: ()) -> Result<Self, Self::Error> {
         let spawner = Spawner::try_from(())?;
+        let repository = Self::from(&spawner);
+        Ok(repository)
+    }
+}
+
+impl<Identity, Aggregate> From<&Spawner> for Repository<Identity, Aggregate>
+where
+    Identity: Ord + Send + 'static,
+    Aggregate: Send + 'static,
+{
+    fn from(spawner: &Spawner) -> Self {
         let request_capacity = Self::REQUEST_CAPACITY;
         let (request_sender, mut request_receiver) = mpsc::channel(request_capacity);
         let mut aggregates = BTreeMap::new();
@@ -183,8 +217,7 @@ where
             }
         };
         spawner.spawn_task(actor);
-        let repository = Self { request_sender };
-        Ok(repository)
+        Self { request_sender }
     }
 }
 
@@ -197,30 +230,33 @@ where
     Identity: Ord + Clone + Send + Sync + 'static,
     Aggregate: AggregateRoot<Identity = Identity> + Send + Sync + 'static,
 {
-    type Error = Error;
+    type RepositoryError = MemoryRepositoryError;
 
     async fn try_read_aggregate(
         &self,
         identity: &Identity,
-    ) -> Result<AggregatePresence<Aggregate>, Self::Error> {
+    ) -> Result<Aggregate, RepositoryError<Identity>> {
         let aggregate_read = Self::compose_aggregate_read(identity);
-        self.try_request_change(aggregate_read).await
+        self.try_request_change(aggregate_read).await?
     }
 
     async fn try_read_aggregates(
         &self,
         identities: &Identities<Identity>,
-    ) -> Result<Aggregates<Aggregate>, Self::Error> {
+    ) -> Result<Aggregates<Aggregate>, Self::RepositoryError> {
         let aggregates_read = Self::compose_aggregates_read(identities);
         self.try_request_change(aggregates_read).await
     }
 
-    async fn try_add_aggregate(&self, aggregate: &Aggregate) -> Result<Addition, Self::Error> {
+    async fn try_add_aggregate(
+        &self,
+        aggregate: &Aggregate,
+    ) -> Result<Addition, Self::RepositoryError> {
         let aggregate_addition = Self::compose_aggregate_addition(aggregate);
         self.try_request_change(aggregate_addition).await
     }
 
-    async fn try_save_aggregate(&self, aggregate: &Aggregate) -> Result<(), Self::Error> {
+    async fn try_save_aggregate(&self, aggregate: &Aggregate) -> Result<(), Self::RepositoryError> {
         let aggregate_save = Self::compose_aggregate_save(aggregate);
         self.try_request_change(aggregate_save).await
     }
@@ -228,21 +264,21 @@ where
     async fn try_change_aggregate<CommandType>(
         &self,
         dispatch: Dispatch<Identity, CommandType>,
-    ) -> Result<OutcomePresence<CommandType::Outcome>, Self::Error>
+    ) -> Result<CommandType::Outcome, RepositoryError<Identity>>
     where
         CommandType: Command<Aggregate> + Send + 'static,
         CommandType::Outcome: Send + 'static,
     {
         let aggregate_change = Self::compose_aggregate_change(dispatch);
-        self.try_request_change(aggregate_change).await
+        self.try_request_change(aggregate_change).await?
     }
 
     async fn try_delete_aggregate(
         &self,
         identity: &Identity,
-    ) -> Result<AggregatePresence<Aggregate>, Self::Error> {
+    ) -> Result<Aggregate, RepositoryError<Identity>> {
         let aggregate_deletion = Self::compose_aggregate_deletion(identity);
-        self.try_request_change(aggregate_deletion).await
+        self.try_request_change(aggregate_deletion).await?
     }
 }
 
@@ -252,30 +288,30 @@ where
     Identity: Ord + Clone + Send + 'static,
     Aggregate: AggregateRoot<Identity = Identity> + Send + 'static,
 {
-    type Error = Error;
+    type RepositoryError = MemoryRepositoryError;
 
     fn try_read_aggregate(
         &self,
         identity: &Identity,
-    ) -> Result<AggregatePresence<Aggregate>, Self::Error> {
+    ) -> Result<Aggregate, RepositoryError<Identity>> {
         let aggregate_read = Self::compose_aggregate_read(identity);
-        self.try_block_change(aggregate_read)
+        self.try_block_change(aggregate_read)?
     }
 
     fn try_read_aggregates(
         &self,
         identities: &Identities<Identity>,
-    ) -> Result<Aggregates<Aggregate>, Self::Error> {
+    ) -> Result<Aggregates<Aggregate>, Self::RepositoryError> {
         let aggregates_read = Self::compose_aggregates_read(identities);
         self.try_block_change(aggregates_read)
     }
 
-    fn try_add_aggregate(&self, aggregate: &Aggregate) -> Result<Addition, Self::Error> {
+    fn try_add_aggregate(&self, aggregate: &Aggregate) -> Result<Addition, Self::RepositoryError> {
         let aggregate_addition = Self::compose_aggregate_addition(aggregate);
         self.try_block_change(aggregate_addition)
     }
 
-    fn try_save_aggregate(&self, aggregate: &Aggregate) -> Result<(), Self::Error> {
+    fn try_save_aggregate(&self, aggregate: &Aggregate) -> Result<(), Self::RepositoryError> {
         let aggregate_save = Self::compose_aggregate_save(aggregate);
         self.try_block_change(aggregate_save)
     }
@@ -283,21 +319,21 @@ where
     fn try_change_aggregate<CommandType>(
         &self,
         dispatch: Dispatch<Identity, CommandType>,
-    ) -> Result<OutcomePresence<CommandType::Outcome>, Self::Error>
+    ) -> Result<CommandType::Outcome, RepositoryError<Identity>>
     where
         CommandType: Command<Aggregate> + Send + 'static,
         CommandType::Outcome: Send + 'static,
     {
         let aggregate_change = Self::compose_aggregate_change(dispatch);
-        self.try_block_change(aggregate_change)
+        self.try_block_change(aggregate_change)?
     }
 
     fn try_delete_aggregate(
         &self,
         identity: &Identity,
-    ) -> Result<AggregatePresence<Aggregate>, Self::Error> {
+    ) -> Result<Aggregate, RepositoryError<Identity>> {
         let aggregate_deletion = Self::compose_aggregate_deletion(identity);
-        self.try_block_change(aggregate_deletion)
+        self.try_block_change(aggregate_deletion)?
     }
 }
 
@@ -315,7 +351,7 @@ mod tests {
     use std::task::{Context, Poll, Waker};
     use tokio::runtime::{Builder, Runtime};
 
-    mod fixture {
+    pub(super) mod fixture {
         use super::*;
 
         #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
@@ -386,7 +422,7 @@ mod tests {
             }
         }
 
-        pub(super) fn runtime_factory() -> Runtime {
+        pub(crate) fn runtime_factory() -> Runtime {
             Builder::new_current_thread().build().unwrap()
         }
 
@@ -398,19 +434,24 @@ mod tests {
         }
 
         pub(super) fn repository_factory(runtime: &Runtime) -> ProductRepository {
-            let repository_future = helper::repository();
+            let repository_future = helper::try_create_repository();
             runtime.block_on(repository_future).unwrap()
         }
     }
 
-    mod helper {
+    pub(super) mod helper {
         use super::*;
 
-        pub(super) async fn repository() -> Result<fixture::ProductRepository, TryCurrentError> {
+        pub(super) async fn try_create_repository()
+        -> Result<fixture::ProductRepository, TryCurrentError> {
             Repository::try_from(())
         }
 
-        pub(super) fn first_poll<FutureType: Future>(
+        pub(crate) async fn try_create_spawner() -> Result<Spawner, TryCurrentError> {
+            Spawner::try_from(())
+        }
+
+        pub(super) fn poll_future<FutureType: Future>(
             future: FutureType,
         ) -> Poll<FutureType::Output> {
             let waker = Waker::noop();
@@ -431,12 +472,36 @@ mod tests {
         let addition = runtime.block_on(addition_future);
 
         let read_future = repository.try_read_aggregate(&identity);
-        let aggregate_presence = runtime.block_on(read_future);
-        assert_eq!(addition, Ok(Addition::Insertion));
-        assert_eq!(
-            aggregate_presence,
-            Ok(AggregatePresence::Presence { aggregate: product })
-        );
+        let aggregate_outcome = runtime.block_on(read_future);
+        let insertion = Addition::Insertion;
+        let addition_expectation = Ok(insertion);
+        assert_eq!(addition, addition_expectation);
+        let aggregate_outcome_expectation = Ok(product);
+        assert_eq!(aggregate_outcome, aggregate_outcome_expectation);
+    }
+
+    #[test]
+    fn repositories_from_a_shared_spawner_keep_their_aggregates_apart() {
+        let runtime = fixture::runtime_factory();
+        let spawner_future = helper::try_create_spawner();
+        let spawner = runtime.block_on(spawner_future).unwrap();
+        let first_repository: fixture::ProductRepository = Repository::from(&spawner);
+        let last_repository: fixture::ProductRepository = Repository::from(&spawner);
+        let product = fixture::product_factory(1);
+        let &identity = product.identity();
+        let addition_future = first_repository.try_add_aggregate(&product);
+        runtime.block_on(addition_future).unwrap();
+
+        let first_read_future = first_repository.try_read_aggregate(&identity);
+        let first_aggregate_outcome = runtime.block_on(first_read_future);
+        let last_read_future = last_repository.try_read_aggregate(&identity);
+        let last_aggregate_outcome = runtime.block_on(last_read_future);
+
+        let first_expectation = Ok(product);
+        assert_eq!(first_aggregate_outcome, first_expectation);
+        let absence = RepositoryError::Absence { identity };
+        let last_expectation = Err(absence);
+        assert_eq!(last_aggregate_outcome, last_expectation);
     }
 
     #[test]
@@ -450,8 +515,12 @@ mod tests {
 
         let addition = runtime.block_on(addition_future);
 
-        assert_eq!(first_addition, Ok(Addition::Insertion));
-        assert_eq!(addition, Ok(Addition::Collision));
+        let insertion = Addition::Insertion;
+        let collision = Addition::Collision;
+        let first_addition_expectation = Ok(insertion);
+        assert_eq!(first_addition, first_addition_expectation);
+        let addition_expectation = Ok(collision);
+        assert_eq!(addition, addition_expectation);
     }
 
     #[test]
@@ -470,9 +539,11 @@ mod tests {
 
         let aggregates = runtime.block_on(read_future);
 
-        let aggregates_expectation: Aggregates<fixture::Product> = [product].into_iter().collect();
-        assert_eq!(aggregate_save_outcome, Ok(()));
-        assert_eq!(aggregates, Ok(aggregates_expectation));
+        let expectation: Aggregates<fixture::Product> = [product].into_iter().collect();
+        let aggregate_save_outcome_expectation = Ok(());
+        assert_eq!(aggregate_save_outcome, aggregate_save_outcome_expectation);
+        let aggregates_expectation = Ok(expectation);
+        assert_eq!(aggregates, aggregates_expectation);
     }
 
     #[test]
@@ -483,19 +554,17 @@ mod tests {
         let &identity = product.identity();
         let aggregate_save_future = repository.try_save_aggregate(&product);
         let aggregate_save_outcome = runtime.block_on(aggregate_save_future);
-        let dispatch = Dispatch::from((identity, fixture::ProductEntry));
+        let product_entry = fixture::ProductEntry;
+        let dispatch = Dispatch::from((identity, product_entry));
         let change_future = repository.try_change_aggregate(dispatch);
 
-        let outcome_presence = runtime.block_on(change_future);
+        let change_outcome = runtime.block_on(change_future);
 
         let entry_count: u64 = 1;
-        assert_eq!(aggregate_save_outcome, Ok(()));
-        assert_eq!(
-            outcome_presence,
-            Ok(OutcomePresence::Presence {
-                outcome: entry_count
-            })
-        );
+        let aggregate_save_outcome_expectation = Ok(());
+        assert_eq!(aggregate_save_outcome, aggregate_save_outcome_expectation);
+        let change_outcome_expectation = Ok(entry_count);
+        assert_eq!(change_outcome, change_outcome_expectation);
     }
 
     #[test]
@@ -503,12 +572,15 @@ mod tests {
         let runtime = fixture::runtime_factory();
         let repository = fixture::repository_factory(&runtime);
         let identity = fixture::identity_factory(9);
-        let dispatch = Dispatch::from((identity, fixture::ProductEntry));
+        let product_entry = fixture::ProductEntry;
+        let dispatch = Dispatch::from((identity, product_entry));
         let change_future = repository.try_change_aggregate(dispatch);
 
-        let outcome_presence = runtime.block_on(change_future);
+        let change_outcome = runtime.block_on(change_future);
 
-        assert_eq!(outcome_presence, Ok(OutcomePresence::Absence));
+        let absence = RepositoryError::Absence { identity };
+        let expectation = Err(absence);
+        assert_eq!(change_outcome, expectation);
     }
 
     #[test]
@@ -521,16 +593,17 @@ mod tests {
         let aggregate_save_outcome = runtime.block_on(aggregate_save_future);
         let aggregate_deletion_future = repository.try_delete_aggregate(&identity);
 
-        let aggregate_presence = runtime.block_on(aggregate_deletion_future);
+        let aggregate_outcome = runtime.block_on(aggregate_deletion_future);
 
         let read_future = repository.try_read_aggregate(&identity);
-        let read_presence = runtime.block_on(read_future);
-        assert_eq!(aggregate_save_outcome, Ok(()));
-        assert_eq!(
-            aggregate_presence,
-            Ok(AggregatePresence::Presence { aggregate: product })
-        );
-        assert_eq!(read_presence, Ok(AggregatePresence::Absence));
+        let aggregate_read = runtime.block_on(read_future);
+        let aggregate_absence = RepositoryError::Absence { identity };
+        let aggregate_save_outcome_expectation = Ok(());
+        assert_eq!(aggregate_save_outcome, aggregate_save_outcome_expectation);
+        let aggregate_outcome_expectation = Ok(product);
+        assert_eq!(aggregate_outcome, aggregate_outcome_expectation);
+        let aggregate_read_expectation = Err(aggregate_absence);
+        assert_eq!(aggregate_read, aggregate_read_expectation);
     }
 
     #[test]
@@ -540,14 +613,15 @@ mod tests {
         let product = fixture::product_factory(1);
         let &identity = product.identity();
         let identities: Identities<fixture::ProductIdentity> = [identity].into_iter().collect();
-        let dispatch = Dispatch::from((identity, fixture::ProductEntry));
+        let product_entry = fixture::ProductEntry;
+        let dispatch = Dispatch::from((identity, product_entry));
 
         let addition = repository::SynchronousRepository::try_add_aggregate(&repository, &product);
         let aggregate_save_outcome = repository::SynchronousRepository::try_save_aggregate(
             &repository,
             &product,
         );
-        let outcome_presence = repository::SynchronousRepository::try_change_aggregate(
+        let change_outcome = repository::SynchronousRepository::try_change_aggregate(
             &repository,
             dispatch,
         );
@@ -555,41 +629,31 @@ mod tests {
             &repository,
             &identities,
         );
-        let read_presence = repository::SynchronousRepository::try_read_aggregate(
+        let aggregate_read = repository::SynchronousRepository::try_read_aggregate(
             &repository,
             &identity,
         );
-        let aggregate_deletion_presence = repository::SynchronousRepository::try_delete_aggregate(
+        let aggregate_deletion = repository::SynchronousRepository::try_delete_aggregate(
             &repository,
             &identity,
         );
 
         let entry_count: u64 = 1;
-        let entry_product = *fixture::ProductEntry.change_aggregate(product).aggregate();
-        let aggregates_expectation: Aggregates<fixture::Product> = [entry_product]
-            .into_iter()
-            .collect();
-        assert_eq!(addition, Ok(Addition::Insertion));
-        assert_eq!(aggregate_save_outcome, Ok(()));
-        assert_eq!(
-            outcome_presence,
-            Ok(OutcomePresence::Presence {
-                outcome: entry_count
-            })
-        );
-        assert_eq!(aggregates, Ok(aggregates_expectation));
-        assert_eq!(
-            read_presence,
-            Ok(AggregatePresence::Presence {
-                aggregate: entry_product
-            })
-        );
-        assert_eq!(
-            aggregate_deletion_presence,
-            Ok(AggregatePresence::Presence {
-                aggregate: entry_product
-            })
-        );
+        let entry_product = *product_entry.change_aggregate(product).aggregate();
+        let expectation: Aggregates<fixture::Product> = [entry_product].into_iter().collect();
+        let insertion = Addition::Insertion;
+        let addition_expectation = Ok(insertion);
+        assert_eq!(addition, addition_expectation);
+        let aggregate_save_outcome_expectation = Ok(());
+        assert_eq!(aggregate_save_outcome, aggregate_save_outcome_expectation);
+        let change_outcome_expectation = Ok(entry_count);
+        assert_eq!(change_outcome, change_outcome_expectation);
+        let aggregates_expectation = Ok(expectation);
+        assert_eq!(aggregates, aggregates_expectation);
+        let aggregate_read_expectation = Ok(entry_product);
+        assert_eq!(aggregate_read, aggregate_read_expectation);
+        let aggregate_deletion_expectation = Ok(entry_product);
+        assert_eq!(aggregate_deletion, aggregate_deletion_expectation);
     }
 
     #[test]
@@ -604,7 +668,8 @@ mod tests {
         runtime.block_on(task_future);
 
         let task_count = runtime.metrics().num_alive_tasks();
-        assert_eq!(task_count, 0);
+        let expectation: usize = 0;
+        assert_eq!(task_count, expectation);
     }
 
     #[test]
@@ -613,13 +678,55 @@ mod tests {
         let repository = fixture::repository_factory(&runtime);
         drop(runtime);
         let identity = fixture::identity_factory(1);
+        let product_entry = fixture::ProductEntry;
+        let dispatch = Dispatch::from((identity, product_entry));
 
-        let read_presence = repository::SynchronousRepository::try_read_aggregate(
+        let aggregate_read = repository::SynchronousRepository::try_read_aggregate(
+            &repository,
+            &identity,
+        );
+        let change_outcome = repository::SynchronousRepository::try_change_aggregate(
+            &repository,
+            dispatch,
+        );
+        let aggregate_deletion = repository::SynchronousRepository::try_delete_aggregate(
             &repository,
             &identity,
         );
 
-        assert_eq!(read_presence, Err(Error::Request));
+        let request_error = MemoryRepositoryError::Request;
+        let repository_error = RepositoryError::from(request_error);
+        let expectation = Err(repository_error);
+        let change_expectation = Err(repository_error);
+        assert_eq!(aggregate_read, expectation);
+        assert_eq!(change_outcome, change_expectation);
+        assert_eq!(aggregate_deletion, expectation);
+    }
+
+    #[test]
+    fn a_request_to_an_actor_whose_runtime_stopped_is_an_error() {
+        let runtime = fixture::runtime_factory();
+        let repository = fixture::repository_factory(&runtime);
+        drop(runtime);
+        let request_runtime = fixture::runtime_factory();
+        let identity = fixture::identity_factory(1);
+        let product_entry = fixture::ProductEntry;
+        let dispatch = Dispatch::from((identity, product_entry));
+        let read_future = repository.try_read_aggregate(&identity);
+        let change_future = repository.try_change_aggregate(dispatch);
+        let aggregate_deletion_future = repository.try_delete_aggregate(&identity);
+
+        let aggregate_read = request_runtime.block_on(read_future);
+        let change_outcome = request_runtime.block_on(change_future);
+        let aggregate_deletion = request_runtime.block_on(aggregate_deletion_future);
+
+        let request_error = MemoryRepositoryError::Request;
+        let repository_error = RepositoryError::from(request_error);
+        let expectation = Err(repository_error);
+        let change_expectation = Err(repository_error);
+        assert_eq!(aggregate_read, expectation);
+        assert_eq!(change_outcome, change_expectation);
+        assert_eq!(aggregate_deletion, expectation);
     }
 
     #[test]
@@ -628,13 +735,16 @@ mod tests {
         let repository = fixture::repository_factory(&runtime);
         let identity = fixture::identity_factory(1);
         let request_future = repository.try_read_aggregate(&identity);
-        let first_poll = helper::first_poll(request_future);
+        let first_poll = helper::poll_future(request_future);
         let read_future = repository.try_read_aggregate(&identity);
 
-        let aggregate_presence = runtime.block_on(read_future);
+        let aggregate_outcome = runtime.block_on(read_future);
 
-        assert!(first_poll.is_pending());
-        assert_eq!(aggregate_presence, Ok(AggregatePresence::Absence));
+        let aggregate_absence = RepositoryError::Absence { identity };
+        let first_poll_expectation = Poll::Pending;
+        assert_eq!(first_poll, first_poll_expectation);
+        let aggregate_outcome_expectation = Err(aggregate_absence);
+        assert_eq!(aggregate_outcome, aggregate_outcome_expectation);
     }
 
     #[test]
@@ -643,9 +753,8 @@ mod tests {
             (),
         );
 
-        let formatter_output = repository.err().map(|error| error.to_string());
-
+        let formatter_output = repository.unwrap_err().to_string();
         let expectation = "there is no reactor running, must be called from the context of a Tokio 1.x runtime";
-        assert_eq!(formatter_output.as_deref(), Some(expectation));
+        assert_eq!(formatter_output, expectation);
     }
 }

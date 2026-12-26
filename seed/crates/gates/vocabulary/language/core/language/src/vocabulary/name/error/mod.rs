@@ -4,16 +4,21 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
-    Name { text: String },
-    Word { text: String, error: word::Error },
+pub enum NameError {
+    Name {
+        text: String,
+    },
+    Word {
+        text: String,
+        error: word::WordError,
+    },
 }
 
-impl Layer for Error {
+impl Layer for NameError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for NameError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Name { text } => {
@@ -26,7 +31,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {
+impl error::Error for NameError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
             Self::Name { .. } => None,
@@ -44,7 +49,7 @@ mod tests {
     fn a_text_that_yields_no_name_is_named_in_the_error() {
         let text_literal = "_";
         let text = String::from(text_literal);
-        let error = Error::Name { text };
+        let error = NameError::Name { text };
 
         let error_text = error.to_string();
 
@@ -58,8 +63,8 @@ mod tests {
         let text = String::from(text_literal);
         let word_text_literal = "is empty";
         let word_text = String::from(word_text_literal);
-        let word_error = word::Error::Word { text: word_text };
-        let error = Error::Word {
+        let word_error = word::WordError::Word { text: word_text };
+        let error = NameError::Word {
             text,
             error: word_error,
         };
@@ -74,7 +79,7 @@ mod tests {
     fn a_text_without_a_word_has_no_source() {
         let text_literal = "_";
         let text = String::from(text_literal);
-        let error = Error::Name { text };
+        let error = NameError::Name { text };
 
         let source = error.source();
 
@@ -89,8 +94,8 @@ mod tests {
         let text = String::from(text_literal);
         let word_text_literal = "2";
         let word_text = String::from(word_text_literal);
-        let word_error = word::Error::Word { text: word_text };
-        let error = Error::Word {
+        let word_error = word::WordError::Word { text: word_text };
+        let error = NameError::Word {
             text,
             error: word_error,
         };

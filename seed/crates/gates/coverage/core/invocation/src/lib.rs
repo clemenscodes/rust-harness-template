@@ -1,12 +1,11 @@
 mod completion;
 mod error;
-mod spawner;
+pub mod spawner;
 mod stream;
 mod variable;
 
 pub use completion::Completion;
-pub use error::Error;
-pub use spawner::Spawner;
+pub use error::InvocationError;
 pub use stream::Stream;
 pub use variable::Variable;
 
@@ -60,13 +59,15 @@ impl From<(OsString, Vec<OsString>, Vec<Variable>, Stream)> for Invocation {
 }
 
 impl TryFrom<(Vec<OsString>, Vec<Variable>, Stream)> for Invocation {
-    type Error = Error;
+    type Error = InvocationError;
 
     fn try_from(
         (words, variables, stream): (Vec<OsString>, Vec<Variable>, Stream),
     ) -> Result<Self, Self::Error> {
         let mut word_sequence = words.into_iter();
-        let program = word_sequence.next().ok_or(Error::ProgramAbsence)?;
+        let program = word_sequence
+            .next()
+            .ok_or(InvocationError::ProgramAbsence)?;
         let arguments = Vec::from_iter(word_sequence);
         let invocation = Self::from((program, arguments, variables, stream));
         Ok(invocation)
@@ -144,7 +145,7 @@ mod tests {
 
         let invocation = Invocation::try_from((words, variables, stream));
 
-        let expectation = Err(Error::ProgramAbsence);
+        let expectation = Err(InvocationError::ProgramAbsence);
         assert_eq!(invocation, expectation);
     }
 }

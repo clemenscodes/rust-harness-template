@@ -6,28 +6,28 @@ use tokio::sync::mpsc::error::SendError;
 use tokio::sync::oneshot::error::RecvError;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub enum Error {
+pub enum MemoryRepositoryError {
     Request,
     Response,
 }
 
-impl Layer for Error {
+impl Layer for MemoryRepositoryError {
     type Layer = InfrastructureLayer;
 }
 
-impl<Identity, Aggregate> From<SendError<Request<Identity, Aggregate>>> for Error {
+impl<Identity, Aggregate> From<SendError<Request<Identity, Aggregate>>> for MemoryRepositoryError {
     fn from(_: SendError<Request<Identity, Aggregate>>) -> Self {
         Self::Request
     }
 }
 
-impl From<RecvError> for Error {
+impl From<RecvError> for MemoryRepositoryError {
     fn from(_: RecvError) -> Self {
         Self::Response
     }
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for MemoryRepositoryError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Request => write!(
@@ -39,7 +39,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for MemoryRepositoryError {}
 
 #[cfg(test)]
 mod tests {
@@ -54,7 +54,7 @@ mod tests {
         let request = Request::from((change, response_sender));
         let send_error = SendError(request);
 
-        let error = Error::from(send_error);
+        let error = MemoryRepositoryError::from(send_error);
 
         let formatter_output = error.to_string();
         let expectation = "cannot reach the aggregate actor: it has stopped";
@@ -63,11 +63,12 @@ mod tests {
 
     #[test]
     fn a_response_the_actor_never_sends_is_an_error() {
-        let (response_sender, response_receiver) = oneshot::channel::<()>();
+        let (response_sender, response_receiver) = oneshot::channel();
         drop(response_sender);
-        let response_error = response_receiver.blocking_recv().unwrap_err();
+        let response: Result<(), RecvError> = response_receiver.blocking_recv();
+        let response_error = response.unwrap_err();
 
-        let error = Error::from(response_error);
+        let error = MemoryRepositoryError::from(response_error);
 
         let formatter_output = error.to_string();
         let expectation = "the aggregate actor stopped before it responded";

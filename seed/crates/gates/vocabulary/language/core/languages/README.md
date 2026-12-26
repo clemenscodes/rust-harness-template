@@ -19,7 +19,7 @@ dependencies are languages of its test module alone. A context may also name a f
 uses without a manifest.
 
 Rust is shared by every context. A context's own language and its foreign languages are not.
-`Languages` adds Rust's own words and names and the test words, and its `Error` is either the error
+`Languages` adds Rust's own words and names and the test words, and its `LanguagesError` is either the error
 of a language or a path that is not the directory of a context.
 
 ```

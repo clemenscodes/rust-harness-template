@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::Error;
+pub use error::TestBoundaryError;
 
 use gates_coverage_core_span::Span;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -44,14 +44,14 @@ impl Specification<Span> for TestBoundary {
 }
 
 impl TryFrom<(PathBuf, usize, usize)> for TestBoundary {
-    type Error = Error;
+    type Error = TestBoundaryError;
 
     fn try_from(
         (path, opening_line, closing_line): (PathBuf, usize, usize),
     ) -> Result<Self, Self::Error> {
         let first_line = Self::FIRST_LINE;
         if opening_line < first_line || closing_line < opening_line {
-            let line_error = Error::Line {
+            let line_error = TestBoundaryError::Line {
                 path,
                 opening_line,
                 closing_line,
@@ -141,7 +141,7 @@ pub(crate) mod tests {
         let test_boundary = TestBoundary::try_from((path, opening_line, closing_line));
 
         let expectation_path = PathBuf::from(path_text);
-        let line_error = Error::Line {
+        let line_error = TestBoundaryError::Line {
             path: expectation_path,
             opening_line,
             closing_line,
@@ -160,7 +160,7 @@ pub(crate) mod tests {
         let test_boundary = TestBoundary::try_from((path, opening_line, closing_line));
 
         let expectation_path = PathBuf::from(path_text);
-        let line_error = Error::Line {
+        let line_error = TestBoundaryError::Line {
             path: expectation_path,
             opening_line,
             closing_line,

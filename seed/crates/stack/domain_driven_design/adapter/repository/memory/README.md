@@ -10,7 +10,8 @@ freely.
 
 - `Repository::try_from(())` spawns that actor on the runtime of its platform, natively the current
   runtime of tokio and in the browser the event loop of the page, and is an error where the platform has
-  no runtime.
+  no runtime. `Repository::from(&spawner)` spawns it from a `spawner::Spawner` taken once, so a composition
+  of several repositories has one fallible step.
 - Every request contains a change of the aggregates and the sending end of the channel of its response,
   so the actor changes and answers in one step. A requester that stopped waiting is reported on the
   standard error while the actor keeps serving.

@@ -2,6 +2,7 @@
 
 | Word | What it means |
 |---|---|
+| Compose Profile Directory Error | To compose the error of the profile store for a profile directory the file system cannot create, list or remove, out of its path and the kind of the error of the file system. |
 | Coverage | The crate that judges whether the tests of a crate reach every region of its sources outside their test modules, and the context of that crate. |
 | Directory Entry | An entry of a directory as the file system lists it, such as a profile in a profile directory. |
 | File System | The adapter of the reader over the file system of the host. |

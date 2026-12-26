@@ -2,7 +2,7 @@ mod error;
 
 pub mod position;
 
-pub use error::Error;
+pub use error::SpanError;
 
 use crate::position::Position;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -34,13 +34,13 @@ impl Span {
 }
 
 impl TryFrom<(PathBuf, Position, Position)> for Span {
-    type Error = Error;
+    type Error = SpanError;
 
     fn try_from(
         (path, start_position, end_position): (PathBuf, Position, Position),
     ) -> Result<Self, Self::Error> {
         if end_position < start_position {
-            let order_error = Error::Order {
+            let order_error = SpanError::Order {
                 path,
                 start_position,
                 end_position,
@@ -163,7 +163,7 @@ mod tests {
         let span = Span::try_from((path, start_position, end_position));
 
         let expectation_path = PathBuf::from(path_text);
-        let order_error = Error::Order {
+        let order_error = SpanError::Order {
             path: expectation_path,
             start_position,
             end_position,
@@ -185,7 +185,7 @@ mod tests {
         let span = Span::try_from((path, start_position, end_position));
 
         let expectation_path = PathBuf::from(path_text);
-        let order_error = Error::Order {
+        let order_error = SpanError::Order {
             path: expectation_path,
             start_position,
             end_position,

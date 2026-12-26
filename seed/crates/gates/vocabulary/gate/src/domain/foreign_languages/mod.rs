@@ -9,7 +9,7 @@ mod toms_obvious_minimal_language;
 mod web;
 
 use crate::domain::foreign_languages::foreign_crates::ForeignCrates;
-use gates_vocabulary_language_core_languages::Error;
+use gates_vocabulary_language_core_languages::LanguagesError;
 use gates_vocabulary_language_core_languages::foreign_languages::ForeignLanguage;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use std::vec::IntoIter;
@@ -33,7 +33,7 @@ impl FromIterator<ForeignLanguage> for ForeignLanguages {
 }
 
 impl TryFrom<()> for ForeignLanguages {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: ()) -> Result<Self, Self::Error> {
         let foreign_crates = ForeignCrates;

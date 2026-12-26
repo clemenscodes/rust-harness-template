@@ -19,6 +19,8 @@
 | Compose Aggregate Read | Compose the change that reads the aggregate of one identity. |
 | Compose Aggregate Save | Compose the change that saves an aggregate under its identity. |
 | Compose Aggregates Read | Compose the change that reads the aggregates of a list of identities. |
+| Maybe Stored Aggregate | The aggregate a repository keeps under an identity, or nothing where it keeps none, before an absence makes the nothing an error. |
+| Memory Repository Error | The error of the repository in memory: a request that cannot reach its actor, or a response the actor does not send. |
 | Modify Aggregates | Change the aggregates an actor of a repository keeps and send the outcome back. |
 | Repository | The repository in memory of the aggregates of one kind: the handle of an actor that keeps them under their identities. |
 | Request | A request to the actor of a repository: a change of its aggregates and the sending end of the channel of its response. |

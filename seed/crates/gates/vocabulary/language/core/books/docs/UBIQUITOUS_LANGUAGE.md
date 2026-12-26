@@ -11,10 +11,15 @@
 | File Name | The name of the file a book is written to. |
 | Gates Vocabulary Language Core Books | The crate gates_vocabulary_language_core_books, the books of the contexts, with the port of the writer they go out through. |
 | Heading | The first line of a book. |
+| Kind | The kind of the error of the writer, as the standard library names it, such as permission denied, which the error of the writer names. |
 | Presence | The state of a directory that is there, of a manifest a directory contains and of an attribute that is exactly cfg(test). |
+| Removal | The removal of a temporary file whose replacement failed, and the error of the writer where that removal failed as well. |
 | Replace File | To put the temporary file of a path in the place of its file, and to remove the temporary file where that fails. |
+| Replacement | The renaming of the temporary file of a path over that file, and the error of the writer for a replacement that failed. |
+| Replacement Kind | The kind of the error of a replacement that failed, which the error of a removal names beside the kind of its own error. |
 | Row | One line of the table of a book, a term and its definition. |
 | Separator Escape | The backslash and the bar that a row shows in place of a bar inside a definition, so the bar separates no columns. |
 | Table Head | The line of a book that names its two columns. |
 | Table Rule | The line of a book under its table head. |
+| Temporary Path | The path of a file with a suffix, beside the file, which a text is first put into and then renamed over the file. |
 | Writer | The port that creates the temporary file of a path, replaces the file with it and detects a directory. |

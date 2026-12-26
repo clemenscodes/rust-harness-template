@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::measurement::MeasurementError;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -37,16 +37,16 @@ impl ReportMeasurement {
 }
 
 impl TryFrom<&[OsString]> for ReportMeasurement {
-    type Error = Error;
+    type Error = MeasurementError;
 
     fn try_from(words: &[OsString]) -> Result<Self, Self::Error> {
-        let report_word = words.first().ok_or(Error::Words)?;
+        let report_word = words.first().ok_or(MeasurementError::Words)?;
         let command_words = &words[1..];
         let separator_word_criterion = |word: &OsString| *word == *Self::SEPARATOR_WORD;
         let separator_word_index = command_words
             .iter()
             .position(separator_word_criterion)
-            .ok_or(Error::Words)?;
+            .ok_or(MeasurementError::Words)?;
         let report_path = PathBuf::from(report_word);
         let compilation_words = command_words[..separator_word_index].to_vec();
         let test_words = command_words[separator_word_index + 1..].to_vec();
@@ -110,7 +110,7 @@ mod tests {
 
         let report_measurement = ReportMeasurement::try_from(words.as_slice());
 
-        assert!(matches!(report_measurement, Err(Error::Words)));
+        assert!(matches!(report_measurement, Err(MeasurementError::Words)));
     }
 
     #[test]
@@ -120,6 +120,6 @@ mod tests {
 
         let report_measurement = ReportMeasurement::try_from(words.as_slice());
 
-        assert!(matches!(report_measurement, Err(Error::Words)));
+        assert!(matches!(report_measurement, Err(MeasurementError::Words)));
     }
 }

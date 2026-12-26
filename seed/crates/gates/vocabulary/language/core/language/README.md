@@ -2,7 +2,10 @@
 
 A language: the vocabulary and the terms a source is judged against, and the identifiers of a source
 it does not admit. It declares the ports `Parser`, through which a source is parsed, and `Reader`,
-through which a source and a manifest are opened and the sources of a path are listed.
+through which a source and a manifest are opened and the sources of a path are listed. Each port has
+its own error: `parser::ParserError` names the line, the column and the `foreign_message` of the parser for a text that is no Rust, and
+`reader::ReaderError` names the path and the kind of the error of a file that cannot be opened or a
+directory that cannot be listed.
 
 It is a crate of the domain of the vocabulary gate, its concept `Language` in its `lib.rs`. It does
 no IO and keeps no state, and its tests are pure unit tests.
@@ -21,7 +24,7 @@ with `BitOr`.
 
 A term without a definition is not a term, a spelling without a word is not a spelling, an empty
 word is not a word and a name without a word is not a name, so every conversion that can fail is
-`TryFrom`, and its `Error` names what could not be made. Term texts that define one spelling a
+`TryFrom`, and its `LanguageError` names what could not be made. Term texts that define one spelling a
 second time are refused with the second of them.
 
 ```

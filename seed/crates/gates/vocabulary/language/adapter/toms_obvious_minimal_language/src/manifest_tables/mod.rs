@@ -1,8 +1,8 @@
 mod platform_tables;
 
 use crate::manifest_tables::platform_tables::PlatformTables;
+use gates_vocabulary_language_core_dependencies::decoder;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use std::io::{self, ErrorKind};
 use std::iter;
 use toml::{Table, Value};
 
@@ -18,7 +18,6 @@ impl Layer for ManifestTables<'_> {
 
 impl<'manifest> ManifestTables<'manifest> {
     const TARGET_NAME: &'static str = "target";
-    const TARGET_ERROR_TEXT: &'static str = "the manifest's targets are not a table of tables";
 
     pub(super) fn select_dependency_values(
         &self,
@@ -40,23 +39,18 @@ impl<'manifest> ManifestTables<'manifest> {
 }
 
 impl<'manifest> TryFrom<&'manifest Table> for ManifestTables<'manifest> {
-    type Error = io::Error;
+    type Error = decoder::DecoderError;
 
     fn try_from(manifest_table: &'manifest Table) -> Result<Self, Self::Error> {
         let target_name = Self::TARGET_NAME;
         let target_value = manifest_table.get(target_name);
-        let error_kind = ErrorKind::InvalidData;
-        let target_error_text = Self::TARGET_ERROR_TEXT;
         let platform_tables = match target_value {
             None => Vec::new(),
             Some(Value::Table(target)) => {
                 let target_platform_tables = PlatformTables::try_from(target)?;
                 target_platform_tables.into_iter().collect()
             }
-            Some(_) => {
-                let error = io::Error::new(error_kind, target_error_text);
-                return Err(error);
-            }
+            Some(_) => return Err(decoder::DecoderError::Target),
         };
         let manifest_tables = Self {
             manifest_table,

@@ -1,4 +1,4 @@
-use crate::error::Error;
+use crate::error::JavaScriptObjectNotationError;
 use crate::export::data::functions::function::export_regions::kind::Kind;
 use crate::export::data::functions::function::filenames::Filenames;
 use gates_coverage_core_region::Region;
@@ -28,7 +28,10 @@ impl ExportRegion {
         self.kind
     }
 
-    pub(super) fn try_decode_region(&self, filenames: &Filenames) -> Result<Region, Error> {
+    pub(super) fn try_decode_region(
+        &self,
+        filenames: &Filenames,
+    ) -> Result<Region, JavaScriptObjectNotationError> {
         let Self {
             start_line,
             start_column,
@@ -39,7 +42,9 @@ impl ExportRegion {
             ..
         } = *self;
         let filename = filenames.try_locate_filename(file_index)?;
-        let position_error_conversion = |position_error| Error::from((filename, position_error));
+        let position_error_conversion = |position_error| {
+            JavaScriptObjectNotationError::from((filename, position_error))
+        };
         let start_position = Position::try_from((start_line, start_column))
             .map_err(position_error_conversion)?;
         let end_position = Position::try_from((end_line, end_column))
@@ -141,7 +146,10 @@ mod tests {
 
         let region = export_region.try_decode_region(&filenames);
 
-        let error_text = region.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            region.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] a region refers to file index 1, but the file indexes of its function end before 1.";
         assert_eq!(error_text, expectation);
     }
@@ -154,7 +162,10 @@ mod tests {
 
         let region = export_region.try_decode_region(&filenames);
 
-        let error_text = region.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            region.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] crates/harbor/src/lib.rs:0:1 is not a valid position: lines and columns start at 1.";
         assert_eq!(error_text, expectation);
     }
@@ -167,7 +178,10 @@ mod tests {
 
         let region = export_region.try_decode_region(&filenames);
 
-        let error_text = region.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            region.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] crates/harbor/src/lib.rs:3:0 is not a valid position: lines and columns start at 1.";
         assert_eq!(error_text, expectation);
     }
@@ -180,7 +194,10 @@ mod tests {
 
         let region = export_region.try_decode_region(&filenames);
 
-        let error_text = region.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            region.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] crates/harbor/src/lib.rs:4:1: the span ends at 3:9, before it starts.";
         assert_eq!(error_text, expectation);
     }

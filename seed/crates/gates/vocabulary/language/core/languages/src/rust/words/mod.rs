@@ -1,5 +1,5 @@
-use gates_vocabulary_language_core_language::Error;
 use gates_vocabulary_language_core_language::Language;
+use gates_vocabulary_language_core_language::LanguageError;
 use gates_vocabulary_language_core_language::vocabulary::{Spellings, Vocabulary};
 use stack_domain_driven_design_core::factory::Factory;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -15,9 +15,9 @@ impl Layer for Words {
 
 impl Factory<Language> for Words {
     type Blueprint<'blueprint> = ();
-    type Error = Error;
+    type FactoryError = LanguageError;
 
-    fn try_create_product(&self, _: ()) -> Result<Language, Error> {
+    fn try_create_product(&self, _: ()) -> Result<Language, LanguageError> {
         let Self { word_texts } = self;
         let rust_word_texts: &[&str] = word_texts;
         let spellings = Spellings::try_from(rust_word_texts)?;

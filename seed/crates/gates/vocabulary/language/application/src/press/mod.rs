@@ -1,10 +1,11 @@
 pub mod edition;
 
 mod book_edition;
+mod error;
 
 pub use book_edition::BookEdition;
+pub use error::PressError;
 
-use crate::Error;
 use crate::press::edition::{BookEntry, Edition};
 use crate::vocabulary::Vocabulary;
 use gates_vocabulary_language_core_books::writer::{DirectoryPresence, Writer};
@@ -28,7 +29,7 @@ impl<WriterType> Layer for Press<WriterType> {
 impl<WriterType> ApplicationService for Press<WriterType> {}
 
 impl<WriterType: Writer> SynchronousCommandHandler<BookEdition> for Press<WriterType> {
-    type Outcome = Result<Edition, Error>;
+    type Outcome = Result<Edition, PressError>;
 
     fn dispatch_command(&self, book_edition: BookEdition) -> Self::Outcome {
         let directories = book_edition.directories();
@@ -72,7 +73,7 @@ impl<WriterType: Writer> Press<WriterType> {
         }
     }
 
-    fn try_assemble_books(&self, directories: &[PathBuf]) -> Result<Books, Error> {
+    fn try_assemble_books(&self, directories: &[PathBuf]) -> Result<Books, PressError> {
         let Self { languages, .. } = self;
         let contexts = languages.contexts();
         let mut book_list = Vec::new();
@@ -95,48 +96,47 @@ impl<WriterType: Writer> Press<WriterType> {
         Ok(books)
     }
 
-    fn try_detect_directory(&self, book: &Book) -> Result<DirectoryPresence, Error> {
+    fn try_detect_directory(&self, book: &Book) -> Result<DirectoryPresence, PressError> {
         let Self { writer, .. } = self;
         let directory = book.directory();
-        let directory_error = |error: io::Error| {
-            let path = directory.to_path_buf();
-            Error::Directory { path, error }
-        };
         writer
             .try_detect_directory(directory)
-            .map_err(directory_error)
+            .map_err(PressError::from)
     }
 
-    fn try_write_book(&self, book: &Book) -> Result<(), Error> {
+    fn try_write_book(&self, book: &Book) -> Result<(), PressError> {
         let Self { writer, .. } = self;
         let path = book.path();
         let book_error = |error: io::Error| {
             let book_path = path.to_path_buf();
-            Error::Book {
+            let kind = error.kind();
+            PressError::Book {
                 path: book_path,
-                error,
+                kind,
             }
         };
         let text = book.to_string();
         let text_bytes = text.as_bytes();
-        let mut file = writer.try_create_file(path).map_err(book_error)?;
+        let mut file = writer.try_create_file(path)?;
         file.write_all(text_bytes).map_err(book_error)?;
         file.flush().map_err(book_error)?;
-        writer.try_replace_file(path).map_err(book_error)
+        writer.try_replace_file(path).map_err(PressError::from)
     }
 }
 
 impl<VocabularyType: Vocabulary, WriterType> TryFrom<(VocabularyType, WriterType)>
     for Press<WriterType>
 {
-    type Error = Error;
+    type Error = PressError;
 
     fn try_from((vocabulary, writer): (VocabularyType, WriterType)) -> Result<Self, Self::Error> {
         let context_list = vocabulary.try_list_contexts()?;
         let foreign_language_list = vocabulary.try_list_foreign_languages()?;
         let press = |languages: Languages| Self { languages, writer };
-        let languages = context_list.try_compose_languages(foreign_language_list);
-        languages.map(press)
+        context_list
+            .try_compose_languages(foreign_language_list)
+            .map(press)
+            .map_err(PressError::from)
     }
 }
 
@@ -144,6 +144,7 @@ impl<VocabularyType: Vocabulary, WriterType> TryFrom<(VocabularyType, WriterType
 pub(crate) mod tests {
     use super::*;
     use crate::gate::tests::fixture::VocabularyErrorAdapter;
+    use gates_vocabulary_language_core_books::writer;
     use gates_vocabulary_language_core_language::Language;
     use gates_vocabulary_language_core_language::TermText;
     use gates_vocabulary_language_core_languages::contexts::Context;
@@ -179,11 +180,18 @@ pub(crate) mod tests {
         impl DrivenPort for WriterAdapter {}
 
         impl Writer for WriterAdapter {
-            fn try_create_file(&self, _: &Path) -> io::Result<Box<dyn Write + Send>> {
+            fn try_create_file(
+                &self,
+                path: &Path,
+            ) -> Result<Box<dyn Write + Send>, writer::WriterError> {
                 match self {
                     Self::CreateFileError => {
-                        let error_text = "no file";
-                        let error = io::Error::other(error_text);
+                        let file_path = path.to_path_buf();
+                        let kind = io::ErrorKind::PermissionDenied;
+                        let error = writer::WriterError::File {
+                            path: file_path,
+                            kind,
+                        };
                         Err(error)
                     }
                     Self::FlushError => {
@@ -208,11 +216,15 @@ pub(crate) mod tests {
                 }
             }
 
-            fn try_replace_file(&self, _: &Path) -> io::Result<()> {
+            fn try_replace_file(&self, path: &Path) -> Result<(), writer::WriterError> {
                 match self {
                     Self::ReplaceError => {
-                        let error_text = "no room";
-                        let error = io::Error::other(error_text);
+                        let file_path = path.to_path_buf();
+                        let kind = io::ErrorKind::StorageFull;
+                        let error = writer::WriterError::Replacement {
+                            path: file_path,
+                            kind,
+                        };
                         Err(error)
                     }
                     Self::Presence
@@ -224,15 +236,19 @@ pub(crate) mod tests {
                 }
             }
 
-            fn try_detect_directory(&self, _: &Path) -> io::Result<DirectoryPresence> {
+            fn try_detect_directory(
+                &self,
+                directory: &Path,
+            ) -> Result<DirectoryPresence, writer::WriterError> {
                 match self {
                     Self::Absence => {
                         let absence = DirectoryPresence::Absence;
                         Ok(absence)
                     }
                     Self::DetectDirectoryError => {
-                        let error_text = "no sight";
-                        let error = io::Error::other(error_text);
+                        let path = directory.to_path_buf();
+                        let kind = io::ErrorKind::PermissionDenied;
+                        let error = writer::WriterError::Directory { path, kind };
                         Err(error)
                     }
                     Self::Presence
@@ -261,8 +277,8 @@ pub(crate) mod tests {
             }
 
             fn flush(&mut self) -> io::Result<()> {
-                let error_text = "stuck";
-                let error = io::Error::other(error_text);
+                let kind = io::ErrorKind::InvalidData;
+                let error = io::Error::from(kind);
                 Err(error)
             }
         }
@@ -442,7 +458,7 @@ pub(crate) mod tests {
 
         let error = presence.unwrap_err();
         let error_text = error.to_string();
-        let expectation = "[LANGUAGE] cannot check whether `crates/harbor/docs` is a directory: no sight.";
+        let expectation = "[LANGUAGE] cannot check whether `crates/harbor/docs` is a directory: permission denied.";
         assert_eq!(error_text, expectation);
     }
 
@@ -470,7 +486,7 @@ pub(crate) mod tests {
 
         let error = outcome.unwrap_err();
         let error_text = error.to_string();
-        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no file.";
+        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: permission denied.";
         assert_eq!(error_text, expectation);
     }
 
@@ -484,7 +500,7 @@ pub(crate) mod tests {
 
         let error = outcome.unwrap_err();
         let error_text = error.to_string();
-        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: failed to write whole buffer.";
+        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: write zero.";
         assert_eq!(error_text, expectation);
     }
 
@@ -498,7 +514,7 @@ pub(crate) mod tests {
 
         let error = outcome.unwrap_err();
         let error_text = error.to_string();
-        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: stuck.";
+        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: invalid data.";
         assert_eq!(error_text, expectation);
     }
 
@@ -512,7 +528,7 @@ pub(crate) mod tests {
 
         let error = outcome.unwrap_err();
         let error_text = error.to_string();
-        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no room.";
+        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no storage space.";
         assert_eq!(error_text, expectation);
     }
 
@@ -569,7 +585,7 @@ pub(crate) mod tests {
 
         let edition_texts = helper::edition_texts(edition);
         let expectation = [
-            "[LANGUAGE] cannot check whether `crates/harbor/docs` is a directory: no sight.",
+            "[LANGUAGE] cannot check whether `crates/harbor/docs` is a directory: permission denied.",
         ];
         assert_eq!(edition_texts, expectation);
     }
@@ -605,7 +621,7 @@ pub(crate) mod tests {
 
         let edition_texts = helper::edition_texts(edition);
         let expectation = [
-            "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no room.",
+            "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no storage space.",
         ];
         assert_eq!(edition_texts, expectation);
     }
@@ -634,7 +650,7 @@ pub(crate) mod tests {
         let press = Press::try_from((vocabulary_error_adapter, writer_adapter));
 
         let error_text = press.err().map(|error| error.to_string());
-        let expectation_text = "[LANGUAGE] there is no Rust source under `contexts/treasure`.";
+        let expectation_text = "[LANGUAGE] `contexts/treasure` is not the directory of a context.";
         let text_expectation = String::from(expectation_text);
         let expectation = Some(text_expectation);
         assert_eq!(error_text, expectation);
@@ -648,7 +664,7 @@ pub(crate) mod tests {
         let press = Press::try_from((vocabulary_error_adapter, writer_adapter));
 
         let error_text = press.err().map(|error| error.to_string());
-        let expectation_text = "[LANGUAGE] there is no Rust source under `foreign_languages/anchor`.";
+        let expectation_text = "[LANGUAGE] `foreign_languages/anchor` is not the directory of a context.";
         let text_expectation = String::from(expectation_text);
         let expectation = Some(text_expectation);
         assert_eq!(error_text, expectation);

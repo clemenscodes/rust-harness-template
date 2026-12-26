@@ -3,15 +3,15 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub enum Error {
+pub enum PositionError {
     Position { line: usize, column: usize },
 }
 
-impl Layer for Error {
+impl Layer for PositionError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for PositionError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Position { line, column } => {
@@ -24,7 +24,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for PositionError {}
 
 #[cfg(test)]
 mod tests {
@@ -34,7 +34,7 @@ mod tests {
     fn an_invalid_position_names_its_line_and_its_column() {
         let line: usize = 0;
         let column: usize = 9;
-        let error = Error::Position { line, column };
+        let error = PositionError::Position { line, column };
 
         let error_text = error.to_string();
 

@@ -1,7 +1,7 @@
 mod export_regions;
 mod filenames;
 
-use crate::error::Error;
+use crate::error::JavaScriptObjectNotationError;
 use crate::export::data::functions::function::export_regions::ExportRegions;
 use crate::export::data::functions::function::filenames::Filenames;
 use crate::regions::Regions;
@@ -20,7 +20,7 @@ impl Layer for Function {
 }
 
 impl Function {
-    pub(super) fn try_decode_regions(&self) -> Result<Regions, Error> {
+    pub(super) fn try_decode_regions(&self) -> Result<Regions, JavaScriptObjectNotationError> {
         let Self {
             filenames,
             export_regions,
@@ -97,7 +97,10 @@ mod tests {
 
         let regions = function.try_decode_regions();
 
-        let error_text = regions.unwrap_err().to_string();
+        let decoder_error = gates_coverage_core_report::decoder::DecoderError::from(
+            regions.unwrap_err(),
+        );
+        let error_text = decoder_error.to_string();
         let expectation = "[COVERAGE] a region refers to file index 1, but the file indexes of its function end before 1.";
         assert_eq!(error_text, expectation);
     }

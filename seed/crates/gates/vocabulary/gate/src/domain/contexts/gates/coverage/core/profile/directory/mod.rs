@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -101,11 +101,16 @@ impl GatesCoverageCoreProfileDirectoryContext {
             let definition = "To write the export of a report file at its path, creating its directory.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Kind"];
+            let definition = "The kind of the error of the profile store, as the standard library names it, such as permission denied, which the error of the profile store names.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesCoverageCoreProfileDirectoryContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageCoreProfileDirectoryContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageCoreProfileDirectoryContext::DIRECTORY_NAME;

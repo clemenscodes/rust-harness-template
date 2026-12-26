@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::gate::GateError;
 use crate::gate::crate_examination::CrateExamination;
 use gates_vocabulary_language_core_language::UnknownVocabulary;
 use gates_vocabulary_language_core_language::source::Source;
@@ -54,7 +54,7 @@ impl Examination {
         &production_unknown_vocabulary | &test_unknown_vocabulary
     }
 
-    pub(super) fn try_judge_source(&self) -> Result<(), Error> {
+    pub(super) fn try_judge_source(&self) -> Result<(), GateError> {
         let Self { path, source, .. } = self;
         let unknown_vocabulary = self.select_unknown_vocabulary();
         let source_defects = source.defects();
@@ -66,7 +66,7 @@ impl Examination {
             CandidateDecision::Rejection => {
                 let source_path = path.clone();
                 let defects = source_defects.clone();
-                let error = Error::Language {
+                let error = GateError::Language {
                     path: source_path,
                     unknown_vocabulary,
                     defects,

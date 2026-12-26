@@ -5,7 +5,7 @@ pub mod decoder;
 pub mod manifest;
 
 pub use dependency_list::DependencyList;
-pub use error::Error;
+pub use error::DependenciesError;
 
 use crate::manifest::Manifest;
 use crate::manifest::entries::Entries;

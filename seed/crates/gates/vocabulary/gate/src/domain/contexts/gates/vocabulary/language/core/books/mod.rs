@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -96,11 +96,36 @@ impl GatesVocabularyLanguageCoreBooksContext {
             let definition = "One line of the table of a book, a term and its definition.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Kind"];
+            let definition = "The kind of the error of the writer, as the standard library names it, such as permission denied, which the error of the writer names.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Replacement"];
+            let definition = "The renaming of the temporary file of a path over that file, and the error of the writer for a replacement that failed.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Replacement", "Kind"];
+            let definition = "The kind of the error of a replacement that failed, which the error of a removal names beside the kind of its own error.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Removal"];
+            let definition = "The removal of a temporary file whose replacement failed, and the error of the writer where that removal failed as well.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Temporary", "Path"];
+            let definition = "The path of a file with a suffix, beside the file, which a text is first put into and then renamed over the file.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesVocabularyLanguageCoreBooksContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesVocabularyLanguageCoreBooksContext) -> Result<Self, Self::Error> {
         let directory_name = GatesVocabularyLanguageCoreBooksContext::DIRECTORY_NAME;

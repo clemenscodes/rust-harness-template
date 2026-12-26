@@ -21,7 +21,7 @@ impl CodeOccurrences<'_> {
     pub(super) fn try_insert_token(
         &mut self,
         identifier_token: &IdentifierToken,
-    ) -> Result<(), word::Error> {
+    ) -> Result<(), word::WordError> {
         let Self {
             declaration_starts,
             identifiers,

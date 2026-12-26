@@ -1,4 +1,5 @@
 mod crate_examination;
+mod error;
 mod errors;
 mod examination;
 mod manifest;
@@ -6,11 +7,11 @@ mod path_judgment;
 mod term_judgment;
 pub mod token;
 
+pub use error::GateError;
 pub use errors::Errors;
 pub use path_judgment::PathJudgment;
 pub use term_judgment::TermJudgment;
 
-use crate::Error;
 use crate::gate::crate_examination::CrateExamination;
 use crate::gate::examination::Examination;
 use crate::gate::manifest::{ManifestFile, ManifestPresence};
@@ -19,8 +20,8 @@ use crate::vocabulary::Vocabulary;
 use gates_vocabulary_language_core_dependencies::decoder::Decoder;
 use gates_vocabulary_language_core_dependencies::manifest::Manifest;
 use gates_vocabulary_language_core_dependencies::{Dependencies, DependencyList};
-use gates_vocabulary_language_core_language::parser::Parser;
-use gates_vocabulary_language_core_language::reader::Reader;
+use gates_vocabulary_language_core_language::parser::{self, Parser};
+use gates_vocabulary_language_core_language::reader::{self, Reader};
 use gates_vocabulary_language_core_language::source::{
     Source, SourceSpellings, SourceText, SourceTokens,
 };
@@ -173,20 +174,13 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         }
     }
 
-    fn try_list_path_sources(&self, path: &Path) -> Result<Vec<PathBuf>, Error> {
+    fn try_list_path_sources(&self, path: &Path) -> Result<Vec<PathBuf>, GateError> {
         let Self { reader, .. } = self;
-        let file_error = |error: io::Error| {
-            let file_path = path.to_path_buf();
-            Error::File {
-                path: file_path,
-                error,
-            }
-        };
-        let source_paths = reader.try_list_sources(path).map_err(file_error)?;
+        let source_paths = reader.try_list_sources(path)?;
         match source_paths.is_empty() {
             true => {
                 let directory_path = path.to_path_buf();
-                let source_absence = Error::SourceAbsence {
+                let source_absence = GateError::SourceAbsence {
                     path: directory_path,
                 };
                 Err(source_absence)
@@ -195,7 +189,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         }
     }
 
-    fn select_examinations(&self, source_paths: &[PathBuf]) -> Vec<Result<Examination, Error>> {
+    fn select_examinations(&self, source_paths: &[PathBuf]) -> Vec<Result<Examination, GateError>> {
         let mut crate_examinations = BTreeMap::new();
         let mut examinations = Vec::new();
         for source_path in source_paths {
@@ -223,7 +217,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         source_path: &Path,
         crate_directory: Option<&PathBuf>,
         crate_examinations: &BTreeMap<PathBuf, Rc<CrateExamination>>,
-    ) -> Result<Rc<CrateExamination>, Error> {
+    ) -> Result<Rc<CrateExamination>, GateError> {
         match crate_directory.and_then(|directory| crate_examinations.get(directory)) {
             Some(crate_examination) => Ok(Rc::clone(crate_examination)),
             None => {
@@ -233,7 +227,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         }
     }
 
-    fn try_compose_judgment(&self, error_list: Vec<Error>) -> Result<(), Errors> {
+    fn try_compose_judgment(&self, error_list: Vec<GateError>) -> Result<(), Errors> {
         match error_list.is_empty() {
             true => Ok(()),
             false => {
@@ -243,7 +237,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         }
     }
 
-    fn try_locate_crate_directory(&self, source_path: &Path) -> Result<Option<PathBuf>, Error> {
+    fn try_locate_crate_directory(&self, source_path: &Path) -> Result<Option<PathBuf>, GateError> {
         let Self { reader, .. } = self;
         let directory_criterion = |directory: &&Path| *directory != source_path;
         for directory in source_path.ancestors().filter(directory_criterion) {
@@ -253,17 +247,20 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
                     let crate_directory = directory.to_path_buf();
                     return Ok(Some(crate_directory));
                 }
-                Err(error) if error.kind() == ErrorKind::NotFound => {}
-                Err(error) => {
-                    let path = manifest_path;
-                    return Err(Error::File { path, error });
-                }
+                Err(reader::ReaderError::File {
+                    kind: ErrorKind::NotFound,
+                    ..
+                }) => {}
+                Err(error) => return Err(GateError::from(error)),
             }
         }
         Ok(None)
     }
 
-    fn try_compose_crate_examination(&self, source_path: &Path) -> Result<CrateExamination, Error> {
+    fn try_compose_crate_examination(
+        &self,
+        source_path: &Path,
+    ) -> Result<CrateExamination, GateError> {
         let Self { languages, .. } = self;
         let dependencies = self.try_read_dependencies(source_path)?;
         let package_identifier = dependencies.package_identifier().clone();
@@ -299,7 +296,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
                     let directory = context.directory();
                     let directory_path = directory.path();
                     let path = directory_path.to_path_buf();
-                    let error = Error::Terms { path, unused_terms };
+                    let error = GateError::Terms { path, unused_terms };
                     error_list.push(error);
                 }
             }
@@ -307,30 +304,31 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         error_list.into_iter().collect()
     }
 
-    fn try_read_source(&self, path: &Path) -> Result<Source, Error> {
+    fn try_read_source(&self, path: &Path) -> Result<Source, GateError> {
         let Self { reader, parser, .. } = self;
         let file_error = |error: io::Error| {
             let file_path = path.to_path_buf();
-            Error::File {
+            let kind = error.kind();
+            GateError::File {
                 path: file_path,
-                error,
+                kind,
             }
         };
-        let syntax_error = |error: io::Error| {
+        let syntax_error = |error: parser::ParserError| {
             let source_path = path.to_path_buf();
-            Error::Syntax {
+            GateError::Syntax {
                 path: source_path,
                 error,
             }
         };
-        let file = reader.try_open_file(path).map_err(file_error)?;
+        let file = reader.try_open_file(path)?;
         let text = io::read_to_string(file).map_err(file_error)?;
         let file_text = text.as_str();
         let source_text = SourceText::from(file_text);
         parser.try_parse_source(&source_text).map_err(syntax_error)
     }
 
-    fn try_read_dependencies(&self, source_path: &Path) -> Result<Dependencies, Error> {
+    fn try_read_dependencies(&self, source_path: &Path) -> Result<Dependencies, GateError> {
         let directory_criterion = |directory: &&Path| *directory != source_path;
         let source_directories = source_path.ancestors().filter(directory_criterion);
         let crate_dependencies = self.try_read_crate_dependencies(source_directories)?;
@@ -351,7 +349,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
     fn try_close_dependency_list(
         &self,
         dependency_list: &DependencyList,
-    ) -> Result<DependencyList, Error> {
+    ) -> Result<DependencyList, GateError> {
         let mut closure_paths = BTreeSet::new();
         let mut pending_paths = dependency_list.paths().to_vec();
         while let Some(dependency_path) = pending_paths.pop() {
@@ -373,7 +371,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
     fn try_read_crate_dependencies<'path>(
         &self,
         directories: impl Iterator<Item = &'path Path>,
-    ) -> Result<Dependencies, Error> {
+    ) -> Result<Dependencies, GateError> {
         let mut manifests: Vec<Manifest> = Vec::new();
         for directory in directories {
             let manifest_presence = self.try_read_manifest(directory)?;
@@ -387,7 +385,7 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         Ok(dependencies)
     }
 
-    fn try_read_manifest(&self, directory: &Path) -> Result<ManifestPresence, Error> {
+    fn try_read_manifest(&self, directory: &Path) -> Result<ManifestPresence, GateError> {
         let Self {
             reader, decoder, ..
         } = self;
@@ -395,15 +393,14 @@ impl<ReaderType: Reader, DecoderType: Decoder, ParserType: Parser>
         let manifest_path = directory.join(manifest_name);
         let file = match reader.try_open_file(&manifest_path) {
             Ok(file) => file,
-            Err(error) if error.kind() == ErrorKind::NotFound => {
+            Err(reader::ReaderError::File {
+                kind: ErrorKind::NotFound,
+                ..
+            }) => {
                 let manifest_absence = ManifestPresence::Absence;
                 return Ok(manifest_absence);
             }
-            Err(error) => {
-                let path = manifest_path;
-                let manifest_file_error = Error::File { path, error };
-                return Err(manifest_file_error);
-            }
+            Err(error) => return Err(GateError::from(error)),
         };
         let manifest_file = ManifestFile::from((file, manifest_path, directory));
         let manifest = manifest_file.try_decode_manifest(decoder)?;
@@ -418,7 +415,7 @@ impl<VocabularyType, ReaderType, DecoderType, ParserType>
 where
     VocabularyType: Vocabulary,
 {
-    type Error = Error;
+    type Error = GateError;
 
     fn try_from(
         (vocabulary, reader, decoder, parser): (
@@ -436,8 +433,10 @@ where
             decoder,
             parser,
         };
-        let languages = context_list.try_compose_languages(foreign_language_list);
-        languages.map(gate)
+        context_list
+            .try_compose_languages(foreign_language_list)
+            .map(gate)
+            .map_err(GateError::from)
     }
 }
 
@@ -447,9 +446,11 @@ pub(crate) mod tests {
     use crate::gate::tests::fixture as entry_fixture;
     use crate::gate::tests::fixture as source_fixture;
     use crate::vocabulary::{ContextList, ForeignLanguageList};
+    use gates_vocabulary_language_core_dependencies::decoder;
     use gates_vocabulary_language_core_dependencies::manifest::entries::Entries;
     use gates_vocabulary_language_core_language::identifier::Identifier;
     use gates_vocabulary_language_core_language::{Language, TermText};
+    use gates_vocabulary_language_core_languages as languages;
     use gates_vocabulary_language_core_languages::contexts::Context;
     use gates_vocabulary_language_core_languages::foreign_languages::ForeignLanguage;
     use stack_domain_driven_design_core::layer::InfrastructureLayer;
@@ -656,13 +657,15 @@ pub(crate) mod tests {
         impl Port for VocabularyAdapter {}
 
         impl Vocabulary for VocabularyAdapter {
-            fn try_list_contexts(&self) -> Result<ContextList, Error> {
+            fn try_list_contexts(&self) -> Result<ContextList, languages::LanguagesError> {
                 let Self { contexts, .. } = self;
                 let context_list = contexts.iter().cloned().collect();
                 Ok(context_list)
             }
 
-            fn try_list_foreign_languages(&self) -> Result<ForeignLanguageList, Error> {
+            fn try_list_foreign_languages(
+                &self,
+            ) -> Result<ForeignLanguageList, languages::LanguagesError> {
                 let Self {
                     foreign_languages, ..
                 } = self;
@@ -684,12 +687,12 @@ pub(crate) mod tests {
         impl Port for VocabularyErrorAdapter {}
 
         impl Vocabulary for VocabularyErrorAdapter {
-            fn try_list_contexts(&self) -> Result<ContextList, Error> {
+            fn try_list_contexts(&self) -> Result<ContextList, languages::LanguagesError> {
                 match self {
                     Self::Context => {
                         let path_text = "contexts/treasure";
                         let path = PathBuf::from(path_text);
-                        let error = Error::SourceAbsence { path };
+                        let error = languages::LanguagesError::Context { path };
                         Err(error)
                     }
                     Self::ForeignLanguage => {
@@ -699,10 +702,12 @@ pub(crate) mod tests {
                 }
             }
 
-            fn try_list_foreign_languages(&self) -> Result<ForeignLanguageList, Error> {
+            fn try_list_foreign_languages(
+                &self,
+            ) -> Result<ForeignLanguageList, languages::LanguagesError> {
                 let path_text = "foreign_languages/anchor";
                 let path = PathBuf::from(path_text);
-                let error = Error::SourceAbsence { path };
+                let error = languages::LanguagesError::Context { path };
                 Err(error)
             }
         }
@@ -723,7 +728,10 @@ pub(crate) mod tests {
         impl DrivenPort for ReaderAdapter {}
 
         impl Reader for ReaderAdapter {
-            fn try_open_file(&self, path: &Path) -> io::Result<Box<dyn Read + Send>> {
+            fn try_open_file(
+                &self,
+                path: &Path,
+            ) -> Result<Box<dyn Read + Send>, reader::ReaderError> {
                 let Self { files } = self;
                 let absence = File::Absence;
                 let file = files.get(path).unwrap_or(&absence);
@@ -747,8 +755,12 @@ pub(crate) mod tests {
                         Ok(reader)
                     }
                     File::OpenError => {
-                        let error_text = "refused";
-                        let error = io::Error::other(error_text);
+                        let file_path = path.to_path_buf();
+                        let kind = ErrorKind::PermissionDenied;
+                        let error = reader::ReaderError::File {
+                            path: file_path,
+                            kind,
+                        };
                         Err(error)
                     }
                     File::ReadError => {
@@ -757,20 +769,28 @@ pub(crate) mod tests {
                         Ok(reader)
                     }
                     File::Directory { .. } | File::DirectoryError | File::Absence => {
-                        let error_kind = ErrorKind::NotFound;
-                        let error = io::Error::from(error_kind);
+                        let file_path = path.to_path_buf();
+                        let kind = ErrorKind::NotFound;
+                        let error = reader::ReaderError::File {
+                            path: file_path,
+                            kind,
+                        };
                         Err(error)
                     }
                 }
             }
 
-            fn try_list_sources(&self, path: &Path) -> io::Result<Vec<PathBuf>> {
+            fn try_list_sources(&self, path: &Path) -> Result<Vec<PathBuf>, reader::ReaderError> {
                 let Self { files } = self;
                 match files.get(path) {
                     Some(File::Directory { source_paths }) => Ok(source_paths.clone()),
                     Some(File::DirectoryError) => {
-                        let error_text = "refused";
-                        let error = io::Error::other(error_text);
+                        let directory_path = path.to_path_buf();
+                        let kind = ErrorKind::PermissionDenied;
+                        let error = reader::ReaderError::Directory {
+                            path: directory_path,
+                            kind,
+                        };
                         Err(error)
                     }
                     Some(_) | None => {
@@ -790,8 +810,8 @@ pub(crate) mod tests {
 
         impl Read for ErrorFile {
             fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
-                let error_text = "torn";
-                let error = io::Error::other(error_text);
+                let kind = ErrorKind::InvalidData;
+                let error = io::Error::from(kind);
                 Err(error)
             }
         }
@@ -812,7 +832,10 @@ pub(crate) mod tests {
         impl DrivenPort for DecoderAdapter {}
 
         impl Decoder for DecoderAdapter {
-            fn try_decode_manifest(&self, manifest_text: &ManifestText) -> io::Result<Manifest> {
+            fn try_decode_manifest(
+                &self,
+                manifest_text: &ManifestText,
+            ) -> Result<Manifest, decoder::DecoderError> {
                 let text = manifest_text.text();
                 let Self { manifests } = self;
                 let manifest = manifests.get(text);
@@ -821,11 +844,7 @@ pub(crate) mod tests {
                         let decoder_manifest = text_manifest.clone();
                         Ok(decoder_manifest)
                     }
-                    None => {
-                        let error_text = "no manifest";
-                        let error = io::Error::other(error_text);
-                        Err(error)
-                    }
+                    None => Err(decoder::DecoderError::PackageTable),
                 }
             }
         }
@@ -846,7 +865,10 @@ pub(crate) mod tests {
         impl DrivenPort for ParserAdapter {}
 
         impl Parser for ParserAdapter {
-            fn try_parse_source(&self, source_text: &SourceText) -> io::Result<Source> {
+            fn try_parse_source(
+                &self,
+                source_text: &SourceText,
+            ) -> Result<Source, parser::ParserError> {
                 let text = source_text.text();
                 let Self { sources } = self;
                 let source = sources.get(text);
@@ -856,9 +878,14 @@ pub(crate) mod tests {
                         Ok(parser_source)
                     }
                     None => {
-                        let error_text = "1:1: the source is not valid Rust";
-                        let error = io::Error::other(error_text);
-                        Err(error)
+                        let line: usize = 1;
+                        let column: usize = 1;
+                        let foreign_message = String::from("expected item");
+                        Err(parser::ParserError::Syntax {
+                            line,
+                            column,
+                            foreign_message,
+                        })
                     }
                 }
             }
@@ -1210,7 +1237,7 @@ pub(crate) mod tests {
         }
 
         pub(crate) fn error_texts(errors: Errors) -> ErrorTexts {
-            let error_text = |error: Error| error.to_string();
+            let error_text = |error: GateError| error.to_string();
             let error_texts = errors.into_iter().map(error_text).collect();
             ErrorTexts { error_texts }
         }
@@ -1365,7 +1392,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/harbor/Cargo.toml`: torn."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/harbor/Cargo.toml`: invalid data.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1543,7 +1572,7 @@ pub(crate) mod tests {
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
         let expectation = [
-            "[LANGUAGE] /workspace/crates/ship/src/lib.rs:1:1: the source is not valid Rust.",
+            "[LANGUAGE] /workspace/crates/ship/src/lib.rs:1:1: the source is not valid Rust: expected item.",
         ];
         assert_eq!(error_texts, expectation);
     }
@@ -1560,7 +1589,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1576,7 +1607,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: torn."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: invalid data.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1592,7 +1625,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship/Cargo.toml`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/ship/Cargo.toml`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1608,7 +1643,7 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/Cargo.toml`: torn."];
+        let expectation = ["[LANGUAGE] cannot read `/workspace/Cargo.toml`: invalid data."];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1625,7 +1660,7 @@ pub(crate) mod tests {
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
         let expectation = [
-            "[LANGUAGE] `/workspace/crates/ship/Cargo.toml` is not a valid crate manifest: no manifest.",
+            "[LANGUAGE] `/workspace/crates/ship/Cargo.toml` is not a valid crate manifest: the manifest's package is not a table.",
         ];
         assert_eq!(error_texts, expectation);
     }
@@ -1794,7 +1829,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1810,7 +1847,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/harbor/Cargo.toml`: torn."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/harbor/Cargo.toml`: invalid data.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1886,7 +1925,9 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot list the sources in `/workspace/crates/ship`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1902,7 +1943,9 @@ pub(crate) mod tests {
 
         let errors = source_tokens.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot list the sources in `/workspace/crates/ship`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1952,7 +1995,9 @@ pub(crate) mod tests {
 
         let errors = source_tokens.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -1968,7 +2013,7 @@ pub(crate) mod tests {
 
         let errors = judgment.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/Cargo.toml`: refused."];
+        let expectation = ["[LANGUAGE] cannot read `/workspace/Cargo.toml`: permission denied."];
         assert_eq!(error_texts, expectation);
     }
 
@@ -2063,7 +2108,9 @@ pub(crate) mod tests {
 
         let errors = token_report.unwrap_err();
         let helper::ErrorTexts { error_texts } = helper::error_texts(errors);
-        let expectation = ["[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: refused."];
+        let expectation = [
+            "[LANGUAGE] cannot read `/workspace/crates/ship/src/lib.rs`: permission denied.",
+        ];
         assert_eq!(error_texts, expectation);
     }
 
@@ -2074,7 +2121,7 @@ pub(crate) mod tests {
         let decoder_adapter = fixture::DecoderAdapter::default();
         let parser_adapter = fixture::ParserAdapter::default();
 
-        let gate: Result<fixture::FixtureGate, Error> = Gate::try_from((
+        let gate: Result<fixture::FixtureGate, GateError> = Gate::try_from((
             vocabulary_error_adapter,
             reader_adapter,
             decoder_adapter,
@@ -2082,7 +2129,7 @@ pub(crate) mod tests {
         ));
 
         let error_text = gate.err().map(|error| error.to_string());
-        let expectation_text = "[LANGUAGE] there is no Rust source under `contexts/treasure`.";
+        let expectation_text = "[LANGUAGE] `contexts/treasure` is not the directory of a context.";
         let text_expectation = String::from(expectation_text);
         let expectation = Some(text_expectation);
         assert_eq!(error_text, expectation);
@@ -2095,7 +2142,7 @@ pub(crate) mod tests {
         let decoder_adapter = fixture::DecoderAdapter::default();
         let parser_adapter = fixture::ParserAdapter::default();
 
-        let gate: Result<fixture::FixtureGate, Error> = Gate::try_from((
+        let gate: Result<fixture::FixtureGate, GateError> = Gate::try_from((
             vocabulary_error_adapter,
             reader_adapter,
             decoder_adapter,
@@ -2103,7 +2150,7 @@ pub(crate) mod tests {
         ));
 
         let error_text = gate.err().map(|error| error.to_string());
-        let expectation_text = "[LANGUAGE] there is no Rust source under `foreign_languages/anchor`.";
+        let expectation_text = "[LANGUAGE] `foreign_languages/anchor` is not the directory of a context.";
         let text_expectation = String::from(expectation_text);
         let expectation = Some(text_expectation);
         assert_eq!(error_text, expectation);

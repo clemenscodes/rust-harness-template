@@ -1,6 +1,6 @@
 mod error;
 
-pub(crate) use error::Error;
+pub(crate) use error::DefinitionError;
 
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use stack_domain_driven_design_core::value_object::ValueObject;
@@ -18,14 +18,14 @@ impl Layer for Definition {
 impl ValueObject for Definition {}
 
 impl TryFrom<&str> for Definition {
-    type Error = Error;
+    type Error = DefinitionError;
 
     fn try_from(text: &str) -> Result<Self, Self::Error> {
         let bare_text = text.trim();
         match bare_text.is_empty() {
             true => {
                 let definition_text = text.to_string();
-                let error = Error::Definition {
+                let error = DefinitionError::Definition {
                     text: definition_text,
                 };
                 Err(error)
@@ -101,7 +101,7 @@ mod tests {
         let definition = Definition::try_from(text);
 
         let definition_text = String::new();
-        let error = Error::Definition {
+        let error = DefinitionError::Definition {
             text: definition_text,
         };
         let expectation = Err(error);
@@ -116,7 +116,7 @@ mod tests {
 
         let definition_text_literal = "   ";
         let definition_text = String::from(definition_text_literal);
-        let error = Error::Definition {
+        let error = DefinitionError::Definition {
             text: definition_text,
         };
         let expectation = Err(error);

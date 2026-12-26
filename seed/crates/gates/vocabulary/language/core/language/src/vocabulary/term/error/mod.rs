@@ -6,22 +6,22 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum TermError {
     Spelling {
         term_text: TermText,
-        error: spelling::Error,
+        error: spelling::SpellingError,
     },
     Definition {
         term_text: TermText,
-        error: definition::Error,
+        error: definition::DefinitionError,
     },
 }
 
-impl Layer for Error {
+impl Layer for TermError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for TermError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Spelling { term_text, error } => {
@@ -34,7 +34,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {
+impl error::Error for TermError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
             Self::Spelling { error, .. } => Some(error),
@@ -59,9 +59,9 @@ mod tests {
         let term_text = TERM_TEXT;
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let spelling_error = spelling::Error::Word { error: word_error };
-        let error = Error::Spelling {
+        let word_error = word::WordError::Word { text };
+        let spelling_error = spelling::SpellingError::Word { error: word_error };
+        let error = TermError::Spelling {
             term_text,
             error: spelling_error,
         };
@@ -80,8 +80,8 @@ mod tests {
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
-        let spelling_error = spelling::Error::Term;
-        let error = Error::Spelling {
+        let spelling_error = spelling::SpellingError::Term;
+        let error = TermError::Spelling {
             term_text,
             error: spelling_error,
         };
@@ -102,8 +102,8 @@ mod tests {
         let term_text = TERM_TEXT;
         let text_literal = "   ";
         let text = String::from(text_literal);
-        let definition_error = definition::Error::Definition { text };
-        let error = Error::Definition {
+        let definition_error = definition::DefinitionError::Definition { text };
+        let error = TermError::Definition {
             term_text,
             error: definition_error,
         };
@@ -122,8 +122,8 @@ mod tests {
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
-        let spelling_error = spelling::Error::Term;
-        let error = Error::Spelling {
+        let spelling_error = spelling::SpellingError::Term;
+        let error = TermError::Spelling {
             term_text,
             error: spelling_error,
         };
@@ -147,8 +147,8 @@ mod tests {
         let term_text = TERM_TEXT;
         let text_literal = "   ";
         let text = String::from(text_literal);
-        let definition_error = definition::Error::Definition { text };
-        let error = Error::Definition {
+        let definition_error = definition::DefinitionError::Definition { text };
+        let error = TermError::Definition {
             term_text,
             error: definition_error,
         };

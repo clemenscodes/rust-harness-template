@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -40,7 +40,7 @@ impl GatesCoverageCoreGapsContext {
 }
 
 impl TryFrom<GatesCoverageCoreGapsContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageCoreGapsContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageCoreGapsContext::DIRECTORY_NAME;

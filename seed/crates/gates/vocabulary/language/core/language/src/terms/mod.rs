@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::LanguageError;
 use crate::UnusedTerms;
 use crate::source::SourceSpellings;
 use crate::term_text::TermText;
@@ -56,7 +56,7 @@ impl FromIterator<Term> for Terms {
 }
 
 impl TryFrom<&[TermText]> for Terms {
-    type Error = Error;
+    type Error = LanguageError;
 
     fn try_from(term_texts: &[TermText]) -> Result<Self, Self::Error> {
         let mut spellings = BTreeSet::new();
@@ -67,7 +67,7 @@ impl TryFrom<&[TermText]> for Terms {
             match spellings.insert(spelling) {
                 true => term_list.push(term),
                 false => {
-                    let error = Error::Redefinition { term_text };
+                    let error = LanguageError::Redefinition { term_text };
                     return Err(error);
                 }
             }
@@ -150,7 +150,7 @@ mod tests {
 
         let terms = Terms::try_from(term_texts);
 
-        let error = Error::Redefinition {
+        let error = LanguageError::Redefinition {
             term_text: redefinition_text,
         };
         let expectation = Err(error);
@@ -175,7 +175,7 @@ mod tests {
 
         let terms = Terms::try_from(term_texts);
 
-        let error = Error::Redefinition {
+        let error = LanguageError::Redefinition {
             term_text: redefinition_text,
         };
         let expectation = Err(error);
@@ -194,12 +194,12 @@ mod tests {
 
         let terms = Terms::try_from(term_texts);
 
-        let spelling_error = term::spelling::Error::Term;
-        let term_error = term::Error::Spelling {
+        let spelling_error = term::spelling::SpellingError::Term;
+        let term_error = term::TermError::Spelling {
             term_text,
             error: spelling_error,
         };
-        let error = Error::Term { error: term_error };
+        let error = LanguageError::Term { error: term_error };
         let expectation = Err(error);
         assert_eq!(terms, expectation);
     }

@@ -4,22 +4,22 @@ use std::fmt;
 use std::string::FromUtf8Error;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub enum Error {
+pub enum ProfileToolsError {
     LibraryDirectoryAbsence,
     LibraryDirectoryEncoding,
 }
 
-impl Layer for Error {
+impl Layer for ProfileToolsError {
     type Layer = DomainLayer;
 }
 
-impl From<FromUtf8Error> for Error {
+impl From<FromUtf8Error> for ProfileToolsError {
     fn from(_: FromUtf8Error) -> Self {
         Self::LibraryDirectoryEncoding
     }
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for ProfileToolsError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::LibraryDirectoryAbsence => write!(
@@ -34,7 +34,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for ProfileToolsError {}
 
 #[cfg(test)]
 mod tests {
@@ -42,7 +42,7 @@ mod tests {
 
     #[test]
     fn a_library_directory_absence_states_that_the_tools_cannot_be_located() {
-        let error = Error::LibraryDirectoryAbsence;
+        let error = ProfileToolsError::LibraryDirectoryAbsence;
 
         let text = error.to_string();
 
@@ -52,7 +52,7 @@ mod tests {
 
     #[test]
     fn a_library_directory_encoding_states_that_the_text_is_no_utf_8() {
-        let error = Error::LibraryDirectoryEncoding;
+        let error = ProfileToolsError::LibraryDirectoryEncoding;
 
         let text = error.to_string();
 

@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::LanguagesError;
 use gates_vocabulary_language_core_foreign_name::ForeignName;
 use gates_vocabulary_language_core_language::Language;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -27,7 +27,7 @@ impl ForeignLanguage {
 }
 
 impl TryFrom<(ForeignName, &[&str])> for ForeignLanguage {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from((foreign_name, name_texts): (ForeignName, &[&str])) -> Result<Self, Self::Error> {
         let language = Language::try_from(name_texts)?;
@@ -57,15 +57,15 @@ mod tests {
         let text = String::from(text_literal);
         let word_text_literal = "is empty";
         let word_text = String::from(word_text_literal);
-        let word_error = word::Error::Word { text: word_text };
-        let name_error = name::Error::Word {
+        let word_error = word::WordError::Word { text: word_text };
+        let name_error = name::NameError::Word {
             text,
             error: word_error,
         };
-        let language_error = gates_vocabulary_language_core_language::Error::Name {
+        let language_error = gates_vocabulary_language_core_language::LanguageError::Name {
             error: name_error,
         };
-        let error = Error::from(language_error);
+        let error = LanguagesError::from(language_error);
         let expectation = Err(error);
         assert_eq!(foreign_language, expectation);
     }

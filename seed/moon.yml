@@ -236,6 +236,19 @@ tasks:
       - '/flake.nix'
       - '/flake.lock'
       - '/nix/**/*.nix'
+  nix/build/error:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.error'
+    deps:
+      - target: '#crate:sources'
+        cacheStrategy: 'hash'
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+      - '/nix/flake/checks/error/error.awk'
   nix/build/interface:
     toolchain: 'system'
     command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.interface'
@@ -392,6 +405,7 @@ tasks:
       - 'nix/build/rustfmt'
       - 'nix/build/word'
       - 'nix/build/signature'
+      - 'nix/build/error'
       - 'nix/build/interface'
       - 'nix/build/test'
       - 'nix/build/layer'

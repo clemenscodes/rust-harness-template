@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -16,6 +16,11 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
     const DIRECTORY_NAME: &'static str = "stack/domain_driven_design/adapter/repository/memory";
 
     const TERM_TEXTS: &'static [TermText] = &[
+        {
+            let spelling: &[&str] = &["Memory", "Repository", "Error"];
+            let definition = "The error of the repository in memory: a request that cannot reach its actor, or a response the actor does not send.";
+            TermText::new(spelling, definition)
+        },
         {
             let spelling: &[&str] = &["Repository"];
             let definition = "The repository in memory of the aggregates of one kind: the handle of an actor that keeps them under their identities.";
@@ -104,6 +109,11 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
         {
             let spelling: &[&str] = &["Stored", "Aggregate"];
             let definition = "The aggregate a repository keeps under its identity.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Maybe", "Stored", "Aggregate"];
+            let definition = "The aggregate a repository keeps under an identity, or nothing where it keeps none, before an absence makes the nothing an error.";
             TermText::new(spelling, definition)
         },
         {
@@ -203,7 +213,7 @@ impl StackDomainDrivenDesignAdapterRepositoryMemoryContext {
 }
 
 impl TryFrom<StackDomainDrivenDesignAdapterRepositoryMemoryContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(
         _: StackDomainDrivenDesignAdapterRepositoryMemoryContext,

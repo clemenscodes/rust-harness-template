@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -43,7 +43,7 @@ impl GatesCoverageApplicationContext {
         },
         {
             let spelling: &[&str] = &["Syntax"];
-            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at and contains the error of syn, and the error of the gate that contains that error of the parser.";
+            let definition = "The adapter of the parser over syn, which lexes the text of a source into its tokens with proc-macro2, parses those tokens into its file and visits every module of it with the test module visitor; the syntax tree of a source as syn parses it, which the test module visitor visits for the lifetime syntax; the error of the adapter for a text that is no Rust, which names the path of its source and the line and the column syn refuses it at, and which it converts into the error of the parser.";
             TermText::new(spelling, definition)
         },
         {
@@ -167,11 +167,6 @@ impl GatesCoverageApplicationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Program", "Start"];
-            let definition = "The start of a program that failed, with its cause.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Profile", "Root", "Name"];
             let definition = "The name profiles of the profile root.";
             TermText::new(spelling, definition)
@@ -207,11 +202,6 @@ impl GatesCoverageApplicationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Write", "Program", "Start", "Error"];
-            let definition = "To write the error of a program that cannot start, naming the program and the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Write", "Failure"];
             let definition = "To write the failure of a program, naming the program and its exit status.";
             TermText::new(spelling, definition)
@@ -219,11 +209,6 @@ impl GatesCoverageApplicationContext {
         {
             let spelling: &[&str] = &["Write", "Profile", "Absence"];
             let definition = "To write the error of tests that left no profile, because their build was not instrumented.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Profile", "Directory", "Error"];
-            let definition = "To write the error of a profile directory that cannot be created, listed or removed, naming the cause.";
             TermText::new(spelling, definition)
         },
         {
@@ -287,28 +272,13 @@ impl GatesCoverageApplicationContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Report", "Export"];
-            let definition = "The error of a report whose file cannot be read, naming its path and the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Report", "Export", "Error"];
-            let definition = "To write the error of a report whose file cannot be read, naming its path and the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Write", "Source", "Error"];
-            let definition = "To write the error of a source that cannot be read, naming its path and the cause.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Decode", "Report", "File"];
             let definition = "To open the report at a path through the reader and decode it, or the error that its file cannot be read.";
             TermText::new(spelling, definition)
         },
         {
             let spelling: &[&str] = &["Decode", "Report"];
-            let definition = "To decode a report out of an input through the decoder, or the error of the decoder as text.";
+            let definition = "To decode a report out of an input through the decoder.";
             TermText::new(spelling, definition)
         },
         {
@@ -320,7 +290,7 @@ impl GatesCoverageApplicationContext {
 }
 
 impl TryFrom<GatesCoverageApplicationContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageApplicationContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageApplicationContext::DIRECTORY_NAME;

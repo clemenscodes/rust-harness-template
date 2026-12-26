@@ -1,8 +1,8 @@
 use gates_coverage_core_profile_directory::ProfileDirectory;
-use gates_coverage_core_profile_directory::ProfileStore;
+use gates_coverage_core_profile_directory::profile_store::{self, ProfileStore};
 use gates_coverage_core_report::ReportFile;
-use gates_coverage_core_source::Reader;
 use gates_coverage_core_source::Source;
+use gates_coverage_core_source::reader::{self, Reader};
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use stack_domain_driven_design_core::port::{DrivenPort, Port};
@@ -26,50 +26,109 @@ impl Port for FileSystem {}
 impl DrivenPort for FileSystem {}
 
 impl Reader for FileSystem {
-    fn try_read_source(&self, path: &Path) -> io::Result<Source> {
-        let text = fs::read_to_string(path)?;
+    fn try_read_source(&self, path: &Path) -> Result<Source, reader::ReaderError> {
+        let source_error = |error: io::Error| {
+            let source_path = path.to_path_buf();
+            let kind = error.kind();
+            reader::ReaderError::Source {
+                path: source_path,
+                kind,
+            }
+        };
+        let text = fs::read_to_string(path).map_err(source_error)?;
         let source_path = path.to_path_buf();
         let source = Source::from((source_path, text));
         Ok(source)
     }
 
-    fn try_open_report(&self, path: &Path) -> io::Result<impl Read + use<>> {
-        File::open(path)
+    fn try_open_report(&self, path: &Path) -> Result<impl Read + use<>, reader::ReaderError> {
+        let report_error = |error: io::Error| {
+            let report_path = path.to_path_buf();
+            let kind = error.kind();
+            reader::ReaderError::Report {
+                path: report_path,
+                kind,
+            }
+        };
+        File::open(path).map_err(report_error)
     }
 }
 
 impl ProfileStore for FileSystem {
-    fn try_create_profile_directory(&self, profile_root: &Path) -> io::Result<ProfileDirectory> {
+    fn try_create_profile_directory(
+        &self,
+        profile_root: &Path,
+    ) -> Result<ProfileDirectory, profile_store::ProfileStoreError> {
         let profile_directory_name = process::id().to_string();
         let path = profile_root.join(profile_directory_name);
+        let profile_directory_error = |error: io::Error| {
+            Self::compose_profile_directory_error(&path, &error)
+        };
         match fs::remove_dir_all(&path) {
-            Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
+            Err(error) if error.kind() != ErrorKind::NotFound => {
+                return Err(profile_directory_error(error));
+            }
             Err(_) | Ok(()) => {}
         }
-        fs::create_dir_all(&path)?;
+        fs::create_dir_all(&path).map_err(profile_directory_error)?;
         let profile_directory = ProfileDirectory::from(path);
         Ok(profile_directory)
     }
 
-    fn try_list_profiles(&self, profile_directory: &ProfileDirectory) -> io::Result<Vec<PathBuf>> {
-        let directory_entries = fs::read_dir(profile_directory.path())?;
+    fn try_list_profiles(
+        &self,
+        profile_directory: &ProfileDirectory,
+    ) -> Result<Vec<PathBuf>, profile_store::ProfileStoreError> {
+        let path = profile_directory.path();
+        let profile_directory_error = |error: io::Error| {
+            Self::compose_profile_directory_error(path, &error)
+        };
+        let directory_entries = fs::read_dir(path).map_err(profile_directory_error)?;
         self.try_select_profiles(directory_entries)
+            .map_err(profile_directory_error)
     }
 
-    fn try_remove_profile_directory(&self, profile_directory: &ProfileDirectory) -> io::Result<()> {
-        fs::remove_dir_all(profile_directory.path())
+    fn try_remove_profile_directory(
+        &self,
+        profile_directory: &ProfileDirectory,
+    ) -> Result<(), profile_store::ProfileStoreError> {
+        let path = profile_directory.path();
+        let profile_directory_error = |error: io::Error| {
+            Self::compose_profile_directory_error(path, &error)
+        };
+        fs::remove_dir_all(path).map_err(profile_directory_error)
     }
 
-    fn try_write_report_file(&self, report_file: &ReportFile) -> io::Result<()> {
+    fn try_write_report_file(
+        &self,
+        report_file: &ReportFile,
+    ) -> Result<(), profile_store::ProfileStoreError> {
         let report_path = report_file.path();
+        let report_file_error = |error: io::Error| {
+            let path = report_path.to_path_buf();
+            let kind = error.kind();
+            profile_store::ProfileStoreError::ReportFile { path, kind }
+        };
         let report_directory = report_path.with_file_name("");
-        fs::create_dir_all(report_directory)?;
-        fs::write(report_path, report_file.export())
+        fs::create_dir_all(report_directory).map_err(report_file_error)?;
+        fs::write(report_path, report_file.export()).map_err(report_file_error)
     }
 }
 
 impl FileSystem {
     const PROFILE_EXTENSION: &'static str = "profraw";
+
+    fn compose_profile_directory_error(
+        path: &Path,
+        error: &io::Error,
+    ) -> profile_store::ProfileStoreError {
+        let profile_directory_path = path.to_path_buf();
+        let kind = error.kind();
+        profile_store::ProfileStoreError::ProfileDirectory {
+            path: profile_directory_path,
+            kind,
+        }
+    }
 
     fn try_select_profiles(
         &self,
@@ -115,9 +174,14 @@ mod tests {
 
         let source = file_system.try_read_source(path);
 
-        let error_kind = source.unwrap_err().kind();
-        let expectation = io::ErrorKind::NotFound;
-        assert_eq!(error_kind, expectation);
+        let error = source.unwrap_err();
+        let source_path = path.to_path_buf();
+        let kind = io::ErrorKind::NotFound;
+        let expectation = reader::ReaderError::Source {
+            path: source_path,
+            kind,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -142,9 +206,14 @@ mod tests {
 
         let report_file = file_system.try_open_report(path);
 
-        let error_kind = report_file.err().map(|error| error.kind());
-        let expectation = Some(io::ErrorKind::NotFound);
-        assert_eq!(error_kind, expectation);
+        let error = report_file.err();
+        let report_path = path.to_path_buf();
+        let kind = io::ErrorKind::NotFound;
+        let expectation = Some(reader::ReaderError::Report {
+            path: report_path,
+            kind,
+        });
+        assert_eq!(error, expectation);
     }
 
     mod fixture {
@@ -203,8 +272,12 @@ mod tests {
 
         let profile_directory = file_system.try_create_profile_directory(&profile_root);
 
-        let error_kind = profile_directory.unwrap_err().kind();
-        assert_eq!(error_kind, ErrorKind::NotADirectory);
+        let error = profile_directory.unwrap_err();
+        let profile_directory_name = process::id().to_string();
+        let path = profile_root.join(profile_directory_name);
+        let kind = ErrorKind::NotADirectory;
+        let expectation = profile_store::ProfileStoreError::ProfileDirectory { path, kind };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -265,8 +338,12 @@ mod tests {
 
         let profile_directory = file_system.try_create_profile_directory(&profile_root);
 
-        let error_kind = profile_directory.unwrap_err().kind();
-        assert_eq!(error_kind, ErrorKind::PermissionDenied);
+        let error = profile_directory.unwrap_err();
+        let profile_directory_name = process::id().to_string();
+        let path = profile_root.join(profile_directory_name);
+        let kind = ErrorKind::PermissionDenied;
+        let expectation = profile_store::ProfileStoreError::ProfileDirectory { path, kind };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -277,8 +354,14 @@ mod tests {
 
         let profile_paths = file_system.try_list_profiles(&profile_directory);
 
-        let error_kind = profile_paths.unwrap_err().kind();
-        assert_eq!(error_kind, ErrorKind::NotFound);
+        let error = profile_paths.unwrap_err();
+        let expectation_path = PathBuf::from("nowhere/profiles");
+        let kind = ErrorKind::NotFound;
+        let expectation = profile_store::ProfileStoreError::ProfileDirectory {
+            path: expectation_path,
+            kind,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -305,7 +388,47 @@ mod tests {
 
         let report_result = file_system.try_write_report_file(&report_file);
 
-        let error_kind = report_result.unwrap_err().kind();
-        assert_eq!(error_kind, ErrorKind::NotADirectory);
+        let error = report_result.unwrap_err();
+        let path = report_file.path().to_path_buf();
+        let kind = ErrorKind::NotADirectory;
+        let expectation = profile_store::ProfileStoreError::ReportFile { path, kind };
+        assert_eq!(error, expectation);
+    }
+
+    #[test]
+    fn a_profile_directory_that_is_gone_cannot_be_removed() {
+        let path = PathBuf::from("nowhere/profiles");
+        let profile_directory = ProfileDirectory::from(path);
+        let file_system = FileSystem;
+
+        let error = file_system
+            .try_remove_profile_directory(&profile_directory)
+            .unwrap_err();
+
+        let expectation_path = PathBuf::from("nowhere/profiles");
+        let kind = ErrorKind::NotFound;
+        let expectation = profile_store::ProfileStoreError::ProfileDirectory {
+            path: expectation_path,
+            kind,
+        };
+        assert_eq!(error, expectation);
+    }
+
+    #[test]
+    fn a_report_file_whose_path_is_a_directory_is_an_error() {
+        let profile_root = fixture::profile_root_factory("directory");
+        let report_path = profile_root.join("reports").join("harbor.json");
+        fs::create_dir_all(&report_path).unwrap();
+        let export = b"{\"data\":[]}".to_vec();
+        let report_file = ReportFile::from((report_path, export));
+        let file_system = FileSystem;
+
+        let report_result = file_system.try_write_report_file(&report_file);
+
+        let error = report_result.unwrap_err();
+        let path = report_file.path().to_path_buf();
+        let kind = ErrorKind::IsADirectory;
+        let expectation = profile_store::ProfileStoreError::ReportFile { path, kind };
+        assert_eq!(error, expectation);
     }
 }

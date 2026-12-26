@@ -49,7 +49,7 @@ impl<Report, ErrorStream> From<(Report, ErrorStream)> for TokenReport<Report, Er
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gates_vocabulary_language_application::Error;
+    use gates_vocabulary_language_application::gate::GateError;
     use std::io::BufWriter;
     use std::path::PathBuf;
 
@@ -59,7 +59,7 @@ mod tests {
         pub(super) fn token_errors() -> Result<GateTokenReport, Errors> {
             let path_text = "crates/harbor";
             let path = PathBuf::from(path_text);
-            let error = Error::SourceAbsence { path };
+            let error = GateError::SourceAbsence { path };
             let errors = Errors::from(error);
             Err(errors)
         }

@@ -9,9 +9,8 @@ use crate::session::token_report::TokenReport;
 use gates_vocabulary_language_adapter_file_system::FileSystem;
 use gates_vocabulary_language_adapter_syntax::Syntax;
 use gates_vocabulary_language_adapter_toms_obvious_minimal_language::TomsObviousMinimalLanguage;
-use gates_vocabulary_language_application::Error;
 use gates_vocabulary_language_application::gate::token::TokenSelection;
-use gates_vocabulary_language_application::gate::{Errors, Gate, PathJudgment, TermJudgment};
+use gates_vocabulary_language_application::gate::{self, Errors, Gate, PathJudgment, TermJudgment};
 use gates_vocabulary_language_application::press::{BookEdition, Press};
 use gates_vocabulary_language_application::vocabulary::Vocabulary;
 use stack_domain_driven_design_core::command::SynchronousCommandHandler;
@@ -92,7 +91,7 @@ impl<VocabularyType: Vocabulary, Report: Write, ErrorStream: Write>
         let file_system = FileSystem;
         let toms_obvious_minimal_language = TomsObviousMinimalLanguage;
         let syntax = Syntax;
-        let gate_outcome: Result<SessionGate, Error> = Gate::try_from((
+        let gate_outcome: Result<SessionGate, gate::GateError> = Gate::try_from((
             vocabulary,
             file_system,
             toms_obvious_minimal_language,
@@ -132,7 +131,7 @@ mod tests {
         let outcome = session.try_judge_paths(paths).unwrap();
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = r#"[LANGUAGE] there is no Rust source under `contexts/treasure`.
+        let error_expectation = r#"[LANGUAGE] `contexts/treasure` is not the directory of a context.
 "#;
         let outcome_expectation = Outcome::Error;
         assert_eq!(error_text, error_expectation);
@@ -150,7 +149,7 @@ mod tests {
         let outcome = session.try_publish_books(directories).unwrap();
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = r#"[LANGUAGE] there is no Rust source under `foreign_languages/anchor`.
+        let error_expectation = r#"[LANGUAGE] `foreign_languages/anchor` is not the directory of a context.
 "#;
         let outcome_expectation = Outcome::Error;
         assert_eq!(error_text, error_expectation);

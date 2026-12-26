@@ -11,10 +11,12 @@
 | Gates Coverage Core Invocation | The crate gates_coverage_core_invocation, the crate of the domain of the coverage that contains the invocation, a program with its arguments, its variables and its stream, its completion and the port of the spawner. |
 | Inheritance | The stream of an invocation that writes its output where the measurement writes its own, such as the run of the tests. |
 | Invocation | A program with its arguments, the variables of its environment and the stream of its output, as a measurement starts it. |
+| Kind | The kind of the error of the spawner, as the standard library names it, such as entity not found, which the error of the spawner names. |
 | Name | The name of a variable of the environment, of a profile directory or of a tool. |
 | Output | The standard output of a program: the stream the gate writes the success text to, and what a program a measurement starts writes there, as the measurement captures it, such as the messages of a compilation, the library directory of the compiler or an export. |
 | Program | The program an invocation starts. |
 | Program Absence | A command that names no program. |
+| Program Start | The error of the spawner for a program that cannot start, which names the program and the kind of the error. |
 | Sequence | The values of a list one after another, as an iterator yields them, such as the arguments of the program or the words of a command. |
 | Spawn | To start an invocation, wait for its completion and yield its output or the error of its program. |
 | Spawn Invocation | To start an invocation, capture or pass on its output as its stream says, and wait for its completion. |

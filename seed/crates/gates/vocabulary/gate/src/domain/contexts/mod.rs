@@ -33,11 +33,10 @@ use crate::domain::contexts::gates::vocabulary::language::core::languages::Gates
 use crate::domain::contexts::stack::domain_driven_design::adapter::repository::memory::StackDomainDrivenDesignAdapterRepositoryMemoryContext;
 use crate::domain::contexts::stack::domain_driven_design::core::StackDomainDrivenDesignCoreContext;
 use crate::domain::foreign_languages::ForeignLanguages;
-use ::gates_vocabulary_language_application::Error as VocabularyError;
 use ::gates_vocabulary_language_application::vocabulary::{
     ContextList, ForeignLanguageList, Vocabulary,
 };
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 use ::stack_domain_driven_design_core::port::Port;
@@ -52,7 +51,7 @@ impl Layer for Contexts {
 impl Contexts {
     fn compose_repository_context_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<Context, Error>> {
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let stack_domain_driven_design_core = StackDomainDrivenDesignCoreContext;
         let stack_domain_driven_design_adapter_repository_memory = StackDomainDrivenDesignAdapterRepositoryMemoryContext;
         vec![
@@ -61,7 +60,9 @@ impl Contexts {
         ]
     }
 
-    fn compose_gate_context_outcomes(&self) -> impl IntoIterator<Item = Result<Context, Error>> {
+    fn compose_gate_context_outcomes(
+        &self,
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let gates_vocabulary_gate = GatesVocabularyGateContext;
         let language_context_outcomes = self.compose_language_context_outcomes();
         let coverage_context_outcomes = self.compose_coverage_context_outcomes();
@@ -73,7 +74,7 @@ impl Contexts {
 
     fn compose_language_context_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<Context, Error>> {
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let gates_vocabulary_language_core_foreign_name = GatesVocabularyLanguageCoreForeignNameContext;
         let gates_vocabulary_language_core_language = GatesVocabularyLanguageCoreLanguageContext;
         let gates_vocabulary_language_core_dependencies = GatesVocabularyLanguageCoreDependenciesContext;
@@ -100,7 +101,7 @@ impl Contexts {
 
     fn compose_coverage_context_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<Context, Error>> {
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let gates_coverage_application = GatesCoverageApplicationContext;
         let gates_coverage_command_line = GatesCoverageCommandLineContext;
         let coverage_adapter_context_outcomes = self.compose_coverage_adapter_context_outcomes();
@@ -118,7 +119,7 @@ impl Contexts {
 
     fn compose_coverage_adapter_context_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<Context, Error>> {
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let gates_coverage_adapter_file_system = GatesCoverageAdapterFileSystemContext;
         let gates_coverage_adapter_java_script_object_notation = GatesCoverageAdapterJavaScriptObjectNotationContext;
         let gates_coverage_adapter_process = GatesCoverageAdapterProcessContext;
@@ -133,7 +134,7 @@ impl Contexts {
 
     fn compose_coverage_core_context_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<Context, Error>> {
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let gates_coverage_core_compiler = GatesCoverageCoreCompilerContext;
         let gates_coverage_core_gaps = GatesCoverageCoreGapsContext;
         let gates_coverage_core_invocation = GatesCoverageCoreInvocationContext;
@@ -152,7 +153,7 @@ impl Contexts {
 
     fn compose_coverage_report_context_outcomes(
         &self,
-    ) -> impl IntoIterator<Item = Result<Context, Error>> {
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let gates_coverage_core_region = GatesCoverageCoreRegionContext;
         let gates_coverage_core_report = GatesCoverageCoreReportContext;
         let gates_coverage_core_source = GatesCoverageCoreSourceContext;
@@ -169,7 +170,9 @@ impl Contexts {
         ]
     }
 
-    fn compose_context_outcomes(&self) -> impl IntoIterator<Item = Result<Context, Error>> {
+    fn compose_context_outcomes(
+        &self,
+    ) -> impl IntoIterator<Item = Result<Context, LanguagesError>> {
         let repository_context_outcomes = self.compose_repository_context_outcomes();
         let gate_context_outcomes = self.compose_gate_context_outcomes();
         repository_context_outcomes
@@ -181,20 +184,17 @@ impl Contexts {
 impl Port for Contexts {}
 
 impl Vocabulary for Contexts {
-    fn try_list_contexts(&self) -> Result<ContextList, VocabularyError> {
+    fn try_list_contexts(&self) -> Result<ContextList, LanguagesError> {
         let context_outcomes = self.compose_context_outcomes();
-        let context_list: Result<ContextList, Error> = context_outcomes.into_iter().collect();
-        context_list.map_err(VocabularyError::from)
+        context_outcomes.into_iter().collect()
     }
 
-    fn try_list_foreign_languages(&self) -> Result<ForeignLanguageList, VocabularyError> {
+    fn try_list_foreign_languages(&self) -> Result<ForeignLanguageList, LanguagesError> {
         let foreign_language_list = |foreign_languages: ForeignLanguages| {
             foreign_languages.into_iter().collect()
         };
         let foreign_languages = ForeignLanguages::try_from(());
-        foreign_languages
-            .map(foreign_language_list)
-            .map_err(VocabularyError::from)
+        foreign_languages.map(foreign_language_list)
     }
 }
 

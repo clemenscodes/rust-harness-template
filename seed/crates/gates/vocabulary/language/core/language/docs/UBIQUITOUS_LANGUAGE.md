@@ -24,16 +24,19 @@
 | Declaration | An identifier a source declares: the name of an item, a field, a variant, a generic parameter, a lifetime, a label, a renamed import or a binding of a pattern, a parameter or a closure, which only the terms of its languages admit. |
 | Defect | A place of a source that breaks a rule of the code apart from its words, with its line and its column: a test attribute in front of the test module that opens no module tests at the bottom of the source, a comment anywhere, or an identifier with a piece that is no word, with its text and the error of that word. |
 | Definition | The text that states what a term means, without the whitespace around it. |
+| Directory | A directory the reader lists the sources under, and the error of the reader for a directory it cannot list, which names its path and the kind of the error. |
 | Domain | The layer of the library: its model of languages, sources and books, and the ports through which it reaches the world. |
 | Double Letter Ending | The ss at the end of a word, which is no plural. |
 | End | The position after the last word of a piece, as the spellings count the words of an identifier, and the start after every token of a text, at which a text without a test module ends. |
 | Error | A refusal, and the type that states it. |
 | File | A file of the file system, as the reader opens it and the writer creates it. |
+| Foreign Message | The own text syn gives a source that is no Rust, such as expected `;`, the one fact it offers beside the line and the column, which the error of the parser stores as the library states it. |
 | Front Word | A word of an identifier in front of a piece. |
 | Gates Vocabulary Language Core Language | The crate gates_vocabulary_language_core_language, the vocabulary and the terms a source is judged against, with the ports of the parser and the reader. |
 | Hasher | The state a word is hashed into, and the type of that state. |
 | Identifier | A name of the code of a source, as Rust tokenizes it, and the words it falls apart into; an identifier with a piece that is no word is a defect of its source. |
 | Item | A part of a source or of a module at its top: a function, a type, a constant, a module, a trait, an impl block, an import or a macro. |
+| Kind | The kind of the error of the reader, as the standard library names it, such as permission denied, which the error of the reader names. |
 | Language | The vocabulary and the terms a source is judged against, and the library crate that judges. |
 | Last Letter | The letter at the end of the current piece. |
 | Last Position | The position of the last word of a piece. |
@@ -82,6 +85,7 @@
 | Split Pieces | To split a segment into the text of every piece, where an upper case letter follows a lower case letter or a digit, or starts a word after other upper case letters. |
 | Start | The line and the column a token begins at, and the position a piece begins at. |
 | Stem | A form a word in the plural may stem from, for which a vocabulary that contains that form admits the word: the word without its plural ending, its sibilant stem, or its wye stem with the wye ending behind it. |
+| Syntax | The error of the parser for a source that is no Rust, which names the line and the column the parser refuses it at. |
 | Term | A spelling of one or more words with its definition. |
 | Term Text | The texts of the words of a spelling and the text of a definition, as a context writes a term. |
 | Test | The condition test of a configuration, under which the tests of a crate are compiled. |

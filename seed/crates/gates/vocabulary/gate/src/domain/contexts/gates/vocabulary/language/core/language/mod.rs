@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -506,11 +506,31 @@ impl GatesVocabularyLanguageCoreLanguageContext {
             let definition = "Every token of the text of a source, its test module and the names of its test functions included.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Kind"];
+            let definition = "The kind of the error of the reader, as the standard library names it, such as permission denied, which the error of the reader names.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Directory"];
+            let definition = "A directory the reader lists the sources under, and the error of the reader for a directory it cannot list, which names its path and the kind of the error.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Syntax"];
+            let definition = "The error of the parser for a source that is no Rust, which names the line and the column the parser refuses it at.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Foreign", "Message"];
+            let definition = "The own text syn gives a source that is no Rust, such as expected `;`, the one fact it offers beside the line and the column, which the error of the parser stores as the library states it.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesVocabularyLanguageCoreLanguageContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesVocabularyLanguageCoreLanguageContext) -> Result<Self, Self::Error> {
         let directory_name = GatesVocabularyLanguageCoreLanguageContext::DIRECTORY_NAME;

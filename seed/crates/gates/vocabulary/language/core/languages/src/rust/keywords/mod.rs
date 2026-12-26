@@ -1,5 +1,5 @@
-use gates_vocabulary_language_core_language::Error;
 use gates_vocabulary_language_core_language::Language;
+use gates_vocabulary_language_core_language::LanguageError;
 use stack_domain_driven_design_core::factory::Factory;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -14,9 +14,9 @@ impl Layer for Keywords {
 
 impl Factory<Language> for Keywords {
     type Blueprint<'blueprint> = ();
-    type Error = Error;
+    type FactoryError = LanguageError;
 
-    fn try_create_product(&self, _: ()) -> Result<Language, Error> {
+    fn try_create_product(&self, _: ()) -> Result<Language, LanguageError> {
         let Self { name_texts } = self;
         let keyword_texts: &[&str] = name_texts;
         Language::try_from(keyword_texts)

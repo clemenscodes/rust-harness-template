@@ -27,7 +27,7 @@ impl Occurrence {
 }
 
 impl TryFrom<(&str, usize, usize)> for Occurrence {
-    type Error = word::Error;
+    type Error = word::WordError;
 
     fn try_from((text, line, column): (&str, usize, usize)) -> Result<Self, Self::Error> {
         let identifier = Identifier::try_from(text)?;
@@ -93,7 +93,7 @@ mod tests {
 
         let word_text_literal = "2";
         let word_text = String::from(word_text_literal);
-        let error = word::Error::Word { text: word_text };
+        let error = word::WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(occurrence, expectation);
     }

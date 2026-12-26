@@ -17,6 +17,16 @@ impl Layer for CandidateDecision {
 
 impl ValueObject for CandidateDecision {}
 
+impl From<bool> for CandidateDecision {
+    fn from(acceptance: bool) -> Self {
+        if acceptance {
+            Self::Acceptance
+        } else {
+            Self::Rejection
+        }
+    }
+}
+
 impl BitAnd for CandidateDecision {
     type Output = Self;
 
@@ -115,6 +125,26 @@ mod tests {
         let candidate_decision = !rejection;
 
         let expectation = CandidateDecision::Acceptance;
+        assert_eq!(candidate_decision, expectation);
+    }
+
+    #[test]
+    fn a_decision_from_true_is_an_acceptance() {
+        let acceptance = true;
+
+        let candidate_decision = CandidateDecision::from(acceptance);
+
+        let expectation = CandidateDecision::Acceptance;
+        assert_eq!(candidate_decision, expectation);
+    }
+
+    #[test]
+    fn a_decision_from_false_is_a_rejection() {
+        let acceptance = false;
+
+        let candidate_decision = CandidateDecision::from(acceptance);
+
+        let expectation = CandidateDecision::Rejection;
         assert_eq!(candidate_decision, expectation);
     }
 }

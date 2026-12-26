@@ -7,18 +7,18 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
-    Term { error: term::Error },
-    Name { error: name::Error },
-    Word { error: word::Error },
+pub enum LanguageError {
+    Term { error: term::TermError },
+    Name { error: name::NameError },
+    Word { error: word::WordError },
     Redefinition { term_text: TermText },
 }
 
-impl Layer for Error {
+impl Layer for LanguageError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for LanguageError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Term { error } => write!(formatter, "{error}"),
@@ -31,7 +31,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {
+impl error::Error for LanguageError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
             Self::Term { error } => Some(error),
@@ -42,20 +42,20 @@ impl error::Error for Error {
     }
 }
 
-impl From<term::Error> for Error {
-    fn from(error: term::Error) -> Self {
+impl From<term::TermError> for LanguageError {
+    fn from(error: term::TermError) -> Self {
         Self::Term { error }
     }
 }
 
-impl From<name::Error> for Error {
-    fn from(error: name::Error) -> Self {
+impl From<name::NameError> for LanguageError {
+    fn from(error: name::NameError) -> Self {
         Self::Name { error }
     }
 }
 
-impl From<word::Error> for Error {
-    fn from(error: word::Error) -> Self {
+impl From<word::WordError> for LanguageError {
+    fn from(error: word::WordError) -> Self {
         Self::Word { error }
     }
 }
@@ -74,12 +74,12 @@ mod tests {
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
-        let spelling_error = spelling::Error::Term;
-        let term_error = term::Error::Spelling {
+        let spelling_error = spelling::SpellingError::Term;
+        let term_error = term::TermError::Spelling {
             term_text,
             error: spelling_error,
         };
-        let error = Error::from(term_error);
+        let error = LanguageError::from(term_error);
 
         let error_text = error.to_string();
 
@@ -91,8 +91,8 @@ mod tests {
     fn a_language_states_the_error_for_the_name_it_admits() {
         let text_literal = "is empty";
         let text = String::from(text_literal);
-        let name_error = name::Error::Name { text };
-        let error = Error::from(name_error);
+        let name_error = name::NameError::Name { text };
+        let error = LanguageError::from(name_error);
 
         let error_text = error.to_string();
 
@@ -104,8 +104,8 @@ mod tests {
     fn a_language_states_the_error_for_the_word_it_admits() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let error = Error::from(word_error);
+        let word_error = word::WordError::Word { text };
+        let error = LanguageError::from(word_error);
 
         let error_text = error.to_string();
 
@@ -121,7 +121,7 @@ mod tests {
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
-        let error = Error::Redefinition { term_text };
+        let error = LanguageError::Redefinition { term_text };
 
         let error_text = error.to_string();
 
@@ -137,12 +137,12 @@ mod tests {
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
-        let spelling_error = spelling::Error::Term;
-        let term_error = term::Error::Spelling {
+        let spelling_error = spelling::SpellingError::Term;
+        let term_error = term::TermError::Spelling {
             term_text,
             error: spelling_error,
         };
-        let error = Error::from(term_error);
+        let error = LanguageError::from(term_error);
 
         let source = error.source();
 
@@ -157,8 +157,8 @@ mod tests {
     fn the_source_for_a_name_error_is_that_name_error() {
         let text_literal = "_";
         let text = String::from(text_literal);
-        let name_error = name::Error::Name { text };
-        let error = Error::from(name_error);
+        let name_error = name::NameError::Name { text };
+        let error = LanguageError::from(name_error);
 
         let source = error.source();
 
@@ -173,8 +173,8 @@ mod tests {
     fn the_source_for_a_word_error_is_that_word_error() {
         let text_literal = "clan tag";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let error = Error::from(word_error);
+        let word_error = word::WordError::Word { text };
+        let error = LanguageError::from(word_error);
 
         let source = error.source();
 
@@ -193,7 +193,7 @@ mod tests {
             TermText::new(spelling, definition)
         };
         let term_text = TERM_TEXT;
-        let error = Error::Redefinition { term_text };
+        let error = LanguageError::Redefinition { term_text };
 
         let source = error.source();
 

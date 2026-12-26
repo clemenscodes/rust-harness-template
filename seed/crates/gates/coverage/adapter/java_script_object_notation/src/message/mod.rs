@@ -2,7 +2,7 @@ mod artifact_profile;
 
 use artifact_profile::ArtifactProfile;
 
-use super::Error;
+use super::JavaScriptObjectNotationError;
 use serde::Deserialize;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use std::path::PathBuf;
@@ -45,7 +45,7 @@ impl TestExecutable {
 }
 
 impl TryFrom<Message> for TestExecutable {
-    type Error = Error;
+    type Error = JavaScriptObjectNotationError;
 
     fn try_from(message: Message) -> Result<Self, Self::Error> {
         let Message {
@@ -58,10 +58,11 @@ impl TryFrom<Message> for TestExecutable {
             .as_ref()
             .is_some_and(ArtifactProfile::test_flag);
         if reason != Self::ARTIFACT_REASON || !test_flag {
-            return Err(Error::TestExecutableAbsence);
+            return Err(JavaScriptObjectNotationError::TestExecutableAbsence);
         }
-        let executable = executable.ok_or(Error::TestExecutableAbsence)?;
-        let manifest_path = manifest_path.ok_or(Error::TestExecutableAbsence)?;
+        let executable = executable.ok_or(JavaScriptObjectNotationError::TestExecutableAbsence)?;
+        let manifest_path = manifest_path
+            .ok_or(JavaScriptObjectNotationError::TestExecutableAbsence)?;
         let test_executable = Self {
             executable,
             manifest_path,
@@ -94,7 +95,10 @@ mod tests {
 
         let test_executable = TestExecutable::try_from(message);
 
-        assert!(matches!(test_executable, Err(Error::TestExecutableAbsence)));
+        assert!(matches!(
+            test_executable,
+            Err(JavaScriptObjectNotationError::TestExecutableAbsence)
+        ));
     }
 
     #[test]
@@ -104,7 +108,10 @@ mod tests {
 
         let test_executable = TestExecutable::try_from(message);
 
-        assert!(matches!(test_executable, Err(Error::TestExecutableAbsence)));
+        assert!(matches!(
+            test_executable,
+            Err(JavaScriptObjectNotationError::TestExecutableAbsence)
+        ));
     }
 
     #[test]
@@ -114,7 +121,10 @@ mod tests {
 
         let test_executable = TestExecutable::try_from(message);
 
-        assert!(matches!(test_executable, Err(Error::TestExecutableAbsence)));
+        assert!(matches!(
+            test_executable,
+            Err(JavaScriptObjectNotationError::TestExecutableAbsence)
+        ));
     }
 
     #[test]
@@ -124,6 +134,9 @@ mod tests {
 
         let test_executable = TestExecutable::try_from(message);
 
-        assert!(matches!(test_executable, Err(Error::TestExecutableAbsence)));
+        assert!(matches!(
+            test_executable,
+            Err(JavaScriptObjectNotationError::TestExecutableAbsence)
+        ));
     }
 }

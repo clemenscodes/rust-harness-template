@@ -1,9 +1,8 @@
-mod decoder;
+pub mod decoder;
 mod file;
 mod paths;
 mod source_presence;
 
-pub use decoder::Decoder;
 pub use file::ReportFile;
 pub use source_presence::SourcePresence;
 

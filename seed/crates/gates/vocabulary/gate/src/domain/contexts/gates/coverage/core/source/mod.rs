@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -38,7 +38,7 @@ impl GatesCoverageCoreSourceContext {
         },
         {
             let spelling: &[&str] = &["Source"];
-            let definition = "A file of Rust whose spans a report contains: its path and its text, as the reader reads it and the parser parses it, and the error of the gate for a source that cannot be read, which names its path and the cause.";
+            let definition = "A file of Rust whose spans a report contains: its path and its text, as the reader reads it and the parser parses it, and the error of the reader for a source that cannot be read, which names its path and the kind of the error.";
             TermText::new(spelling, definition)
         },
         {
@@ -61,11 +61,21 @@ impl GatesCoverageCoreSourceContext {
             let definition = "To open the export of llvm-cov at the path the gate is given, which it then decodes instead of its standard input.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Kind"];
+            let definition = "The kind of the error of the reader, as the standard library names it, such as entity not found, which the error of the reader names.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Report"];
+            let definition = "The error of the reader for a report it cannot open, which names the path of the report and the kind of the error.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesCoverageCoreSourceContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesCoverageCoreSourceContext) -> Result<Self, Self::Error> {
         let directory_name = GatesCoverageCoreSourceContext::DIRECTORY_NAME;

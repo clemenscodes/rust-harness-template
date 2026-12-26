@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -31,18 +31,8 @@ impl GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Dependency", "Table"];
-            let definition = "The table of the dependencies of a manifest or of its workspace.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Manifest", "Table"];
             let definition = "The table the text of a manifest parses into.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Table", "Error", "Text"];
-            let definition = "The text of the error with which the decoder refuses a manifest whose dependencies are no table.";
             TermText::new(spelling, definition)
         },
         {
@@ -58,11 +48,6 @@ impl GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext {
         {
             let spelling: &[&str] = &["Select", "Workspace", "Dependencies"];
             let definition = "To select the dependency table of the workspace of a manifest, or none where the manifest has no workspace, and to refuse a workspace that is no table.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Target"];
-            let definition = "The table target of a manifest, which contains a platform table for every platform whose own dependencies the manifest names.";
             TermText::new(spelling, definition)
         },
         {
@@ -96,18 +81,8 @@ impl GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext {
             TermText::new(spelling, definition)
         },
         {
-            let spelling: &[&str] = &["Error", "Kind"];
-            let definition = "The kind of an io::Error, such as the invalid data of a manifest that is no TOML.";
-            TermText::new(spelling, definition)
-        },
-        {
             let spelling: &[&str] = &["Development", "Dependency", "Table"];
             let definition = "The table dev-dependencies of a manifest.";
-            TermText::new(spelling, definition)
-        },
-        {
-            let spelling: &[&str] = &["Package", "Table"];
-            let definition = "The table package of a manifest, whose name is the name of its crate.";
             TermText::new(spelling, definition)
         },
         {
@@ -155,11 +130,31 @@ impl GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext {
             let definition = "The entries one dependency table of a manifest decodes into, before the entries that two tables share are kept once.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Compose", "Syntax", "Error"];
+            let definition = "To compose the error of the decoder for a text that is no TOML, with the line and the column of the start of the span toml refuses.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Line", "Texts"];
+            let definition = "The texts of the lines of a manifest before the span toml refuses, whose count is the line and whose last text gives the column.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Last", "Line", "Text"];
+            let definition = "The text of the line of a manifest that contains the start of the span toml refuses, up to that start.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Span"];
+            let definition = "The range of the bytes of a manifest that toml refuses, whose start locates the error of the decoder.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(
         _: GatesVocabularyLanguageAdapterTomsObviousMinimalLanguageContext,

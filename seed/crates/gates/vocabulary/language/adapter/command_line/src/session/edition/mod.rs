@@ -1,5 +1,5 @@
 use crate::outcome::Outcome;
-use gates_vocabulary_language_application::Error;
+use gates_vocabulary_language_application::press::PressError;
 use gates_vocabulary_language_application::press::edition::{BookEntry, Edition as PressEdition};
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use std::io::{self, Write};
@@ -16,7 +16,7 @@ impl<Report, ErrorStream> Layer for Edition<Report, ErrorStream> {
 impl<Report: Write, ErrorStream: Write> Edition<Report, ErrorStream> {
     pub(crate) fn try_report_edition(
         mut self,
-        edition_outcome: Result<PressEdition, Error>,
+        edition_outcome: Result<PressEdition, PressError>,
     ) -> io::Result<Outcome> {
         let outcome = match edition_outcome {
             Ok(press_edition) => self.try_report_book_entries(press_edition)?,
@@ -95,9 +95,10 @@ mod tests {
         }
 
         pub(super) fn error_edition() -> PressEdition {
-            let path_text = "crates/harbor";
+            let path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
             let path = PathBuf::from(path_text);
-            let error = Error::SourceAbsence { path };
+            let kind = io::ErrorKind::StorageFull;
+            let error = PressError::Book { path, kind };
             let error_entry = BookEntry::Error { error };
             let book_entry_list = [error_entry];
             book_entry_list.into_iter().collect()
@@ -134,7 +135,7 @@ mod tests {
         let outcome = edition.try_report_edition(edition_outcome).unwrap();
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = r#"[LANGUAGE] there is no Rust source under `crates/harbor`.
+        let error_expectation = r#"[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no storage space.
 "#;
         let outcome_expectation = Outcome::Error;
         assert_eq!(error_text, error_expectation);
@@ -175,9 +176,10 @@ mod tests {
 
     #[test]
     fn an_edition_whose_assembly_error_reaches_a_closed_stream_is_an_error() {
-        let path_text = "crates/harbor";
+        let path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
         let path = PathBuf::from(path_text);
-        let error = Error::SourceAbsence { path };
+        let kind = io::ErrorKind::StorageFull;
+        let error = PressError::Book { path, kind };
         let edition_outcome = Err(error);
         let report: Vec<u8> = Vec::new();
         let mut writer_bytes: [u8; 0] = [];

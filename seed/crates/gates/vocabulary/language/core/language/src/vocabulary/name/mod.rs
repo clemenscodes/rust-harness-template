@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::Error;
+pub use error::NameError;
 
 use crate::identifier::Identifier;
 use crate::vocabulary::word::Word;
@@ -21,7 +21,7 @@ impl Layer for Name {
 impl ValueObject for Name {}
 
 impl TryFrom<&str> for Name {
-    type Error = Error;
+    type Error = NameError;
 
     fn try_from(text: &str) -> Result<Self, Self::Error> {
         let name_text = text.to_string();
@@ -29,7 +29,7 @@ impl TryFrom<&str> for Name {
         match identifier {
             Ok(name_identifier) => match name_identifier.as_ref().is_empty() {
                 true => {
-                    let error = Error::Name { text: name_text };
+                    let error = NameError::Name { text: name_text };
                     Err(error)
                 }
                 false => {
@@ -40,7 +40,7 @@ impl TryFrom<&str> for Name {
                 }
             },
             Err(word_error) => {
-                let error = Error::Word {
+                let error = NameError::Word {
                     text: name_text,
                     error: word_error,
                 };
@@ -101,7 +101,7 @@ mod tests {
         let name = Name::try_from(text);
 
         let name_text = String::new();
-        let error = Error::Name { text: name_text };
+        let error = NameError::Name { text: name_text };
         let expectation = Err(error);
         assert_eq!(name, expectation);
     }
@@ -114,7 +114,7 @@ mod tests {
 
         let name_text_literal = "_";
         let name_text = String::from(name_text_literal);
-        let error = Error::Name { text: name_text };
+        let error = NameError::Name { text: name_text };
         let expectation = Err(error);
         assert_eq!(name, expectation);
     }
@@ -129,8 +129,8 @@ mod tests {
         let name_text = String::from(name_text_literal);
         let word_text_literal = "is empty";
         let word_text = String::from(word_text_literal);
-        let word_error = word::Error::Word { text: word_text };
-        let error = Error::Word {
+        let word_error = word::WordError::Word { text: word_text };
+        let error = NameError::Word {
             text: name_text,
             error: word_error,
         };

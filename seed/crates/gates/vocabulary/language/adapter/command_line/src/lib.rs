@@ -98,10 +98,10 @@ pub(crate) mod tests {
     use clap::error::ErrorKind as ParseErrorKind;
 
     pub(crate) mod fixture {
-        use gates_vocabulary_language_application::Error;
         use gates_vocabulary_language_application::vocabulary::{
             ContextList, ForeignLanguageList, Vocabulary,
         };
+        use gates_vocabulary_language_core_languages as languages;
         use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
         use stack_domain_driven_design_core::port::Port;
         use std::env::temp_dir;
@@ -122,7 +122,7 @@ pub(crate) mod tests {
         impl Port for VocabularyAdapter {}
 
         impl Vocabulary for VocabularyAdapter {
-            fn try_list_contexts(&self) -> Result<ContextList, Error> {
+            fn try_list_contexts(&self) -> Result<ContextList, languages::LanguagesError> {
                 match self {
                     Self::Absence | Self::ForeignLanguageError => {
                         let context_list = ContextList::default();
@@ -131,13 +131,15 @@ pub(crate) mod tests {
                     Self::ContextError => {
                         let path_text = "contexts/treasure";
                         let path = PathBuf::from(path_text);
-                        let error = Error::SourceAbsence { path };
+                        let error = languages::LanguagesError::Context { path };
                         Err(error)
                     }
                 }
             }
 
-            fn try_list_foreign_languages(&self) -> Result<ForeignLanguageList, Error> {
+            fn try_list_foreign_languages(
+                &self,
+            ) -> Result<ForeignLanguageList, languages::LanguagesError> {
                 match self {
                     Self::Absence | Self::ContextError => {
                         let foreign_language_list = ForeignLanguageList::default();
@@ -146,7 +148,7 @@ pub(crate) mod tests {
                     Self::ForeignLanguageError => {
                         let path_text = "foreign_languages/anchor";
                         let path = PathBuf::from(path_text);
-                        let error = Error::SourceAbsence { path };
+                        let error = languages::LanguagesError::Context { path };
                         Err(error)
                     }
                 }
@@ -309,8 +311,8 @@ pub(crate) mod tests {
 
         let error_text = String::from_utf8(errors).unwrap();
 
-        let error_expectation = r#"[LANGUAGE] cannot read `nowhere/treasure.rs`: No such file or directory (os error 2).
-[LANGUAGE] cannot read `nowhere/chest.rs`: No such file or directory (os error 2).
+        let error_expectation = r#"[LANGUAGE] cannot read `nowhere/treasure.rs`: entity not found.
+[LANGUAGE] cannot read `nowhere/chest.rs`: entity not found.
 "#;
         let exit_code_expectation = ExitCode::FAILURE;
         assert_eq!(error_text, error_expectation);
@@ -347,7 +349,7 @@ pub(crate) mod tests {
 
         let error_text = String::from_utf8(errors).unwrap();
 
-        let error_expectation = r#"[LANGUAGE] cannot read `nowhere/treasure.rs`: No such file or directory (os error 2).
+        let error_expectation = r#"[LANGUAGE] cannot read `nowhere/treasure.rs`: entity not found.
 "#;
         let exit_code_expectation = ExitCode::FAILURE;
         assert_eq!(error_text, error_expectation);

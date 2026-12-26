@@ -3,15 +3,15 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub enum Error {
+pub enum InvocationError {
     ProgramAbsence,
 }
 
-impl Layer for Error {
+impl Layer for InvocationError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for InvocationError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ProgramAbsence => write!(
@@ -22,7 +22,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for InvocationError {}
 
 #[cfg(test)]
 mod tests {
@@ -30,7 +30,7 @@ mod tests {
 
     #[test]
     fn a_program_absence_states_that_a_command_names_no_program() {
-        let error = Error::ProgramAbsence;
+        let error = InvocationError::ProgramAbsence;
 
         let text = error.to_string();
 

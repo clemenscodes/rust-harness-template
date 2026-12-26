@@ -1,3 +1,4 @@
+use core::future::Future;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 #[cfg(not(target_arch = "wasm32"))]
 use tokio::runtime::Handle;
@@ -5,13 +6,13 @@ use tokio::runtime::TryCurrentError;
 
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Clone, Debug)]
-pub(crate) struct Spawner {
+pub struct Spawner {
     runtime_handle: Handle,
 }
 
 #[cfg(target_arch = "wasm32")]
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub(crate) struct Spawner {}
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Default)]
+pub struct Spawner {}
 
 impl Layer for Spawner {
     type Layer = InfrastructureLayer;
@@ -19,7 +20,7 @@ impl Layer for Spawner {
 
 #[cfg(not(target_arch = "wasm32"))]
 impl Spawner {
-    pub(crate) fn spawn_task<Task>(&self, task: Task)
+    pub fn spawn_task<Task>(&self, task: Task)
     where
         Task: Future<Output = ()> + Send + 'static,
     {
@@ -31,7 +32,7 @@ impl Spawner {
 
 #[cfg(target_arch = "wasm32")]
 impl Spawner {
-    pub(crate) fn spawn_task<Task>(&self, task: Task)
+    pub fn spawn_task<Task>(&self, task: Task)
     where
         Task: Future<Output = ()> + 'static,
     {
@@ -63,25 +64,19 @@ impl TryFrom<()> for Spawner {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::runtime::Builder;
+    use crate::tests::fixture;
+    use crate::tests::helper;
     use tokio::sync::oneshot;
-
-    mod helper {
-        use super::*;
-
-        pub(super) async fn spawner() -> Result<Spawner, TryCurrentError> {
-            Spawner::try_from(())
-        }
-    }
 
     #[test]
     fn a_spawner_runs_its_task_on_the_current_runtime() {
-        let runtime = Builder::new_current_thread().build().unwrap();
-        let spawner_future = helper::spawner();
+        let runtime = fixture::runtime_factory();
+        let spawner_future = helper::try_create_spawner();
         let spawner = runtime.block_on(spawner_future).unwrap();
         let (task_sender, task_receiver) = oneshot::channel();
+        let outcome: u32 = 7;
         let task = async move {
-            task_sender.send(7_u32).unwrap();
+            task_sender.send(outcome).unwrap();
         };
         spawner.spawn_task(task);
 

@@ -1,6 +1,6 @@
 mod directory;
 
-use crate::Error;
+use crate::LanguagesError;
 use crate::contexts::context::directory::Directory;
 use gates_vocabulary_language_core_foreign_name::ForeignName;
 use gates_vocabulary_language_core_language::source::SourceSpellings;
@@ -94,7 +94,7 @@ impl From<(&Path, &str, Language)> for Context {
 }
 
 impl TryFrom<(&str, &[TermText], Vec<ForeignName>)> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(
         (directory_name, term_texts, context_foreign_names): (&str, &[TermText], Vec<ForeignName>),
@@ -242,15 +242,15 @@ mod tests {
 
         let context = Context::try_from((directory_name, term_texts, foreign_names));
 
-        let spelling_error = spelling::Error::Term;
-        let term_error = term::Error::Spelling {
+        let spelling_error = spelling::SpellingError::Term;
+        let term_error = term::TermError::Spelling {
             term_text,
             error: spelling_error,
         };
-        let language_error = gates_vocabulary_language_core_language::Error::Term {
+        let language_error = gates_vocabulary_language_core_language::LanguageError::Term {
             error: term_error,
         };
-        let error = Error::from(language_error);
+        let error = LanguagesError::from(language_error);
         let expectation = Err(error);
         assert_eq!(context, expectation);
     }

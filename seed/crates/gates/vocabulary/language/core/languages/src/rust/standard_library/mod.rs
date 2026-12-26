@@ -1,5 +1,5 @@
-use gates_vocabulary_language_core_language::Error;
 use gates_vocabulary_language_core_language::Language;
+use gates_vocabulary_language_core_language::LanguageError;
 use stack_domain_driven_design_core::factory::Factory;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -14,9 +14,9 @@ impl Layer for StandardLibrary {
 
 impl Factory<Language> for StandardLibrary {
     type Blueprint<'blueprint> = ();
-    type Error = Error;
+    type FactoryError = LanguageError;
 
-    fn try_create_product(&self, _: ()) -> Result<Language, Error> {
+    fn try_create_product(&self, _: ()) -> Result<Language, LanguageError> {
         let Self { name_texts } = self;
         let standard_library_texts: &[&str] = name_texts;
         Language::try_from(standard_library_texts)

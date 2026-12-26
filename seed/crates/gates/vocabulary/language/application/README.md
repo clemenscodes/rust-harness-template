@@ -5,7 +5,8 @@ a word the context it is in does not have, and the press that issues the ubiquit
 of the contexts. It is a crate of the layer `application`.
 
 Its `lib.rs` publishes its port `vocabulary::Vocabulary`, its services `gate::Gate` and
-`press::Press`, their queries and their command, and its `Error`. The gate answers the queries
+`press::Press`, their queries and their command, and the error of each use case, `gate::GateError` and
+`press::PressError`. The gate answers the queries
 `gate::PathJudgment`, `gate::TermJudgment` and `gate::token::TokenSelection`; the press runs the
 command `press::BookEdition`. Each service takes the driven ports of the core it needs, the reader,
 the decoder and the parser for the gate and the writer for the press, as type parameters, so the

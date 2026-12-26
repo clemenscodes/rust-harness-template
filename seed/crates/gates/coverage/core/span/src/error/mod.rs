@@ -5,7 +5,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum SpanError {
     Order {
         path: PathBuf,
         start_position: Position,
@@ -13,11 +13,11 @@ pub enum Error {
     },
 }
 
-impl Layer for Error {
+impl Layer for SpanError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for SpanError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Order {
@@ -35,7 +35,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for SpanError {}
 
 #[cfg(test)]
 mod tests {
@@ -51,7 +51,7 @@ mod tests {
         let end_column: usize = 9;
         let start_position = Position::try_from((start_line, start_column)).unwrap();
         let end_position = Position::try_from((end_line, end_column)).unwrap();
-        let error = Error::Order {
+        let error = SpanError::Order {
             path,
             start_position,
             end_position,

@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::Error;
+pub use error::WordError;
 
 use crate::vocabulary::stems::Stems;
 use stack_domain_driven_design_core::layer::{DomainLayer, Layer};
@@ -102,7 +102,7 @@ impl Word {
 }
 
 impl TryFrom<&str> for Word {
-    type Error = Error;
+    type Error = WordError;
 
     fn try_from(text: &str) -> Result<Self, Self::Error> {
         let word_text = text.to_string();
@@ -115,7 +115,7 @@ impl TryFrom<&str> for Word {
                 Ok(word)
             }
             false => {
-                let error = Error::Word { text: word_text };
+                let error = WordError::Word { text: word_text };
                 Err(error)
             }
         }
@@ -257,7 +257,7 @@ mod tests {
 
         let word_text_literal = "40135";
         let word_text = String::from(word_text_literal);
-        let error = Error::Word { text: word_text };
+        let error = WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(word, expectation);
     }
@@ -269,7 +269,7 @@ mod tests {
         let word = Word::try_from(text);
 
         let word_text = String::new();
-        let error = Error::Word { text: word_text };
+        let error = WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(word, expectation);
     }
@@ -282,7 +282,7 @@ mod tests {
 
         let word_text_literal = "clan tag";
         let word_text = String::from(word_text_literal);
-        let error = Error::Word { text: word_text };
+        let error = WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(word, expectation);
     }
@@ -295,7 +295,7 @@ mod tests {
 
         let word_text_literal = "season_profile";
         let word_text = String::from(word_text_literal);
-        let error = Error::Word { text: word_text };
+        let error = WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(word, expectation);
     }
@@ -308,7 +308,7 @@ mod tests {
 
         let word_text_literal = "café";
         let word_text = String::from(word_text_literal);
-        let error = Error::Word { text: word_text };
+        let error = WordError::Word { text: word_text };
         let expectation = Err(error);
         assert_eq!(word, expectation);
     }

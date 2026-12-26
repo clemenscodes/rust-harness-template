@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::measurement::MeasurementError;
 use crate::measurement::ReportMeasurement;
 use gates_coverage_core_invocation::{Invocation, Stream, Variable};
 use gates_coverage_core_profile_directory::ProfileDirectory;
@@ -29,7 +29,9 @@ impl Assignment {
         self.report_measurement.report_path()
     }
 
-    pub(super) fn try_compose_compilation_invocation(&self) -> Result<Invocation, Error> {
+    pub(super) fn try_compose_compilation_invocation(
+        &self,
+    ) -> Result<Invocation, MeasurementError> {
         let compilation_words = self.report_measurement.compilation_words().to_vec();
         let variables = self.compose_variables();
         let stream = Stream::Capture;
@@ -37,7 +39,7 @@ impl Assignment {
         Ok(invocation)
     }
 
-    pub(super) fn try_compose_test_invocation(&self) -> Result<Invocation, Error> {
+    pub(super) fn try_compose_test_invocation(&self) -> Result<Invocation, MeasurementError> {
         let test_words = self.report_measurement.test_words().to_vec();
         let variables = self.compose_variables();
         let stream = Stream::Inheritance;
@@ -167,7 +169,10 @@ mod tests {
 
         let invocation = assignment.try_compose_compilation_invocation();
 
-        assert!(matches!(invocation, Err(Error::Invocation { .. })));
+        assert!(matches!(
+            invocation,
+            Err(MeasurementError::Invocation { .. })
+        ));
     }
 
     #[test]
@@ -177,6 +182,9 @@ mod tests {
 
         let invocation = assignment.try_compose_test_invocation();
 
-        assert!(matches!(invocation, Err(Error::Invocation { .. })));
+        assert!(matches!(
+            invocation,
+            Err(MeasurementError::Invocation { .. })
+        ));
     }
 }

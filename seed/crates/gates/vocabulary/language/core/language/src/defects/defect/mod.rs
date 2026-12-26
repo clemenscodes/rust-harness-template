@@ -17,7 +17,7 @@ pub enum Defect {
         line: usize,
         column: usize,
         text: String,
-        error: word::Error,
+        error: word::WordError,
     },
 }
 
@@ -84,7 +84,7 @@ mod tests {
         let text = String::from(text_literal);
         let word_text_literal = "2";
         let word_text = String::from(word_text_literal);
-        let error = word::Error::Word { text: word_text };
+        let error = word::WordError::Word { text: word_text };
         let defect = Defect::Identifier {
             line,
             column,

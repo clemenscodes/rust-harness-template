@@ -1,4 +1,4 @@
-use crate::Error;
+use crate::press::PressError;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use std::fmt;
 use std::path::PathBuf;
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 pub enum BookEntry {
     Publication { path: PathBuf, term_count: usize },
     Omission { path: PathBuf },
-    Error { error: Error },
+    Error { error: PressError },
 }
 
 impl Layer for BookEntry {
@@ -55,14 +55,15 @@ mod tests {
 
     #[test]
     fn an_error_entry_reads_as_its_error() {
-        let path_text = "crates/harbor";
+        let path_text = "crates/harbor/docs/UBIQUITOUS_LANGUAGE.md";
         let path = PathBuf::from(path_text);
-        let error = Error::SourceAbsence { path };
+        let kind = std::io::ErrorKind::StorageFull;
+        let error = PressError::Book { path, kind };
         let error_entry = BookEntry::Error { error };
 
         let error_text = error_entry.to_string();
 
-        let expectation = "[LANGUAGE] there is no Rust source under `crates/harbor`.";
+        let expectation = "[LANGUAGE] cannot write `crates/harbor/docs/UBIQUITOUS_LANGUAGE.md`: no storage space.";
         assert_eq!(error_text, expectation);
     }
 }

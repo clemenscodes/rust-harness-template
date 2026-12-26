@@ -3,15 +3,15 @@ use std::error;
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum DefinitionError {
     Definition { text: String },
 }
 
-impl Layer for Error {
+impl Layer for DefinitionError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for DefinitionError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Definition { text } => {
@@ -21,7 +21,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for DefinitionError {}
 
 #[cfg(test)]
 mod tests {
@@ -31,7 +31,7 @@ mod tests {
     fn a_text_that_yields_no_definition_is_named_in_the_error() {
         let text_literal = "   ";
         let text = String::from(text_literal);
-        let error = Error::Definition { text };
+        let error = DefinitionError::Definition { text };
 
         let error_text = error.to_string();
 

@@ -181,7 +181,7 @@ impl From<(&Spellings, &Code)> for Spellings {
 }
 
 impl TryFrom<&[&str]> for Spellings {
-    type Error = word::Error;
+    type Error = word::WordError;
 
     fn try_from(word_texts: &[&str]) -> Result<Self, Self::Error> {
         let mut spelling_list = Vec::new();
@@ -374,7 +374,7 @@ pub(crate) mod tests {
 
         let text_literal = "not a word";
         let text = String::from(text_literal);
-        let error = word::Error::Word { text };
+        let error = word::WordError::Word { text };
         let expectation = Err(error);
         assert_eq!(spellings, expectation);
     }

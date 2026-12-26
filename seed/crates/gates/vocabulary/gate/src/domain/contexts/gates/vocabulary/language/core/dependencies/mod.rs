@@ -1,7 +1,7 @@
 use crate::domain::foreign_languages::standard_library::StandardLibrary;
 use ::gates_vocabulary_language_core_foreign_name::ForeignName;
 use ::gates_vocabulary_language_core_language::TermText;
-use ::gates_vocabulary_language_core_languages::Error;
+use ::gates_vocabulary_language_core_languages::LanguagesError;
 use ::gates_vocabulary_language_core_languages::contexts::Context;
 use ::stack_domain_driven_design_core::layer::{DomainLayer, Layer};
 
@@ -116,11 +116,36 @@ impl GatesVocabularyLanguageCoreDependenciesContext {
             let definition = "To decide whether a parent component removes the last component: where the last component is a normal component, and never where it is a prefix, the root, the current directory, a parent component or missing.";
             TermText::new(spelling, definition)
         },
+        {
+            let spelling: &[&str] = &["Syntax"];
+            let definition = "The error of the decoder for a text that is no TOML, which names the line and the column it goes wrong at.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Dependency", "Table"];
+            let definition = "The table of the dependencies of a manifest or of its workspace, and the error of the decoder for one that is no table.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Package", "Table"];
+            let definition = "The table package of a manifest, whose name is the name of its crate, and the error of the decoder for one that is no table.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Target"];
+            let definition = "The table target of a manifest, which contains a platform table for every platform whose own dependencies the manifest names, and the error of the decoder for one that is no table of tables.";
+            TermText::new(spelling, definition)
+        },
+        {
+            let spelling: &[&str] = &["Foreign", "Message"];
+            let definition = "The own text toml gives a manifest that is no TOML, such as unclosed table, the one fact it offers beside the line and the column, which the error of the decoder stores as the library states it.";
+            TermText::new(spelling, definition)
+        },
     ];
 }
 
 impl TryFrom<GatesVocabularyLanguageCoreDependenciesContext> for Context {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: GatesVocabularyLanguageCoreDependenciesContext) -> Result<Self, Self::Error> {
         let directory_name = GatesVocabularyLanguageCoreDependenciesContext::DIRECTORY_NAME;

@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::Error;
+pub use error::ProfileToolsError;
 
 use gates_coverage_core_invocation::{Invocation, Stream};
 use gates_coverage_core_test_build::TestBuild;
@@ -96,7 +96,7 @@ impl ProfileTools {
 }
 
 impl TryFrom<(Vec<u8>, PathBuf)> for ProfileTools {
-    type Error = Error;
+    type Error = ProfileToolsError;
 
     fn try_from(
         (library_output, profile_data_path): (Vec<u8>, PathBuf),
@@ -104,7 +104,7 @@ impl TryFrom<(Vec<u8>, PathBuf)> for ProfileTools {
         let library_text = String::from_utf8(library_output)?;
         let library_directory_text = library_text.trim();
         if library_directory_text.is_empty() {
-            return Err(Error::LibraryDirectoryAbsence);
+            return Err(ProfileToolsError::LibraryDirectoryAbsence);
         }
         let library_directory = Path::new(library_directory_text);
         let tool_directory = library_directory.with_file_name(Self::TOOL_DIRECTORY_NAME);
@@ -222,7 +222,7 @@ mod tests {
 
         let profile_tools = ProfileTools::try_from((library_output, profile_data_path));
 
-        let expectation = Err(Error::LibraryDirectoryAbsence);
+        let expectation = Err(ProfileToolsError::LibraryDirectoryAbsence);
         assert_eq!(profile_tools, expectation);
     }
 
@@ -233,7 +233,7 @@ mod tests {
 
         let profile_tools = ProfileTools::try_from((library_output, profile_data_path));
 
-        let expectation = Err(Error::LibraryDirectoryEncoding);
+        let expectation = Err(ProfileToolsError::LibraryDirectoryEncoding);
         assert_eq!(profile_tools, expectation);
     }
 }

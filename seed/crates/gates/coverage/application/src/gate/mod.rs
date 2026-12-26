@@ -1,20 +1,21 @@
+mod error;
 mod judgment;
 mod report_judgment;
 
+pub use error::GateError;
 pub use judgment::Judgment;
 pub use report_judgment::ReportJudgment;
 
-use crate::Error;
 use gates_coverage_core_gaps::Gaps;
-use gates_coverage_core_report::Decoder;
 use gates_coverage_core_report::Report;
-use gates_coverage_core_source::Reader;
-use gates_coverage_core_test_boundaries::Parser;
+use gates_coverage_core_report::decoder::Decoder;
+use gates_coverage_core_source::reader::Reader;
 use gates_coverage_core_test_boundaries::TestBoundaries;
+use gates_coverage_core_test_boundaries::parser::Parser;
 use stack_domain_driven_design_core::application_service::ApplicationService;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use stack_domain_driven_design_core::query::SynchronousQueryHandler;
-use std::io::{self, Read};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -49,7 +50,10 @@ impl<DecoderType: Decoder, ReaderType: Reader, ParserType: Parser, InputType: Re
     SynchronousQueryHandler<ReportJudgment<InputType>>
     for Gate<DecoderType, ReaderType, ParserType>
 {
-    fn resolve_query(&self, report_judgment: ReportJudgment<InputType>) -> Result<Judgment, Error> {
+    fn resolve_query(
+        &self,
+        report_judgment: ReportJudgment<InputType>,
+    ) -> Result<Judgment, GateError> {
         let report = match report_judgment {
             ReportJudgment::File { path } => self.try_decode_report_file(&path)?,
             ReportJudgment::Input { input } => self.try_decode_report(input)?,
@@ -64,28 +68,18 @@ impl<DecoderType: Decoder, ReaderType: Reader, ParserType: Parser, InputType: Re
 impl<DecoderType: Decoder, ReaderType: Reader, ParserType: Parser>
     Gate<DecoderType, ReaderType, ParserType>
 {
-    fn try_decode_report_file(&self, report_path: &Path) -> Result<Report, Error> {
+    fn try_decode_report_file(&self, report_path: &Path) -> Result<Report, GateError> {
         let Self { reader, .. } = self;
-        let report_export_error = |error: io::Error| {
-            let path = report_path.to_path_buf();
-            Error::ReportExport { path, error }
-        };
-        let report_file = reader
-            .try_open_report(report_path)
-            .map_err(report_export_error)?;
+        let report_file = reader.try_open_report(report_path)?;
         self.try_decode_report(report_file)
     }
 
-    fn try_decode_report(&self, input: impl Read) -> Result<Report, Error> {
+    fn try_decode_report(&self, input: impl Read) -> Result<Report, GateError> {
         let Self { decoder, .. } = self;
-        let report_error = |error: DecoderType::Error| {
-            let text = error.to_string();
-            Error::Report { text }
-        };
-        decoder.try_decode_report(input).map_err(report_error)
+        decoder.try_decode_report(input).map_err(GateError::from)
     }
 
-    fn try_read_test_boundaries(&self, report: &Report) -> Result<TestBoundaries, Error> {
+    fn try_read_test_boundaries(&self, report: &Report) -> Result<TestBoundaries, GateError> {
         let paths = report.list_paths();
         let mut test_boundary_sequence = Vec::new();
         for path in paths {
@@ -96,22 +90,12 @@ impl<DecoderType: Decoder, ReaderType: Reader, ParserType: Parser>
         Ok(test_boundaries)
     }
 
-    fn try_read_source_test_boundaries(&self, path: PathBuf) -> Result<TestBoundaries, Error> {
+    fn try_read_source_test_boundaries(&self, path: PathBuf) -> Result<TestBoundaries, GateError> {
         let Self { reader, parser, .. } = self;
-        let source = match reader.try_read_source(&path) {
-            Ok(source) => source,
-            Err(error) => {
-                let source_error = Error::Source { path, error };
-                return Err(source_error);
-            }
-        };
-        let syntax_error = |parser_error: ParserType::Error| {
-            let text = parser_error.to_string();
-            Error::Syntax { text }
-        };
+        let source = reader.try_read_source(&path)?;
         parser
             .try_parse_test_boundaries(&source)
-            .map_err(syntax_error)
+            .map_err(GateError::from)
     }
 }
 
@@ -120,11 +104,14 @@ mod tests {
     use super::*;
     use crate::Outcome;
     use gates_coverage_core_region::Region;
+    use gates_coverage_core_report::decoder;
     use gates_coverage_core_source::Source;
+    use gates_coverage_core_source::reader;
+    use gates_coverage_core_test_boundaries::parser;
     use gates_coverage_core_test_build::TestBuild;
     use stack_domain_driven_design_core::layer::InfrastructureLayer;
     use stack_domain_driven_design_core::port::{DrivenPort, Port};
-    use std::io::Write;
+    use std::io::{self, Write};
     use std::path::Path;
 
     mod fixture {
@@ -150,7 +137,7 @@ mod tests {
 
         #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub(super) struct DecoderAdapter {
-            report: Result<Report, io::ErrorKind>,
+            report: Result<Report, decoder::DecoderError>,
         }
 
         impl Layer for DecoderAdapter {
@@ -164,21 +151,18 @@ mod tests {
         impl DrivenPort for DecoderAdapter {}
 
         impl Decoder for DecoderAdapter {
-            type Error = io::Error;
-
-            fn try_decode_report(&self, _: impl Read) -> Result<Report, Self::Error> {
+            fn try_decode_report(&self, _: impl Read) -> Result<Report, decoder::DecoderError> {
                 let Self { report } = self;
-                report.clone().map_err(io::Error::from)
+                report.clone()
             }
 
-            fn try_decode_test_build(&self, _: &[u8]) -> Result<TestBuild, Self::Error> {
-                let error_kind = io::ErrorKind::Unsupported;
-                Err(io::Error::from(error_kind))
+            fn try_decode_test_build(&self, _: &[u8]) -> Result<TestBuild, decoder::DecoderError> {
+                Err(decoder::DecoderError::TestExecutableAbsence)
             }
         }
 
-        impl From<Result<Report, io::ErrorKind>> for DecoderAdapter {
-            fn from(report: Result<Report, io::ErrorKind>) -> Self {
+        impl From<Result<Report, decoder::DecoderError>> for DecoderAdapter {
+            fn from(report: Result<Report, decoder::DecoderError>) -> Self {
                 Self { report }
             }
         }
@@ -199,20 +183,34 @@ mod tests {
         impl DrivenPort for ReaderAdapter {}
 
         impl Reader for ReaderAdapter {
-            fn try_read_source(&self, path: &Path) -> io::Result<Source> {
+            fn try_read_source(&self, path: &Path) -> Result<Source, reader::ReaderError> {
                 let Self { text } = self;
                 let source_path = path.to_path_buf();
-                let source_text = text.clone().map_err(io::Error::from)?;
+                let source_error = |kind: io::ErrorKind| {
+                    let error_path = path.to_path_buf();
+                    reader::ReaderError::Source {
+                        path: error_path,
+                        kind,
+                    }
+                };
+                let source_text = text.clone().map_err(source_error)?;
                 let source = Source::from((source_path, source_text));
                 Ok(source)
             }
 
-            fn try_open_report(&self, path: &Path) -> io::Result<impl Read + use<>> {
+            fn try_open_report(
+                &self,
+                path: &Path,
+            ) -> Result<impl Read + use<>, reader::ReaderError> {
                 let absence_path = Path::new(REPORT_ABSENCE_PATH_TEXT);
                 match path == absence_path {
                     true => {
-                        let absence_kind = io::ErrorKind::NotFound;
-                        let absence_error = io::Error::from(absence_kind);
+                        let report_path = path.to_path_buf();
+                        let kind = io::ErrorKind::NotFound;
+                        let absence_error = reader::ReaderError::Report {
+                            path: report_path,
+                            kind,
+                        };
                         Err(absence_error)
                     }
                     false => Ok(io::empty()),
@@ -232,7 +230,7 @@ mod tests {
 
         #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub(super) struct ParserAdapter {
-            test_boundaries: Result<TestBoundaries, io::ErrorKind>,
+            test_boundaries: Result<TestBoundaries, parser::ParserError>,
         }
 
         impl Layer for ParserAdapter {
@@ -246,16 +244,17 @@ mod tests {
         impl DrivenPort for ParserAdapter {}
 
         impl Parser for ParserAdapter {
-            type Error = io::Error;
-
-            fn try_parse_test_boundaries(&self, _: &Source) -> Result<TestBoundaries, Self::Error> {
+            fn try_parse_test_boundaries(
+                &self,
+                _: &Source,
+            ) -> Result<TestBoundaries, parser::ParserError> {
                 let Self { test_boundaries } = self;
-                test_boundaries.clone().map_err(io::Error::from)
+                test_boundaries.clone()
             }
         }
 
-        impl From<Result<TestBoundaries, io::ErrorKind>> for ParserAdapter {
-            fn from(test_boundaries: Result<TestBoundaries, io::ErrorKind>) -> Self {
+        impl From<Result<TestBoundaries, parser::ParserError>> for ParserAdapter {
+            fn from(test_boundaries: Result<TestBoundaries, parser::ParserError>) -> Self {
                 Self { test_boundaries }
             }
         }
@@ -417,9 +416,10 @@ mod tests {
 
     #[test]
     fn a_report_that_cannot_be_decoded_is_named_and_is_an_error() {
-        let decoder_error_kind = io::ErrorKind::InvalidData;
+        let kind = io::ErrorKind::InvalidData;
+        let decoder_error = decoder::DecoderError::Input { kind };
         let text = fixture::text_factory();
-        let decoder_report = Err(decoder_error_kind);
+        let decoder_report = Err(decoder_error);
         let reader_text = Ok(text);
         let decoder = fixture::DecoderAdapter::from(decoder_report);
         let reader = fixture::ReaderAdapter::from(reader_text);
@@ -435,7 +435,7 @@ mod tests {
         let outcome = fixture::judgment_outcome(&gate, report_judgment, &mut output, &mut errors);
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = r#"invalid data
+        let error_expectation = r#"[COVERAGE] cannot read the input: invalid data.
 "#;
         let outcome_expectation = Outcome::Error;
         assert_eq!(outcome, outcome_expectation);
@@ -503,10 +503,20 @@ mod tests {
         let execution_count: usize = 0;
         let report = fixture::report_factory(execution_count);
         let text = fixture::text_factory();
-        let parser_error_kind = io::ErrorKind::InvalidData;
+        let path_text = "crates/harbor/src/lib.rs";
+        let path = PathBuf::from(path_text);
+        let line: usize = 1;
+        let column: usize = 1;
+        let foreign_message = String::from("expected `;`");
+        let parser_error = parser::ParserError::Syntax {
+            path,
+            line,
+            column,
+            foreign_message,
+        };
         let decoder_report = Ok(report);
         let reader_text = Ok(text);
-        let parser_test_boundaries = Err(parser_error_kind);
+        let parser_test_boundaries = Err(parser_error);
         let decoder = fixture::DecoderAdapter::from(decoder_report);
         let reader = fixture::ReaderAdapter::from(reader_text);
         let parser = fixture::ParserAdapter::from(parser_test_boundaries);
@@ -519,7 +529,7 @@ mod tests {
         let outcome = fixture::judgment_outcome(&gate, report_judgment, &mut output, &mut errors);
 
         let error_text = String::from_utf8(errors).unwrap();
-        let error_expectation = r#"invalid data
+        let error_expectation = r#"[COVERAGE] crates/harbor/src/lib.rs:1:1: the source is not valid Rust: expected `;`.
 "#;
         let outcome_expectation = Outcome::Error;
         assert_eq!(outcome, outcome_expectation);

@@ -2,7 +2,7 @@ mod keywords;
 mod standard_library;
 mod words;
 
-use crate::Error;
+use crate::LanguagesError;
 use crate::rust::keywords::Keywords;
 use crate::rust::standard_library::StandardLibrary;
 use crate::rust::words::Words;
@@ -31,7 +31,7 @@ impl Rust {
 }
 
 impl TryFrom<(Keywords, StandardLibrary, Words)> for Rust {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(
         (keywords, standard_library, words): (Keywords, StandardLibrary, Words),
@@ -47,7 +47,7 @@ impl TryFrom<(Keywords, StandardLibrary, Words)> for Rust {
 }
 
 impl TryFrom<()> for Rust {
-    type Error = Error;
+    type Error = LanguagesError;
 
     fn try_from(_: ()) -> Result<Self, Self::Error> {
         let keywords = Keywords::from(());
@@ -96,11 +96,11 @@ mod tests {
 
         let text_literal = "_";
         let text = String::from(text_literal);
-        let name_error = name::Error::Name { text };
-        let language_error = gates_vocabulary_language_core_language::Error::Name {
+        let name_error = name::NameError::Name { text };
+        let language_error = gates_vocabulary_language_core_language::LanguageError::Name {
             error: name_error,
         };
-        let error = Error::from(language_error);
+        let error = LanguagesError::from(language_error);
         let expectation = Err(error);
         assert_eq!(rust, expectation);
     }
@@ -118,11 +118,11 @@ mod tests {
 
         let text_literal = "_";
         let text = String::from(text_literal);
-        let name_error = name::Error::Name { text };
-        let language_error = gates_vocabulary_language_core_language::Error::Name {
+        let name_error = name::NameError::Name { text };
+        let language_error = gates_vocabulary_language_core_language::LanguageError::Name {
             error: name_error,
         };
-        let error = Error::from(language_error);
+        let error = LanguagesError::from(language_error);
         let expectation = Err(error);
         assert_eq!(rust, expectation);
     }
@@ -140,11 +140,11 @@ mod tests {
 
         let text_literal = "not a word";
         let text = String::from(text_literal);
-        let word_error = word::Error::Word { text };
-        let language_error = gates_vocabulary_language_core_language::Error::Word {
+        let word_error = word::WordError::Word { text };
+        let language_error = gates_vocabulary_language_core_language::LanguageError::Word {
             error: word_error,
         };
-        let error = Error::from(language_error);
+        let error = LanguagesError::from(language_error);
         let expectation = Err(error);
         assert_eq!(rust, expectation);
     }

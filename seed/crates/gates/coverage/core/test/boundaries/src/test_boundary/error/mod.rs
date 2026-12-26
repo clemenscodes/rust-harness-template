@@ -4,7 +4,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Error {
+pub enum TestBoundaryError {
     Line {
         path: PathBuf,
         opening_line: usize,
@@ -12,11 +12,11 @@ pub enum Error {
     },
 }
 
-impl Layer for Error {
+impl Layer for TestBoundaryError {
     type Layer = DomainLayer;
 }
 
-impl fmt::Display for Error {
+impl fmt::Display for TestBoundaryError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Line {
@@ -34,7 +34,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl error::Error for TestBoundaryError {}
 
 #[cfg(test)]
 mod tests {
@@ -46,7 +46,7 @@ mod tests {
         let path = PathBuf::from(path_text);
         let opening_line: usize = 5;
         let closing_line: usize = 3;
-        let error = Error::Line {
+        let error = TestBoundaryError::Line {
             path,
             opening_line,
             closing_line,

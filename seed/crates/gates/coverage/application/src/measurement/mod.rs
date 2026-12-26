@@ -1,20 +1,21 @@
 mod assignment;
+mod error;
 mod report_measurement;
 
+pub use error::MeasurementError;
 pub use report_measurement::ReportMeasurement;
 
-use crate::Error;
 use crate::measurement::assignment::Assignment;
 use gates_coverage_core_compiler::Compiler;
 use gates_coverage_core_invocation::Completion;
 use gates_coverage_core_invocation::Invocation;
-use gates_coverage_core_invocation::Spawner;
+use gates_coverage_core_invocation::spawner::Spawner;
 use gates_coverage_core_mapping_presence::MappingPresence;
-use gates_coverage_core_profile_directory::ProfileStore;
+use gates_coverage_core_profile_directory::profile_store::ProfileStore;
 use gates_coverage_core_profile_tools::ProfileTools;
-use gates_coverage_core_report::Decoder;
 use gates_coverage_core_report::ReportFile;
 use gates_coverage_core_report::SourcePresence;
+use gates_coverage_core_report::decoder::Decoder;
 use gates_coverage_core_test_build::TestBuild;
 use stack_domain_driven_design_core::application_service::ApplicationService;
 use stack_domain_driven_design_core::command::SynchronousCommandHandler;
@@ -60,7 +61,7 @@ impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
     SynchronousCommandHandler<ReportMeasurement>
     for Measurement<SpawnerType, ProfileStoreType, DecoderType>
 {
-    type Outcome = Result<(), Error>;
+    type Outcome = Result<(), MeasurementError>;
 
     fn dispatch_command(&self, report_measurement: ReportMeasurement) -> Self::Outcome {
         self.try_measure_report(report_measurement)
@@ -70,23 +71,28 @@ impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
 impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
     Measurement<SpawnerType, ProfileStoreType, DecoderType>
 {
-    fn try_measure_report(&self, report_measurement: ReportMeasurement) -> Result<(), Error> {
+    fn try_measure_report(
+        &self,
+        report_measurement: ReportMeasurement,
+    ) -> Result<(), MeasurementError> {
         let profile_root = report_measurement.compose_profile_root();
         let profile_directory = self
             .profile_store
-            .try_create_profile_directory(&profile_root)
-            .map_err(|error| Error::ProfileDirectory { error })?;
+            .try_create_profile_directory(&profile_root)?;
         let assignment = Assignment::from((report_measurement, profile_directory));
         let report_file = self.try_measure_assignment(&assignment);
         let removal = self
             .profile_store
             .try_remove_profile_directory(assignment.profile_directory());
         let report_file = report_file?;
-        removal.map_err(|error| Error::ProfileDirectory { error })?;
+        removal?;
         self.try_write_report_file(&report_file)
     }
 
-    fn try_measure_assignment(&self, assignment: &Assignment) -> Result<ReportFile, Error> {
+    fn try_measure_assignment(
+        &self,
+        assignment: &Assignment,
+    ) -> Result<ReportFile, MeasurementError> {
         let test_build = self.try_compile_tests(assignment)?;
         let test_invocation = assignment.try_compose_test_invocation()?;
         self.try_spawn(&test_invocation)?;
@@ -110,16 +116,13 @@ impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
         Ok(report_file)
     }
 
-    fn try_select_export(&self, export: Vec<u8>, test_build: &TestBuild) -> Result<Vec<u8>, Error> {
-        let report_error = |error: DecoderType::Error| {
-            let text = error.to_string();
-            Error::Report { text }
-        };
+    fn try_select_export(
+        &self,
+        export: Vec<u8>,
+        test_build: &TestBuild,
+    ) -> Result<Vec<u8>, MeasurementError> {
         let export_input = export.as_slice();
-        let report = self
-            .decoder
-            .try_decode_report(export_input)
-            .map_err(report_error)?;
+        let report = self.decoder.try_decode_report(export_input)?;
         let source_presence = SourcePresence::from((&report, test_build));
         match source_presence {
             SourcePresence::Presence => Ok(export),
@@ -130,18 +133,18 @@ impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
         }
     }
 
-    fn try_compile_tests(&self, assignment: &Assignment) -> Result<TestBuild, Error> {
+    fn try_compile_tests(&self, assignment: &Assignment) -> Result<TestBuild, MeasurementError> {
         let compilation_invocation = assignment.try_compose_compilation_invocation()?;
         let compilation_output = self.try_spawn(&compilation_invocation)?;
         self.decoder
             .try_decode_test_build(&compilation_output)
-            .map_err(|error| {
-                let text = error.to_string();
-                Error::TestBuild { text }
-            })
+            .map_err(MeasurementError::from)
     }
 
-    fn try_locate_profile_tools(&self, assignment: &Assignment) -> Result<ProfileTools, Error> {
+    fn try_locate_profile_tools(
+        &self,
+        assignment: &Assignment,
+    ) -> Result<ProfileTools, MeasurementError> {
         let library_invocation = self.compiler.compose_library_invocation();
         let library_output = self.try_spawn(&library_invocation)?;
         let profile_directory = assignment.profile_directory();
@@ -150,34 +153,30 @@ impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
         Ok(profile_tools)
     }
 
-    fn try_list_profiles(&self, assignment: &Assignment) -> Result<Vec<PathBuf>, Error> {
+    fn try_list_profiles(&self, assignment: &Assignment) -> Result<Vec<PathBuf>, MeasurementError> {
         let profile_directory = assignment.profile_directory();
-        let profile_paths = self
-            .profile_store
-            .try_list_profiles(profile_directory)
-            .map_err(|error| Error::ProfileDirectory { error })?;
+        let profile_paths = self.profile_store.try_list_profiles(profile_directory)?;
         if profile_paths.is_empty() {
-            return Err(Error::ProfileAbsence);
+            return Err(MeasurementError::ProfileAbsence);
         }
         Ok(profile_paths)
     }
 
-    fn try_spawn(&self, invocation: &Invocation) -> Result<Vec<u8>, Error> {
+    fn try_spawn(&self, invocation: &Invocation) -> Result<Vec<u8>, MeasurementError> {
         let program = invocation.program().to_os_string();
         match self.spawner.try_spawn_invocation(invocation) {
             Ok(Completion::Success { output }) => Ok(output),
-            Ok(Completion::Failure { status }) => Err(Error::Failure { program, status }),
-            Err(error) => Err(Error::ProgramStart { program, error }),
+            Ok(Completion::Failure { status }) => {
+                Err(MeasurementError::Failure { program, status })
+            }
+            Err(error) => Err(MeasurementError::from(error)),
         }
     }
 
-    fn try_write_report_file(&self, report_file: &ReportFile) -> Result<(), Error> {
+    fn try_write_report_file(&self, report_file: &ReportFile) -> Result<(), MeasurementError> {
         self.profile_store
             .try_write_report_file(report_file)
-            .map_err(|error| {
-                let path = report_file.path().to_path_buf();
-                Error::ReportFile { path, error }
-            })
+            .map_err(MeasurementError::from)
     }
 }
 
@@ -185,10 +184,13 @@ impl<SpawnerType: Spawner, ProfileStoreType: ProfileStore, DecoderType: Decoder>
 mod tests {
     use super::*;
     use crate::Outcome;
+    use gates_coverage_core_invocation::spawner;
     use gates_coverage_core_invocation::{Stream, Variable};
     use gates_coverage_core_profile_directory::ProfileDirectory;
+    use gates_coverage_core_profile_directory::profile_store;
     use gates_coverage_core_region::Region;
     use gates_coverage_core_report::Report;
+    use gates_coverage_core_report::decoder;
     use gates_coverage_core_span::Span;
     use gates_coverage_core_span::position::Position;
     use stack_domain_driven_design_core::adapter::Adapter;
@@ -198,7 +200,6 @@ mod tests {
     use std::collections::VecDeque;
     use std::env::consts::EXE_SUFFIX;
     use std::ffi::OsString;
-    use std::fmt;
     use std::io::{self, Write};
     use std::path::Path;
     use std::rc::Rc;
@@ -220,10 +221,17 @@ mod tests {
     impl DrivenPort for SpawnerAdapter {}
 
     impl Spawner for SpawnerAdapter {
-        fn try_spawn_invocation(&self, invocation: &Invocation) -> io::Result<Completion> {
+        fn try_spawn_invocation(
+            &self,
+            invocation: &Invocation,
+        ) -> Result<Completion, spawner::SpawnerError> {
             self.invocations.borrow_mut().push(invocation.clone());
             let completion = self.completions.borrow_mut().pop_front().unwrap();
-            completion.map_err(io::Error::from)
+            let start_error = |kind: io::ErrorKind| {
+                let program = invocation.program().to_os_string();
+                spawner::SpawnerError::ProgramStart { program, kind }
+            };
+            completion.map_err(start_error)
         }
     }
 
@@ -248,49 +256,64 @@ mod tests {
     impl DrivenPort for ProfileStoreAdapter {}
 
     impl ProfileStore for ProfileStoreAdapter {
-        fn try_create_profile_directory(&self, _: &Path) -> io::Result<ProfileDirectory> {
+        fn try_create_profile_directory(
+            &self,
+            profile_root: &Path,
+        ) -> Result<ProfileDirectory, profile_store::ProfileStoreError> {
+            let profile_directory_error = |kind: io::ErrorKind| {
+                let path = profile_root.to_path_buf();
+                profile_store::ProfileStoreError::ProfileDirectory { path, kind }
+            };
             self.profile_directory_result
                 .clone()
-                .map_err(io::Error::from)
+                .map_err(profile_directory_error)
         }
 
-        fn try_list_profiles(&self, _: &ProfileDirectory) -> io::Result<Vec<PathBuf>> {
-            self.profile_paths_result.clone().map_err(io::Error::from)
+        fn try_list_profiles(
+            &self,
+            profile_directory: &ProfileDirectory,
+        ) -> Result<Vec<PathBuf>, profile_store::ProfileStoreError> {
+            let profile_directory_error = |kind: io::ErrorKind| {
+                let path = profile_directory.path().to_path_buf();
+                profile_store::ProfileStoreError::ProfileDirectory { path, kind }
+            };
+            self.profile_paths_result
+                .clone()
+                .map_err(profile_directory_error)
         }
 
         fn try_remove_profile_directory(
             &self,
             profile_directory: &ProfileDirectory,
-        ) -> io::Result<()> {
+        ) -> Result<(), profile_store::ProfileStoreError> {
             let profile_directory_removal = profile_directory.clone();
             self.profile_directory_removals
                 .borrow_mut()
                 .push(profile_directory_removal);
-            self.removal.map_err(io::Error::from)
+            let profile_directory_error = |kind: io::ErrorKind| {
+                let path = profile_directory.path().to_path_buf();
+                profile_store::ProfileStoreError::ProfileDirectory { path, kind }
+            };
+            self.removal.map_err(profile_directory_error)
         }
 
-        fn try_write_report_file(&self, report_file: &ReportFile) -> io::Result<()> {
+        fn try_write_report_file(
+            &self,
+            report_file: &ReportFile,
+        ) -> Result<(), profile_store::ProfileStoreError> {
             self.report_files.borrow_mut().push(report_file.clone());
-            self.report_file_result.map_err(io::Error::from)
-        }
-    }
-
-    #[derive(Debug, PartialEq, Eq)]
-    struct DecoderError;
-
-    impl fmt::Display for DecoderError {
-        fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            write!(
-                formatter,
-                "[COVERAGE] the build made no executable of a test."
-            )
+            let report_file_error = |kind: io::ErrorKind| {
+                let path = report_file.path().to_path_buf();
+                profile_store::ProfileStoreError::ReportFile { path, kind }
+            };
+            self.report_file_result.map_err(report_file_error)
         }
     }
 
     #[derive(Debug)]
     struct DecoderAdapter {
-        test_build: Result<TestBuild, DecoderError>,
-        report: Result<Report, DecoderError>,
+        test_build: Result<TestBuild, decoder::DecoderError>,
+        report: Result<Report, decoder::DecoderError>,
     }
 
     impl Layer for DecoderAdapter {
@@ -304,16 +327,12 @@ mod tests {
     impl DrivenPort for DecoderAdapter {}
 
     impl Decoder for DecoderAdapter {
-        type Error = DecoderError;
-
-        fn try_decode_report(&self, _: impl io::Read) -> Result<Report, Self::Error> {
-            let report = self.report.as_ref();
-            report.cloned().map_err(|_| DecoderError)
+        fn try_decode_report(&self, _: impl io::Read) -> Result<Report, decoder::DecoderError> {
+            self.report.clone()
         }
 
-        fn try_decode_test_build(&self, _: &[u8]) -> Result<TestBuild, Self::Error> {
-            let test_build = self.test_build.as_ref();
-            test_build.cloned().map_err(|_| DecoderError)
+        fn try_decode_test_build(&self, _: &[u8]) -> Result<TestBuild, decoder::DecoderError> {
+            self.test_build.clone()
         }
     }
 
@@ -691,7 +710,7 @@ Idx Name               Size     VMA              Type
 
         let error_text = String::from_utf8(errors).unwrap();
 
-        let expectation = "[COVERAGE] cannot keep the profiles of the measurement in a directory of their own: permission denied.\n";
+        let expectation = "[COVERAGE] cannot store the profiles of the measurement in the directory `target/moon/coverage/profiles`: permission denied.\n";
         assert_eq!(outcome, Outcome::Error);
         assert_eq!(error_text, expectation);
     }
@@ -759,7 +778,7 @@ Idx Name               Size     VMA              Type
     fn a_build_without_a_test_executable_is_an_error() {
         let spawner = fixture::spawner_factory(vec![fixture::success_factory("build")]);
         let profile_store = fixture::profile_store_factory();
-        let test_build = Err(DecoderError);
+        let test_build = Err(decoder::DecoderError::TestExecutableAbsence);
         let report = Ok(Report::default());
         let decoder = DecoderAdapter { test_build, report };
         let words = fixture::words_factory();
@@ -779,7 +798,7 @@ Idx Name               Size     VMA              Type
         assert_eq!(outcome, Outcome::Error);
         assert_eq!(
             error_text,
-            "[COVERAGE] the build made no executable of a test.\n"
+            "[COVERAGE] the build made no executable of a test, so no test can be measured.\n"
         );
     }
 
@@ -866,7 +885,7 @@ Idx Name               Size     VMA              Type
 
         let error_text = String::from_utf8(errors).unwrap();
 
-        let expectation = "[COVERAGE] cannot keep the profiles of the measurement in a directory of their own: permission denied.\n";
+        let expectation = "[COVERAGE] cannot store the profiles of the measurement in the directory `/tmp/coverage-7`: permission denied.\n";
         assert_eq!(outcome, Outcome::Error);
         assert_eq!(error_text, expectation);
     }
@@ -892,7 +911,7 @@ Idx Name               Size     VMA              Type
 
         let error_text = String::from_utf8(errors).unwrap();
 
-        let expectation = "[COVERAGE] cannot keep the profiles of the measurement in a directory of their own: permission denied.\n";
+        let expectation = "[COVERAGE] cannot store the profiles of the measurement in the directory `/tmp/coverage-7`: permission denied.\n";
         assert_eq!(outcome, Outcome::Error);
         assert_eq!(error_text, expectation);
         assert_eq!(*report_files.borrow(), []);
@@ -1103,7 +1122,16 @@ Idx Name               Size     VMA              Type
         let spawner = fixture::full_spawner_factory();
         let profile_store = fixture::profile_store_factory();
         let test_build = Ok(fixture::test_build_factory());
-        let report = Err(DecoderError);
+        let line: usize = 1;
+        let column: usize = 1;
+        let category = decoder::Category::Syntax;
+        let foreign_message = String::from("expected value");
+        let report = Err(decoder::DecoderError::Export {
+            category,
+            line,
+            column,
+            foreign_message,
+        });
         let decoder = DecoderAdapter { test_build, report };
         let words = fixture::words_factory();
 
@@ -1120,7 +1148,7 @@ Idx Name               Size     VMA              Type
 
         let error_text = String::from_utf8(errors).unwrap();
 
-        let expectation = "[COVERAGE] the build made no executable of a test.\n";
+        let expectation = "[COVERAGE] the report is not an llvm-cov export: its syntax goes wrong at line 1, column 1: expected value.\n";
         assert_eq!(outcome, Outcome::Error);
         assert_eq!(error_text, expectation);
         assert_eq!(*report_files.borrow(), []);

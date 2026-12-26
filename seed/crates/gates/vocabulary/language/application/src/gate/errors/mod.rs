@@ -1,34 +1,34 @@
-use crate::Error;
+use crate::gate::GateError;
 use stack_domain_driven_design_core::layer::{ApplicationLayer, Layer};
 use std::slice::Iter;
 use std::vec::IntoIter;
 
 #[derive(Debug)]
 pub struct Errors {
-    errors: Vec<Error>,
+    errors: Vec<GateError>,
 }
 
 impl Layer for Errors {
     type Layer = ApplicationLayer;
 }
 
-impl FromIterator<Error> for Errors {
-    fn from_iter<ErrorsType: IntoIterator<Item = Error>>(error_sequence: ErrorsType) -> Self {
+impl FromIterator<GateError> for Errors {
+    fn from_iter<ErrorsType: IntoIterator<Item = GateError>>(error_sequence: ErrorsType) -> Self {
         let errors = error_sequence.into_iter().collect();
         Self { errors }
     }
 }
 
-impl From<Error> for Errors {
-    fn from(error: Error) -> Self {
+impl From<GateError> for Errors {
+    fn from(error: GateError) -> Self {
         let errors = vec![error];
         Self { errors }
     }
 }
 
 impl IntoIterator for Errors {
-    type Item = Error;
-    type IntoIter = IntoIter<Error>;
+    type Item = GateError;
+    type IntoIter = IntoIter<GateError>;
 
     fn into_iter(self) -> Self::IntoIter {
         let Self { errors } = self;
@@ -37,8 +37,8 @@ impl IntoIterator for Errors {
 }
 
 impl<'errors> IntoIterator for &'errors Errors {
-    type Item = &'errors Error;
-    type IntoIter = Iter<'errors, Error>;
+    type Item = &'errors GateError;
+    type IntoIter = Iter<'errors, GateError>;
 
     fn into_iter(self) -> Self::IntoIter {
         let Errors { errors } = self;
@@ -55,7 +55,7 @@ mod tests {
     fn borrowed_errors_yield_every_error_they_contain() {
         let path_text = "/workspace/crates/ship";
         let path = PathBuf::from(path_text);
-        let source_absence = Error::SourceAbsence { path };
+        let source_absence = GateError::SourceAbsence { path };
         let error_list = [source_absence];
         let errors: Errors = error_list.into_iter().collect();
 
@@ -69,7 +69,7 @@ mod tests {
     fn a_single_error_turns_into_errors_with_that_error_alone() {
         let path_text = "/workspace/crates/ship";
         let path = PathBuf::from(path_text);
-        let source_absence = Error::SourceAbsence { path };
+        let source_absence = GateError::SourceAbsence { path };
 
         let errors = Errors::from(source_absence);
 

@@ -9,20 +9,19 @@ mod token_prefix;
 
 use crate::attribute_visitor::AttributeVisitor;
 use crate::declaration_visitor::DeclarationVisitor;
-use crate::error::Error;
+use crate::error::SyntaxError;
 use crate::identifier_tokens::IdentifierTokens;
 use crate::source_occurrences::SourceOccurrences;
 use crate::test_attribute_presence::TestAttributePresence;
 use crate::token_prefix::TokenPrefix;
 use gates_vocabulary_language_core_language::code::tokens::CodeTokens;
-use gates_vocabulary_language_core_language::parser::Parser;
+use gates_vocabulary_language_core_language::parser::{self, Parser};
 use gates_vocabulary_language_core_language::source::{Source, SourceText};
 use proc_macro2::{LineColumn, TokenStream};
 use stack_domain_driven_design_core::adapter::Adapter;
 use stack_domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use stack_domain_driven_design_core::port::{DrivenPort, Port};
 use std::collections::BTreeSet;
-use std::io::{self, ErrorKind};
 use std::str::FromStr;
 use syn::visit::Visit;
 use syn::{File, Item, ItemMod};
@@ -47,7 +46,7 @@ impl Syntax {
         column: usize::MAX,
     };
 
-    fn try_compose_source(&self, source_text: &SourceText) -> Result<Source, Error> {
+    fn try_compose_source(&self, source_text: &SourceText) -> Result<Source, SyntaxError> {
         let text = source_text.text();
         let token_stream = TokenStream::from_str(text)?;
         let file_token_stream = token_stream.clone();
@@ -119,11 +118,9 @@ impl Syntax {
 }
 
 impl Parser for Syntax {
-    fn try_parse_source(&self, source_text: &SourceText) -> io::Result<Source> {
-        let source = self.try_compose_source(source_text);
-        let error_kind = ErrorKind::InvalidData;
-        let syntax_error = |error| io::Error::new(error_kind, error);
-        source.map_err(syntax_error)
+    fn try_parse_source(&self, source_text: &SourceText) -> Result<Source, parser::ParserError> {
+        self.try_compose_source(source_text)
+            .map_err(parser::ParserError::from)
     }
 }
 
@@ -995,9 +992,15 @@ fn harbor() { let letter_2 = 1; }
         let source = syntax.try_parse_source(&source_text);
 
         let error = source.unwrap_err();
-        let error_text = error.to_string();
-        let expectation = "1:12: the source is not valid Rust: cannot parse string into token stream";
-        assert_eq!(error_text, expectation);
+        let line: usize = 1;
+        let column: usize = 12;
+        let foreign_message = String::from("cannot parse string into token stream");
+        let expectation = parser::ParserError::Syntax {
+            line,
+            column,
+            foreign_message,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -1009,9 +1012,17 @@ fn harbor() { let letter_2 = 1; }
         let source = syntax.try_parse_source(&source_text);
 
         let error = source.unwrap_err();
-        let error_text = error.to_string();
-        let expectation = r#"1:16: the source is not valid Rust: expected one of: `fn`, `extern`, `use`, `static`, `const`, `unsafe`, `mod`, `type`, `struct`, `enum`, `union`, `impl`, `trait`, `auto`, `default`, `macro`, identifier, `self`, `super`, `crate`, `::`"#;
-        assert_eq!(error_text, expectation);
+        let line: usize = 1;
+        let column: usize = 16;
+        let foreign_message = String::from(
+            "expected one of: `fn`, `extern`, `use`, `static`, `const`, `unsafe`, `mod`, `type`, `struct`, `enum`, `union`, `impl`, `trait`, `auto`, `default`, `macro`, identifier, `self`, `super`, `crate`, `::`",
+        );
+        let expectation = parser::ParserError::Syntax {
+            line,
+            column,
+            foreign_message,
+        };
+        assert_eq!(error, expectation);
     }
 
     #[test]
@@ -1023,8 +1034,8 @@ fn harbor() { let letter_2 = 1; }
         let source = syntax.try_parse_source(&source_text);
 
         let error = source.unwrap_err();
-        let error_kind = error.kind();
-        let expectation = ErrorKind::InvalidData;
-        assert_eq!(error_kind, expectation);
+        let error_text = error.to_string();
+        let expectation = "1:24: the source is not valid Rust: cannot parse string into token stream";
+        assert_eq!(error_text, expectation);
     }
 }

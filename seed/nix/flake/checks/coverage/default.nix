@@ -2,8 +2,10 @@
   cargo-nextest,
   craneLibrary,
   environment,
+  features,
   gates,
   inputs,
+  lib,
   name,
   source,
   tools,
@@ -27,7 +29,9 @@ craneLibrary.mkCargoDerivation {
   // environment;
   buildPhaseCargoCommand = ''
     export HOME="$TMPDIR"
-    gates coverage "${name}"
+    gates coverage "${name}"${
+      lib.optionalString (features != [ ]) " --features ${lib.concatStringsSep "," features}"
+    }
   '';
   installPhaseCommand = ''
     touch "$out"

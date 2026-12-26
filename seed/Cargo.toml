@@ -20,7 +20,7 @@ name = "harbor"
 
 [workspace.dependencies]
 rust_harness_gates = { git = "ssh://git@github.com/clemenscodes/rust-harness-gates" }
-domain_driven_design_adapter_repository_memory = { git = "https://github.com/clemenscodes/ddd" }
+domain_driven_design_infrastructure_repository_memory = { git = "https://github.com/clemenscodes/ddd" }
 domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
 clap ={ version = "=4.6.6", features = ["derive", "env", "string"] }
 tokio = { version = "=1.54.1", default-features = false, features = ["rt", "sync"] }

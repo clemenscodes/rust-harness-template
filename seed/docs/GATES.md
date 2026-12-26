@@ -39,7 +39,7 @@ on `PATH` as `gates`:
 |---|---|
 | `gates check` | judges the tree and prints every finding |
 | `gates book` | prints the book of terms of every crate |
-| `gates coverage <crate>` | runs the tests of the crate and judges the regions they reach |
+| `gates coverage <crate>` | runs the tests of the crate and judges the regions they reach, with every further argument passed to cargo |
 | `gates commit <file>` | judges the message of a commit |
 
 `cargo update --package rust_harness_gates` takes the newest gates. A rule that is wrong is changed
@@ -52,7 +52,7 @@ nouns = ["posting"]
 texts = ["foo"]
 
 [admissions]
-unsafe-code = ["crates/memory/adapter/mapping"]
+unsafe-code = ["crates/memory/infrastructure/mapping"]
 
 [languages]
 wgpu = ["Device", "create_buffer"]
@@ -124,7 +124,7 @@ Every crate has the tag of its layer, which the check `layer` derives from its p
 |---|---|
 | `domain` | every crate under a `core` |
 | `application` | every crate named `application` |
-| `infrastructure` | every crate under an `adapter` |
+| `infrastructure` | every crate under an `infrastructure` |
 | `presentation` | every crate under a `presentation` |
 
 and the tag of its family:
@@ -152,7 +152,7 @@ A technology never admits the tag of a product. The dependencies of the scopes
 
 A linked crate, such as those of domain driven design, is no project of moon. The gates `layer` and
 `adapter` read its layer from its name, so a crate that is neither an adapter nor a program cannot
-depend on `domain_driven_design_adapter_repository_memory`.
+depend on `domain_driven_design_infrastructure_repository_memory`.
 
 ## What each gate refuses
 

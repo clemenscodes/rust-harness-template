@@ -1,6 +1,6 @@
 $schema: '../../../../../../.moon/cache/schemas/project.json'
 
-id: 'ledger_adapter_account_repository_memory'
+id: 'ledger_infrastructure_account_repository_memory'
 language: 'rust'
 stack: 'systems'
 layer: 'library'

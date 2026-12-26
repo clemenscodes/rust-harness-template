@@ -44,13 +44,13 @@ crate at a time, starting from `$TEMPLATE/crate_scaffold`:
 ```
 crates/<product>/core/<concept>          domain, a crate for every concept
 crates/<product>/application             application, one crate of the use cases
-crates/<product>/adapter/<port>/<tool>   infrastructure, a crate for every tool
+crates/<product>/infrastructure/<port>/<tool>   infrastructure, a crate for every tool
 crates/<product>/presentation/<program>  presentation, programs only
 ```
 
 The slice is one value object, one aggregate, one command with its handler in the application, one
 driven port of the application, its adapter over the generic repository in memory
-(`domain_driven_design_adapter_repository_memory`), and one program that runs the command.
+(`domain_driven_design_infrastructure_repository_memory`), and one program that runs the command.
 Design each of them for the finished product, never for the slice.
 
 Every crate costs all of the following, and a gate refuses the crate where one is missing:

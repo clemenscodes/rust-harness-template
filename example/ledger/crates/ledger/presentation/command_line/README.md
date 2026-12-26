@@ -12,7 +12,7 @@ failure.
 
 It is the presentation of the ledger: it reaches the application, `ledger_application`,
 and composes the one adapter it needs, the repository of the accounts in memory of
-`ledger_adapter_account_repository_memory`, never a crate of the core. It starts a runtime
+`ledger_infrastructure_account_repository_memory`, never a crate of the core. It starts a runtime
 of tokio with many threads, so the actor of that repository runs beside the use case. Since the
 repository lives in memory, every run starts from empty accounts.
 

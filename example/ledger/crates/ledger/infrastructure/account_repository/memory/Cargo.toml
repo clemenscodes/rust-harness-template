@@ -1,5 +1,5 @@
 [package]
-name = "ledger_adapter_account_repository_memory"
+name = "ledger_infrastructure_account_repository_memory"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
@@ -14,7 +14,7 @@ path = "src/lib.rs"
 [dependencies]
 ledger_application.workspace = true
 ledger_core_account.workspace = true
-domain_driven_design_adapter_repository_memory.workspace = true
+domain_driven_design_infrastructure_repository_memory.workspace = true
 domain_driven_design_core.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 

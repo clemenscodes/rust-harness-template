@@ -7,7 +7,7 @@ the application, so no presentation names a crate of the core.
 
 It belongs to the layer of the application and has the tags `ledger` and `application`. It
 declares the driven port `repository::AccountRepository`, the repository of the accounts, which an
-adapter under `crates/ledger/adapter/account_repository` fills. Its tests fill that port
+adapter under `crates/ledger/infrastructure/account_repository` fills. Its tests fill that port
 with a fixed repository of their own and run on a runtime of tokio of one thread, run by
 `cargo nextest run --profile debug -p ledger_application`.
 

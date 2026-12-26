@@ -1,5 +1,5 @@
-use domain_driven_design_adapter_repository_memory::MemoryRepositoryError;
-use domain_driven_design_adapter_repository_memory::Repository;
+use domain_driven_design_infrastructure_repository_memory::MemoryRepositoryError;
+use domain_driven_design_infrastructure_repository_memory::Repository;
 use domain_driven_design_core::adapter::Adapter;
 use domain_driven_design_core::command::Command;
 use domain_driven_design_core::dispatch::Dispatch;

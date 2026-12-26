@@ -52,7 +52,7 @@ crate `ledger_core_account`. A technology knows no product.
 
 The family `domain_driven_design` is shared by every project, so it lives in the repository `ddd`, and
 the root `Cargo.toml` links its crates from there: `domain_driven_design_core` and
-`domain_driven_design_adapter_repository_memory`. They bring their own `vocabulary.toml`. The gates
+`domain_driven_design_infrastructure_repository_memory`. They bring their own `vocabulary.toml`. The gates
 live in the repository `rust-harness-gates`, as `docs/GATES.md` states, and the crate `gates` at the
 root links them.
 
@@ -71,8 +71,8 @@ Every family of crates has the same shape:
   gives back an outcome in the application's own language. Every order of steps, decision, loop or
   composition of concepts of the core found in a presentation or an adapter is a use case and
   belongs to the application.
-- **`adapter` contains the adapters**, each a crate beneath the directory named for the port it fills,
-  `adapter/<port>/<tool>`.
+- **`infrastructure` contains the adapters**, each a crate beneath the directory named for the port it fills,
+  `infrastructure/<port>/<tool>`.
 - **`presentation` contains the programs**, each running the application in one setting. A presentation
   is always a program and a library is never a presentation. A library that serves a program, such
   as a composition of ports, is an adapter. No presentation reaches another presentation, and a
@@ -81,7 +81,7 @@ Every family of crates has the same shape:
 - **A port takes care of one concept of the domain**, with as many methods as that concept needs.
 
 The layer of a crate follows from its path alone: below `core` the domain, below `application` the
-application, below `adapter` the infrastructure, below `presentation` the presentation. A family that
+application, below `infrastructure` the infrastructure, below `presentation` the presentation. A family that
 needs an exception changes its tree, never this rule.
 
 ## The domain is its model and nothing else

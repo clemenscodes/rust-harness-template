@@ -25,6 +25,7 @@ let
     {
       inputs = [ ];
       environment = { };
+      features = [ ];
       tools = [ ];
     }
     // optionalAttrs (crate ? check) (callPackage crate.check { });
@@ -36,7 +37,7 @@ let
     callPackage ./crate {
       inherit craneLibrary;
       inherit (crate) name;
-      inherit (checkSetting crate) inputs environment;
+      inherit (checkSetting crate) inputs environment features;
       endToEnd = isEndToEnd crate;
       source = crateSource crate;
     }
@@ -46,7 +47,12 @@ let
     callPackage ./coverage {
       inherit craneLibrary gates;
       inherit (crate) name;
-      inherit (checkSetting crate) inputs environment tools;
+      inherit (checkSetting crate)
+        inputs
+        environment
+        features
+        tools
+        ;
       source = crateSource crate;
     }
   );

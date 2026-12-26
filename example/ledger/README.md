@@ -13,7 +13,7 @@ nix develop --command cargo run --release --package ledger_presentation_command_
 | `crates/ledger/core/amount` | domain | a value object over a primitive, `From`, `Add`, `Display` |
 | `crates/ledger/core/account` | domain | an entity and aggregate root with its identity, and a command |
 | `crates/ledger/application` | application | a use case, its driven port `repository::AccountRepository`, its own types in front of the core |
-| `crates/ledger/adapter/account_repository/memory` | infrastructure | an adapter that fills the port over the generic repository in memory of `ddd` |
+| `crates/ledger/infrastructure/account_repository/memory` | infrastructure | an adapter that fills the port over the generic repository in memory of `ddd` |
 | `crates/ledger/presentation/command_line` | presentation | a program: clap, the composition of the adapter, a `main` that only wires, and the `map_err` and `and_then` chain that keeps it fully covered |
 
 Each crate defines its terms in its `vocabulary.toml`, and `gates book` prints its book from it.

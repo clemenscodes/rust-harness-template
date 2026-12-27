@@ -82,8 +82,6 @@ and `gates check`. The lead runs `moon ci --downstream deep --include-relations`
 4. Hand the first commit to the owner: `feat: start <project> with its harness`. The owner may sign
    commits with a hardware key, and the hook refuses a trailer, so the message has none. The
    hook is installed through `git config hook.<name>.event`, which needs git 2.54 or newer.
-5. `.github/workflows/ci.yml` runs `moon ci --downstream deep --include-relations` on a self-hosted runner with `fetch-depth: 0` and the
-   cache of moon. Registering the runner is the owner's.
 
 ## What the seed leaves out
 

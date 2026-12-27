@@ -54,12 +54,16 @@ texts = ["foo"]
 [admissions]
 unsafe-code = ["crates/memory/infrastructure/mapping"]
 
+[foreign_names]
+"packages/git/configuration" = ["fooBar"]
+
 [languages]
 wgpu = ["Device", "create_buffer"]
 ```
 
 `nouns` lists nouns in -ing and -ed, `texts` more words no text may contain, `admissions` the paths a
-gate does not judge, and `languages` the names of a foreign crate its code uses.
+gate does not judge, `foreign_names` for one file the exact names another program reads, although they
+contain a refused word, and `languages` the names of a foreign crate its code uses.
 
 A gate of Nix is a check of the flake, so `nix flake check` runs the same gates.
 

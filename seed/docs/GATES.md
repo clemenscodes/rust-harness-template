@@ -105,12 +105,15 @@ the environment its `nix/default.nix` names in its attribute `check`. An end-to-
 `default-filter` of `.config/nextest.toml` leaves out as `package(=<crate>)`. Only that filter
 states it: the checks of the flake, the coverage and the gates `test` and `pipeline` read it there. The shared
 task `cargo/crate` passes for such a crate and runs no test, so its `moon.yml` names the command
-of that task itself, with `mergeArgs: 'replace'` in its `options`:
+of that task itself. The runner `NATIVE_TEST_RUNNER` of the dev shell bounds the time of every test,
+and `mergeArgs: 'replace'` drops the arguments of the shared command:
 
 ```yaml
 tasks:
   cargo/crate:
     command: 'cargo test --release --locked --tests --package $project'
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
     options:
       mergeArgs: 'replace'
 ```

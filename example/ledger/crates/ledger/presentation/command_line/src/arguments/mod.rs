@@ -1,10 +1,10 @@
 use clap::Parser;
 use domain_driven_design_core::command::CommandHandler;
 use domain_driven_design_core::layer::{Layer, PresentationLayer};
-use ledger_infrastructure_account_repository_memory::AccountRepository;
 use ledger_application::balance::Balance;
 use ledger_application::ledger::Ledger;
 use ledger_application::posting::Posting;
+use ledger_infrastructure_account_repository_memory::AccountRepository;
 use std::error;
 use std::io::{self, Write};
 use std::process::ExitCode;

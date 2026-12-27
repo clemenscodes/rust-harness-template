@@ -1,5 +1,3 @@
-use domain_driven_design_infrastructure_repository_memory::MemoryRepositoryError;
-use domain_driven_design_infrastructure_repository_memory::Repository;
 use domain_driven_design_core::adapter::Adapter;
 use domain_driven_design_core::command::Command;
 use domain_driven_design_core::dispatch::Dispatch;
@@ -7,6 +5,8 @@ use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
 use domain_driven_design_core::port::{DrivenPort, Port};
 use domain_driven_design_core::repository;
 use domain_driven_design_core::repository::{Addition, Aggregates, Identities};
+use domain_driven_design_infrastructure_repository_memory::MemoryRepositoryError;
+use domain_driven_design_infrastructure_repository_memory::Repository;
 use ledger_core_account::Account;
 use ledger_core_account::name::AccountName;
 use tokio::runtime::TryCurrentError;

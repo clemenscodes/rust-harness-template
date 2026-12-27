@@ -14,6 +14,7 @@ tasks:
     inputs: &source_inputs
       - 'Cargo.toml'
       - '*.rs'
+      - 'assets/**/*'
       - 'src/**/*'
     deps:
       - target: '^production:sources'

@@ -37,7 +37,12 @@ let
     callPackage ./crate {
       inherit craneLibrary;
       inherit (crate) name;
-      inherit (checkSetting crate) inputs environment features;
+      inherit (checkSetting crate)
+        inputs
+        environment
+        features
+        tools
+        ;
       endToEnd = isEndToEnd crate;
       source = crateSource crate;
     }

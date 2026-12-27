@@ -50,6 +50,7 @@ tasks:
       - '/CLAUDE.md'
       - '/Cargo.lock'
       - '/Cargo.toml'
+      - '/README.md'
       - '/crates/**/*'
       - '/docs/**/*'
       - '/flake.lock'

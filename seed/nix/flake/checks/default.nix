@@ -53,7 +53,7 @@ let
         features
         tools
         ;
-      source = crateSource crate;
+      source = crateSource (crate // { paths = crate.paths ++ [ "gates.toml" ]; });
     }
   );
   compilationChecks = listToAttrs (

@@ -60,7 +60,9 @@ wgpu = ["Device", "create_buffer"]
 
 `nouns` lists nouns in -ing and -ed, `texts` more words no text may contain, `admissions` the paths a
 gate does not judge, `foreign_names` for one file the exact names another program reads, although they
-contain a refused word, and `languages` the names of a foreign crate its code uses.
+contain a refused word, and `languages` the names of a foreign crate its code uses. `gates coverage`
+reads `admissions` as well: `coverage` lists the code no test can reach, such as the code that opens a
+real device.
 
 A gate of Nix is a check of the flake, so `nix flake check` runs the same gates.
 

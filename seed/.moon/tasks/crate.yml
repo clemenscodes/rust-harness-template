@@ -65,6 +65,8 @@ tasks:
         cacheStrategy: 'hash'
       - target: 'workspace:cargo_setting'
         cacheStrategy: 'hash'
+      - target: 'workspace:gates_setting'
+        cacheStrategy: 'hash'
     inputs: *test_inputs
 
   cargo/build/crate:
@@ -114,6 +116,8 @@ tasks:
       - target: 'workspace:toolchain'
         cacheStrategy: 'hash'
       - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+      - target: 'workspace:gates_setting'
         cacheStrategy: 'hash'
     inputs: *test_inputs
 

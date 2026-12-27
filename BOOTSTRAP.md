@@ -99,7 +99,7 @@ Lift these from `~/.local/src/duskrequiem` only when the product needs them:
 - every name of a directory, a crate and a term of a vocabulary
 - every exception to a rule of `docs/STYLE.md`, such as a module that may contain `unsafe`
 - the families of crates and their tag relationships
-- every entry of `gates.toml`, such as a noun that ends in -ing or -ed
+- every entry of `gates.toml` outside `[languages]`, such as a noun that ends in -ing or -ed
 - the real path and the performance target
 
 Every decision becomes a rule in the binding document it changes, without a date.

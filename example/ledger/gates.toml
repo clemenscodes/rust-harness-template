@@ -1,1 +1,18 @@
 nouns = ["posting"]
+
+[languages]
+clap = ["about", "allow_hyphen_values", "clap", "long", "Parser"]
+rust = [
+  "Add", "and_then", "Any", "arg", "assert", "assert_eq", "Box", "BTreeMap", "cfg", "Clone",
+  "Cloned", "collections", "Copy", "core", "Debug", "Default", "derive", "Display", "Drop", "Eq",
+  "Err", "ExitCode", "FAILURE", "feature", "fmt", "From", "from", "from_iter", "from_utf8", "get",
+  "Hash", "insert", "io", "is_some", "lock", "Map", "map_err", "new", "None", "Ok", "ok_or", "ops",
+  "Option", "Ord", "parse", "PartialEq", "PartialOrd", "process", "Result", "self", "send", "Some",
+  "static", "std", "Stderr", "Stdout", "String", "SUCCESS", "sync", "test", "to_string", "try_from",
+  "unwrap", "unwrap_err", "Vec", "Write", "writeln",
+]
+std = ["Builder", "Future", "Mutex"]
+tokio = [
+  "block_on", "build", "enter", "new_current_thread", "new_multi_thread", "Runtime", "tokio",
+  "TryCurrentError",
+]

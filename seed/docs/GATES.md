@@ -42,7 +42,8 @@ crate, no member and no directory of this repository belongs to the gates:
 `nix flake update rust-harness-gates` takes the newest gates. A rule that is wrong is changed
 in `rust-harness-gates`, for every project at once, and never circumvented here.
 
-`gates.toml` at the root contains what only this repository needs, and the owner decides each entry:
+`gates.toml` at the root contains what only this repository needs. The owner decides each entry but
+those of `languages`, which list what a foreign crate declares and which whoever uses a name adds:
 
 ```toml
 nouns = ["posting"]
@@ -55,12 +56,17 @@ unsafe-code = ["crates/memory/infrastructure/mapping"]
 "packages/git/configuration" = ["fooBar"]
 
 [languages]
+rust = ["Vec", "push"]
+std = ["TcpListener", "bind"]
 wgpu = ["Device", "create_buffer"]
 ```
 
 `nouns` lists nouns in -ing and -ed, `texts` more words no text may contain, `admissions` the paths a
 gate does not judge, `foreign_names` for one file the exact names another program reads, although they
-contain a refused word, and `languages` the names of a foreign crate its code uses. `gates coverage`
+contain a refused word, and `languages` the foreign names the code uses: `rust` and `std` for the
+language and its standard library, which every crate speaks, and one key for every dependency as
+`Cargo.toml` writes it, which counts for every crate that depends on it directly. The gates contain no
+such name themselves. Where `language` refuses a foreign name, it joins the list of its crate here. `gates coverage`
 reads `admissions` as well: `coverage` lists the code no test can reach, such as the code that opens a
 real device.
 

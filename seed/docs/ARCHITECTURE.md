@@ -39,7 +39,7 @@ from `domain_driven_design_core`. A layer marker alone is never enough.
 | a reaction of the application to an event | an `EventHandler`; events travel over an `EventBus` and are stored in an `EventStore`, both driven ports |
 | a flow over several aggregates | a `Saga`; the changes that commit together are a `WorkUnit` |
 | the side that is read | a `ReadModel`, updated by a `Projection` |
-| what a presentation shows | a `Presentation` with its `Model` and `View` |
+| what a presentation shows | a `Presentation` with its `Model` and `View`; a caller hands over the `View`, and only the component makes its `Model` from it |
 | the boundary of a domain | the crate of the concept is its bounded context, a core shared by several is the shared kernel, by their position in the tree; the translation between two is an `AntiCorruptionLayer` |
 
 A type that is one of these and does not implement its trait is a defect.

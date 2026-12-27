@@ -71,7 +71,7 @@ bounded channel. Every domain type is `Send + Sync`.
   else counts: not one crate, not one test run. Without the flags moon skips the tests of every
   crate a change reaches, so a hook stops a run without them.
 - The gates live in a repository of their own, as rules and words in data files and one program that
-  reads them. Every project links it through Cargo, and none contains a copy.
+  reads them. Every project takes it from an input of its flake, and none contains a copy.
 - One check judges the tree in seconds, and every crate has its own tasks for its tests and its
   coverage, so the cache reruns only what a change reaches. A gate never runs with `--force`.
 - Every project declares its own inputs. No glob reaches into a directory of build output, since moon

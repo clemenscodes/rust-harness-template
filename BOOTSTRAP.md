@@ -6,8 +6,8 @@ directory, `$TARGET` the new repository.
 `seed/` is a complete repository whose `moon ci --downstream deep --include-relations` and `nix flake check` are green as it is. It
 is named Harbor, so it can be built and checked as it is; Phase 1 renames it. It contains the dev
 shell, the checks and the binding documents, and no product. What every project shares is linked
-through Cargo and never copied: the gates from `rust-harness-gates`, and the building blocks of domain
-driven design with the repository in memory from `ddd`.
+and never copied: the gates as the input `rust-harness-gates` of the flake, and the building blocks of
+domain driven design with the repository in memory from `ddd` through Cargo.
 
 ## Phase 0: read and gather
 
@@ -91,7 +91,7 @@ Lift these from `~/.local/src/duskrequiem` only when the product needs them:
 |---|---|
 | checks for the browser and for Cargo features, and the coverage of a crate that builds for the browser alone | the generators `browserChecks` and `featureChecks` of `nix/flake/checks/default.nix`, the attribute `coverageCheck`, and the tasks `cargo/build/browser` and `cargo/feature/<feature>` of the crates that use them |
 | static executables for musl | `nix/lib/static_link_environment`, the packages `static_executables`, `memory_functions`, `library_bridge` and `solo`, the root task `cargo/build/static`, `docs/TOOLCHAIN.md` "Static Linux" |
-| the one module that may contain `unsafe` | `admissions` in `gates/setting.toml` names it; it is a decision of the owner |
+| the one module that may contain `unsafe` | `admissions` in `gates.toml` names it; it is a decision of the owner |
 | Python scripts | the check `python`, the rules of Python in `docs/STYLE.md` |
 
 ## What the owner decides, and nothing else does
@@ -99,7 +99,7 @@ Lift these from `~/.local/src/duskrequiem` only when the product needs them:
 - every name of a directory, a crate and a term of a vocabulary
 - every exception to a rule of `docs/STYLE.md`, such as a module that may contain `unsafe`
 - the families of crates and their tag relationships
-- every entry of `gates/setting.toml`, such as a noun that ends in -ing or -ed
+- every entry of `gates.toml`, such as a noun that ends in -ing or -ed
 - the real path and the performance target
 
 Every decision becomes a rule in the binding document it changes, without a date.

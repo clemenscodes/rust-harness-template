@@ -20,4 +20,4 @@ Each crate defines its terms in its `vocabulary.toml`, and `gates book` prints i
 
 Adding it to a fresh seed is exactly Phase 2 of `BOOTSTRAP.md`: the crates, the members and
 workspace dependencies, the tag `ledger`, and one decision of the owner: the noun `Posting`, which
-ends in -ing, joins `nouns` in `gates/setting.toml`, as `setting.toml` beside this file states it.
+ends in -ing, joins `nouns` in `gates.toml`, as the one beside this file states it.

@@ -1,7 +1,7 @@
 # ledger_core_amount
 
 The amount of money a ledger counts. `Amount` in `lib.rs` is a `ValueObject` of
-`domain_driven_design_core` that keeps a signed count of the minor units of a currency, such
+`domain_driven_design_core` that contains a signed count of the minor units of a currency, such
 as cents, so a debit is a negative amount and no amount is ever rounded.
 
 It belongs to the layer of the domain and has the tags `ledger` and `domain`. It declares no

@@ -9,9 +9,7 @@ site. So it references no other file. With those references the editor failed on
 manifest that Cargo accepts.
 
 To renew it, fetch these files, put each lint schema, without its `$schema`, its
-`$id` and its `definitions`, in place of every reference to it, and put an object of any content
-in place of the reference to `quikrun.json`.
+`$id` and its `definitions`, where a reference to it was, and put an object of any content
+where the reference to `quikrun.json` was.
 
-The gate `word` reads this file too, so the copy leaves out the Clippy lints of `await` whose
-names contain a word that `words.toml` of `rust-harness-gates` refuses, and the descriptions with
-such a word are reworded. To renew the file, drop those lints and reword those descriptions again.
+The gate `word` leaves the texts of this file unjudged, because it is foreign.

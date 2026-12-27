@@ -26,7 +26,7 @@ serves today is wrong, however little it is.
   does not, it is not written.
 - Where a plan describes a shortcut for its milestone, design the version for the finished product
   and propose it to the owner before any code.
-- Keep what the configuration or content defines apart from what the program creates. Read-only
+- Separate what the configuration or content defines from what the program creates. Read-only
   definitions are named by their key; the state the program creates lives in repositories.
 - Never add one method or one field for every kind of a thing whose kinds grow. A new kind changes
   no port and no carrier.

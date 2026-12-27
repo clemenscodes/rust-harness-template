@@ -28,19 +28,19 @@ That only works if names are strict, so naming is the first rule, above every ot
 - No tuples, no tuple structs. Named structs everywhere, even with one field.
 - Every constructor is `From` or `TryFrom`. Several inputs form one named struct.
 - Fields are private; getters, conversions, standard traits and operators are the interface.
-- Matches are exhaustive with no `_`. A new variant breaks every place that must decide about it.
+- Matches are exhaustive with no `_`. A new variant breaks every `match` that must decide about it.
 - A function that can fail is `try_` and returns a `Result`. Only a getter returns an `Option`,
   and it is named `maybe_`.
 
 ## 3. Errors are information
 
 Nothing is swallowed: no `let _ =`, no `.ok()`, no `unwrap_or_default()` on a `Result`, no
-`2>/dev/null`, no `|| true`. Every subprocess status is checked and its standard error is kept.
+`2>/dev/null`, no `|| true`. Every subprocess status is checked and its standard error is preserved.
 
 ## 4. Deciding and doing are two functions
 
 The domain is pure: it takes values, returns values, reads no clock, no file, no environment, and
-keeps no state between calls. Everything external is a port (a trait the domain declares) and an
+has no state between calls. Everything external is a port (a trait the domain declares) and an
 adapter fills it. State lives in adapters, and an adapter that owns state is an actor behind a
 bounded channel. Every domain type is `Send + Sync`.
 

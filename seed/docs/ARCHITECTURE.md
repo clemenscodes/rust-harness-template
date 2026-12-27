@@ -29,18 +29,18 @@ from `domain_driven_design_core`. A layer marker alone is never enough.
 | What the concept is | Its building block |
 |---|---|
 | a value without identity | `ValueObject`; an identity is an `Identifier` |
-| a thing with identity over time | `Entity`; the root of a consistent whole is an `AggregateRoot`, kept by a `Repository` or `SynchronousRepository` |
+| a thing with identity over time | `Entity`; the root of a consistent whole is an `AggregateRoot`, stored by a `Repository` or `SynchronousRepository` |
 | a decision of the domain that belongs to no single entity | `DomainService` |
 | the creation of a whole with its invariants | `Factory` |
 | a rule that accepts or refuses a candidate | `Specification`, combined with `&`, `\|` and `!` |
 | something that happened in the domain | `DomainEvent`; the reaction of the domain to it is a `Policy` |
 | a use case that changes state | a `Command`, sent in a `Dispatch` and run by a `Service` or `SynchronousService`, or by a `CommandHandler` |
 | a use case that only reads | a `Query` with its `QueryHandler` |
-| a reaction of the application to an event | an `EventHandler`; events travel over an `EventBus` and are kept in an `EventStore`, both driven ports |
+| a reaction of the application to an event | an `EventHandler`; events travel over an `EventBus` and are stored in an `EventStore`, both driven ports |
 | a flow over several aggregates | a `Saga`; the changes that commit together are a `WorkUnit` |
-| the side that is read | a `ReadModel`, kept current by a `Projection` |
+| the side that is read | a `ReadModel`, updated by a `Projection` |
 | what a presentation shows | a `Presentation` with its `Model` and `View` |
-| the boundary of a domain | the crate of the concept is its bounded context, a core shared by several is the shared kernel, by their place; the translation between two is an `AntiCorruptionLayer` |
+| the boundary of a domain | the crate of the concept is its bounded context, a core shared by several is the shared kernel, by their position in the tree; the translation between two is an `AntiCorruptionLayer` |
 
 A type that is one of these and does not implement its trait is a defect.
 
@@ -87,14 +87,14 @@ needs an exception changes its tree, never this rule.
 ## The domain is its model and nothing else
 
 A crate of the domain contains data types, structures, enums, the rules of the business and its ports.
-It does no IO and keeps no state between two calls. What it knows arrives as an input and leaves as
+It does no IO and has no state between two calls. What it knows arrives as an input and leaves as
 an output, and the same inputs yield the same output every time. So a test of the domain needs no
 world, and every line of the domain is read through by its tests.
 
 ## State lives in the infrastructure
 
 The program avoids state wherever a value can be computed or read again instead. Where state is
-unavoidable, an adapter keeps it behind a port, and the domain only computes the next state
+unavoidable, an adapter owns it behind a port, and the domain only computes the next state
 from the current one. Shared state is owned by exactly one adapter, an actor, and reached through
 messages or a database, never through a lock a caller acquires.
 

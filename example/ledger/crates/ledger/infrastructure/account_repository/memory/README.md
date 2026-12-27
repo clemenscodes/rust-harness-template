@@ -1,9 +1,9 @@
 # ledger_infrastructure_account_repository_memory
 
 The repository of the accounts of the ledger in memory. `AccountRepository` in `lib.rs` fills the
-driven port `repository::AccountRepository` of `ledger_application`. It keeps the accounts
+driven port `repository::AccountRepository` of `ledger_application`. It stores the accounts
 in the one repository in memory of every family, `domain_driven_design_infrastructure_repository_memory`,
-an actor on the current runtime of tokio, so the ledger keeps no copy of it, and it hands each
+an actor on the current runtime of tokio, so the ledger has no copy of it, and it hands each
 request on to that repository by the name of the account.
 
 `AccountRepository::try_from(())` starts the actor and is an error outside a runtime of tokio.

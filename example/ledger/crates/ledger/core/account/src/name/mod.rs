@@ -39,7 +39,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_account_name_keeps_and_reads_as_its_text() {
+    fn an_account_name_contains_and_reads_as_its_text() {
         let text = String::from("cash");
 
         let account_name = AccountName::from(text);

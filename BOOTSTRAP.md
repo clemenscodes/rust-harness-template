@@ -74,7 +74,7 @@ and `gates check`. The lead runs `moon ci --downstream deep --include-relations`
 
 ## Phase 3: prove the gates
 
-1. `nix develop --command moon ci --downstream deep --include-relations` exits 0, and so does `nix flake check --keep-going`.
+1. `nix develop --command moon ci --downstream deep --include-relations` exits 0, and so does `nix flake check`.
 2. Break one name, one test and one region on purpose, and see `gates check`, `cargo nextest run` and
    `gates coverage <crate>` refuse them. Every rule has a case of its own in the tests of
    `rust-harness-gates`, so no project proves them again.

@@ -46,7 +46,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_amount_keeps_its_minor_unit_count() {
+    fn an_amount_yields_its_minor_unit_count() {
         let minor_unit_count: i64 = 1250;
 
         let amount = Amount::from(minor_unit_count);

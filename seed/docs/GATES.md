@@ -98,8 +98,8 @@ environment of its command in its `env`, never inline in the command.
 
 The environment the tests of a crate need is set in the `env` of its tasks in its `moon.yml`, and is
 the environment its `nix/default.nix` names in its attribute `check`. An end-to-end crate is one the
-`default-filter` of `.config/nextest.toml` leaves out as `package(=<crate>)`. That filter is the only
-place that states it: the checks of the flake, the coverage and the gate `test` read it there.
+`default-filter` of `.config/nextest.toml` leaves out as `package(=<crate>)`. Only that filter
+states it: the checks of the flake, the coverage and the gate `test` read it there.
 
 A crate built without the standard library, tagged `nostd`, names `cargo/compilation/web_assembly`
 in its own `moon.yml` and in its `ci`, which runs `cargo check --release --locked --target
@@ -169,7 +169,7 @@ depend on `domain_driven_design_infrastructure_repository_memory`.
 | `unused-term` | a term no package name and no identifier of production code spells |
 | `sibling` | sibling directories, crates or modules whose names begin with the same word, but for the families directly under `crates` |
 | `verb` | a function named for a thing whose body is no getter |
-| `word` | in every file of the tree, a text or a name that contains a word that is wrong in every technical text, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
+| `word` | in every file of the tree but the foreign schemas in `.taplo`, a text or a name that contains a word that is wrong in every technical text, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
 | `error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored |
 | `signature` | an `as` cast outside `From` or `TryFrom`, a function that returns a `Result` and is not named `try_`, a numeric literal with a suffix or underscores, lower-case hexadecimal |
 | `interface` | a glob import, a `pub use` past its own child, a `pub use` of another crate's item, a second publication of what a child published |

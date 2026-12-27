@@ -2,8 +2,8 @@
 
 A domain-free starting point for a Rust repository with the engineering discipline of Dusk
 Requiem: domain driven design, hexagonal architecture enforced by the crate graph, a strict naming
-style checked by gates, Nix for reproducible checks, moon for a cached CI, and hooks that keep
-agents inside the rules.
+style checked by gates, Nix for reproducible checks, moon for a cached CI, and hooks that bind
+agents to the rules.
 
 ## What is here
 

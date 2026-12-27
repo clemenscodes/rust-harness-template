@@ -81,8 +81,8 @@ let expectation =
 
 The left-hand side is formatted before its right-hand side and does not break to make room for
 it, so where the left-hand side fills its line, as a long type of a `let` does, the right-hand side
-lets that line grow past `max_width` even where breaking the left-hand side would have kept it
-within.
+lets that line grow past `max_width` even where breaking the left-hand side would have made it
+fit.
 
 rustfmt is a tool of the compiler: it links against the crates of rustc, so it builds only with
 the very compiler it formats for. The package therefore builds it from the source tarball of that

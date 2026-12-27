@@ -6,7 +6,7 @@
 | Amount | The amount, in minor units, the command line posts, as its argument. |
 | Arguments | The module of the arguments of the command line. |
 | Balance | The balance of the account the command line prints. |
-| Balance Outcome | The balance of the account, or the error that kept the program from it. |
+| Balance Outcome | The balance of the account, or the error that prevented it. |
 | Compose Balance | Start the runtime and compose the ledger to yield the balance. |
 | Ledger Arguments | The arguments of the command line of the ledger. |
 | Ledger Presentation Command Line | The crate ledger_presentation_command_line, the command line of the ledger. |
@@ -17,5 +17,5 @@
 | Respond Exit Code | Respond to the arguments and yield the exit code of the program. |
 | Runtime | The runtime of tokio with many threads the program runs the ledger on. |
 | Runtime Context | The context of the runtime of tokio the repository of the accounts starts in. |
-| Runtime Outcome | The runtime of tokio, or the error that kept the program from starting it. |
+| Runtime Outcome | The runtime of tokio, or the error that prevented its start. |
 | Write Balance | Write the balance to the report or the error to the errors and yield the exit code. |

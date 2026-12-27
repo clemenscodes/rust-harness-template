@@ -105,7 +105,7 @@ A type admits exactly the values of its concept, and a constructor that can prod
 it is wrong however convenient it is.
 
 A thing knows exactly as much as its task needs, and no more. A layer does its own work, publishes
-the one result of that work, and keeps everything it needs for the work to itself.
+the one result of that work, and hides everything it needs for the work.
 
 ## Wrapping results and intermediate values
 
@@ -205,7 +205,7 @@ pub(crate) use language::Language;
 pub(crate) use port::Reader;
 ```
 
-Every other module keeps its children to itself, and when it does publish, it reaches no further
+Every other module hides its children, and when it does publish, it reaches no further
 than its own child. There is no glob import anywhere, and no prelude.
 
 `lib.rs` follows the same rule: it publishes its own children and reaches no further. What a library
@@ -222,7 +222,7 @@ A private `use` is ordinary Rust and is used freely.
 A type receives the visibility it needs. A `pub(crate)` type inside a private module is ordinary
 and correct.
 
-A module is opened only to keep its name in the path of the caller. When a caller writes
+A module is opened only to preserve its name in the path of the caller. When a caller writes
 `languages::Rust`, the name reveals which module the type came from, and the module is opened so
 that it can. When a caller would write `Rust` alone, the module was opened to flatten a type out of
 it, and that is the mistake.
@@ -388,11 +388,11 @@ A `match` names every variant of an enum of this repository, and no arm is the w
 struct whose fields are all read is destructured, `let Endpoint { host, port } = endpoint;`, and `..`
 appears only where a field is deliberately left unread.
 
-## Nothing is kept for later
+## Nothing remains for later
 
 The code states what is, now. No shim for an older caller, no re-export of an item that moved, no
-`#[deprecated]` stub, no item kept in case it is needed again. Code that nothing reaches is removed,
-and git keeps what it was.
+`#[deprecated]` stub, no item that remains in case it is needed again. Code that nothing reaches is removed,
+and git has what it was.
 
 ## Numbers
 
@@ -408,7 +408,7 @@ field rather than copying its fields.
 ## Purity
 
 Deciding and doing are two functions. A decision takes what it needs as an argument, returns what
-it produced, reads no clock and no file, keeps no state between calls, and yields the same result
+it produced, reads no clock and no file, has no state between calls, and yields the same result
 every time. Doing what that decision states touches the world and decides nothing.
 
 `main.rs` parses the command line, delegates, reports and sets the status. It only wires: it contains no
@@ -436,8 +436,8 @@ end-to-end tests.
 
 ## State and threads
 
-The domain keeps no state of its own between two calls. Where state is unavoidable, an adapter
-keeps it behind a port, and the domain computes the next state from the current one.
+The domain has no state of its own between two calls. Where state is unavoidable, an adapter
+owns it behind a port, and the domain computes the next state from the current one.
 
 Every type of the domain is `Send` and `Sync`. `Rc` and `thread_local!` are absent from it. A port a
 service awaits returns a future that is `Send`. Shared state is owned by exactly one adapter and
@@ -450,12 +450,12 @@ the sending end of a `oneshot` channel.
 
 Every channel between actors is bounded. No cycle of bounded channels connects actors; where two
 need each other, the path back is a `oneshot` or a `try_send`. The task ends when the last handle is
-dropped. A handle that can outlive the owner of the actor keeps a weak sender. A send that fails is
+dropped. A handle that can outlive the owner of the actor has a weak sender. A send that fails is
 information like every other error.
 
 ## The implementation is never visible from outside
 
-A caller cannot tell whether a value keeps a `Vec`, a map or a computed field. A value object that
+A caller cannot tell whether a value contains a `Vec`, a map or a computed field. A value object that
 combines with another of its kind implements the operator or the standard trait for it, `Add`,
 `BitOr`, `FromIterator`, `Ord`.
 
@@ -572,7 +572,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_word_is_kept_in_lower_case() {
+    fn a_word_is_in_lower_case() {
         let spelling = "Kernel";
 
         let word = Word::from(spelling);
@@ -658,7 +658,7 @@ satisfied, stop and ask.
 
 ### SQL
 
-- A table is named for the thing it keeps, a column for what the value is, and no name is shortened.
+- A table is named for the thing it stores, a column for what the value is, and no name is shortened.
 - A domain type of Rust is a type or a constraint of the database.
 - A value always reaches a statement as a bound parameter.
 - The schema changes only through a versioned migration, which contains no comment.

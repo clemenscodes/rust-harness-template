@@ -2,7 +2,7 @@
 
 | Word | What it means |
 |---|---|
-| Account | An account of a ledger: its name and its balance, the aggregate root the repository of the accounts keeps. |
+| Account | An account of a ledger: its name and its balance, the aggregate root the repository of the accounts stores. |
 | Account Name | The name of an account, which is its identity. |
 | Balance | The amount in an account: the sum of every amount posted to it. |
 | Ledger Core Account | The crate ledger_core_account, the account of a ledger. |

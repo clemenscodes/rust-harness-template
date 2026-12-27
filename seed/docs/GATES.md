@@ -103,7 +103,17 @@ environment of its command in its `env`, never inline in the command.
 The environment the tests of a crate need is set in the `env` of its tasks in its `moon.yml`, and is
 the environment its `nix/default.nix` names in its attribute `check`. An end-to-end crate is one the
 `default-filter` of `.config/nextest.toml` leaves out as `package(=<crate>)`. Only that filter
-states it: the checks of the flake, the coverage and the gate `test` read it there.
+states it: the checks of the flake, the coverage and the gates `test` and `pipeline` read it there. The shared
+task `cargo/crate` passes for such a crate and runs no test, so its `moon.yml` names the command
+of that task itself, with `mergeArgs: 'replace'` in its `options`:
+
+```yaml
+tasks:
+  cargo/crate:
+    command: 'cargo test --release --locked --tests --package $project'
+    options:
+      mergeArgs: 'replace'
+```
 
 A crate built without the standard library, tagged `nostd`, names `cargo/compilation/web_assembly`
 in its own `moon.yml` and in its `ci`, which runs `cargo check --release --locked --target
@@ -182,7 +192,7 @@ depend on `domain_driven_design_infrastructure_repository_memory`.
 | `adapter` | a production dependency on an adapter from a crate that is neither an adapter nor a program |
 | `dependencies` | a member of the workspace that is no crate, a crate that is no member, a crate without a `moon.yml`, a `dependsOn` that does not name exactly the path dependencies of its `Cargo.toml` with their scope |
 | `crate-name` | a package name or a moon `id` that is not the path under `crates` with `/` replaced by `_` |
-| `pipeline` | a check of the flake no task builds, a task that names a check the flake does not have, a root task missing from the root `ci` or one that leaves out an entry of the root |
+| `pipeline` | a check of the flake no task builds, a task that names a check the flake does not have, a root task missing from the root `ci` or one that leaves out an entry of the root, an end-to-end crate whose task `cargo/crate` runs no test |
 | `outputs` | an output of the flake `docs/OUTPUTS.md` does not state, and a row of an output that is gone |
 | `book` | a book that does not build or draws a warning, a page its summary names that does not exist, a page its summary leaves out or names twice |
 

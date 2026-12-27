@@ -28,8 +28,7 @@ pins the commit, and `cargo update --package <crate>` takes the newest one:
 | `rust-harness-gates` | the gates: rules and words as data, and one program that reads them. `gates/src/main.rs` calls it |
 | `ddd` | the building blocks of domain driven design as traits, and the generic repository in memory |
 
-The first build of a project fetches `rust-harness-gates` over ssh, since that repository is private,
-so a runner of the CI needs a key that reads it.
+Both repositories are public, so the first build of a project fetches them over https without a key.
 
 ## How to use it
 

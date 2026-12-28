@@ -70,6 +70,7 @@ let
           callPackage ./compilation {
             inherit craneLibrary targetTriple;
             inherit (crate) name;
+            inherit (checkSetting crate) environment tools;
             source = crateSource crate;
           }
         )

@@ -10,6 +10,7 @@ license = "MIT"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+warnings = "deny"
 
 [workspace.lints.clippy]
 
@@ -18,8 +19,8 @@ name = "harbor"
 
 [workspace.dependencies]
 domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
-clap ={ version = "=4.6.6", features = ["derive", "env", "string"] }
-tokio = { version = "=1.54.1", default-features = false, features = ["rt", "sync"] }
+clap ={ version = "=4.6.10", features = ["derive", "env", "string"] }
+tokio = { version = "=1.55.1", default-features = false, features = ["rt", "sync"] }
 
 [profile.release]
 codegen-units = 1

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "gates hook",
+            "command": "direnv exec \"$CLAUDE_PROJECT_DIR\" gates hook",
             "statusMessage": "Rules of the harness"
           }
         ]

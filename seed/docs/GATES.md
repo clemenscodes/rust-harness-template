@@ -41,6 +41,10 @@ crate, no member and no directory of this repository belongs to the gates:
 | `gates hook` | judges the call of a tool an agent is about to make: it refuses a command that breaks a rule and repeats the rule of the nouns on every change of a vocabulary |
 | `gates test <program>` | runs every test of a program of tests in a process of its own, each within a bound of time |
 
+`.claude/settings.json` calls `gates hook` through `direnv exec`, so the hook binds a session that was
+not started in the dev shell as well. direnv has to be allowed in the repository once, with
+`direnv allow`.
+
 `nix flake update rust-harness-gates` takes the newest gates. A rule that is wrong is changed
 in `rust-harness-gates`, for every project at once, and never circumvented here.
 

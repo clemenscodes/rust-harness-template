@@ -1,21 +1,22 @@
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::command::Command;
-use domain_driven_design_core::dispatch::Dispatch;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
-use domain_driven_design_core::repository;
-use domain_driven_design_core::repository::{Addition, Aggregates, Identities};
-use domain_driven_design_infrastructure_repository_memory::MemoryRepositoryError;
-use domain_driven_design_infrastructure_repository_memory::Repository;
-use ledger_core_account::Account;
-use ledger_core_account::name::AccountName;
-use tokio::runtime::TryCurrentError;
+mod error;
+mod request;
 
-type AccountRepositoryError = repository::RepositoryError<AccountName, MemoryRepositoryError>;
+pub use error::ActorAbsence;
+
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
+use ledger_application::posting::Posting;
+use ledger_application::record::AccountRecord;
+use ledger_application::repository;
+use request::Request;
+use std::collections::BTreeMap;
+use tokio::runtime::{Handle, TryCurrentError};
+use tokio::sync::{mpsc, oneshot};
 
 #[derive(Clone, Debug)]
 pub struct AccountRepository {
-    repository: Repository<AccountName, Account>,
+    request_sender: mpsc::Sender<Request>,
 }
 
 impl Layer for AccountRepository {
@@ -28,183 +29,86 @@ impl Port for AccountRepository {}
 
 impl DrivenPort for AccountRepository {}
 
+impl AccountRepository {
+    const REQUEST_CAPACITY: usize = 8;
+}
+
 impl TryFrom<()> for AccountRepository {
     type Error = TryCurrentError;
 
     fn try_from(_: ()) -> Result<Self, Self::Error> {
-        let repository = Repository::try_from(())?;
-        let account_repository = Self { repository };
-        Ok(account_repository)
+        let runtime = Handle::try_current()?;
+        let (request_sender, mut request_receiver) = mpsc::channel(Self::REQUEST_CAPACITY);
+        let actor = async move {
+            let mut account_records = BTreeMap::new();
+            while let Some(request) = request_receiver.recv().await {
+                let account_request: Request = request;
+                account_request.change_records(&mut account_records);
+            }
+        };
+        drop(runtime.spawn(actor));
+        Ok(Self { request_sender })
     }
 }
 
-impl repository::Repository<Account> for AccountRepository {
-    type RepositoryError = MemoryRepositoryError;
+impl repository::AccountRepository for AccountRepository {
+    type RepositoryError = ActorAbsence;
 
-    async fn try_read_aggregate(
-        &self,
-        account_name: &AccountName,
-    ) -> Result<Account, AccountRepositoryError> {
-        let Self { repository } = self;
-        repository::Repository::try_read_aggregate(repository, account_name).await
-    }
-
-    async fn try_read_aggregates(
-        &self,
-        account_names: &Identities<AccountName>,
-    ) -> Result<Aggregates<Account>, Self::RepositoryError> {
-        let Self { repository } = self;
-        repository::Repository::try_read_aggregates(repository, account_names).await
-    }
-
-    async fn try_add_aggregate(
-        &self,
-        account: &Account,
-    ) -> Result<Addition, Self::RepositoryError> {
-        let Self { repository } = self;
-        repository::Repository::try_add_aggregate(repository, account).await
-    }
-
-    async fn try_save_aggregate(&self, account: &Account) -> Result<(), Self::RepositoryError> {
-        let Self { repository } = self;
-        repository::Repository::try_save_aggregate(repository, account).await
-    }
-
-    async fn try_change_aggregate<CommandType>(
-        &self,
-        dispatch: Dispatch<AccountName, CommandType>,
-    ) -> Result<CommandType::Outcome, AccountRepositoryError>
-    where
-        CommandType: Command<Account> + Send + 'static,
-        CommandType::Outcome: Send + 'static,
-    {
-        let Self { repository } = self;
-        repository::Repository::try_change_aggregate(repository, dispatch).await
-    }
-
-    async fn try_delete_aggregate(
-        &self,
-        account_name: &AccountName,
-    ) -> Result<Account, AccountRepositoryError> {
-        let Self { repository } = self;
-        repository::Repository::try_delete_aggregate(repository, account_name).await
+    async fn try_change_record(&self, posting: Posting) -> Result<AccountRecord, ActorAbsence> {
+        let Self { request_sender } = self;
+        let (response_sender, response_receiver) = oneshot::channel();
+        let request = Request::from((posting, response_sender));
+        let request_outcome = request_sender.send(request).await.map_err(|_| ActorAbsence);
+        let response = response_receiver.await.map_err(|_| ActorAbsence);
+        request_outcome.and(response)
     }
 }
-
-impl ledger_application::repository::AccountRepository for AccountRepository {}
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use domain_driven_design_core::change::Change;
-    use domain_driven_design_core::entity::Entity;
-    use domain_driven_design_core::layer::ApplicationLayer;
-    use domain_driven_design_core::repository::Repository as RepositoryPort;
-    use ledger_core_account::tests::fixture::account_factory;
-    use ledger_core_amount::Amount;
+    use ledger_application::repository::AccountRepository as AccountRepositoryPort;
     use tokio::runtime::Builder;
-
-    mod fixture {
-        use super::*;
-
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub(super) struct Posting {
-            pub(super) amount: Amount,
-        }
-
-        impl Layer for Posting {
-            type Layer = ApplicationLayer;
-        }
-
-        impl Command<Account> for Posting {
-            type Outcome = Amount;
-
-            fn change_aggregate(self, account: Account) -> Change<Account, Self::Outcome> {
-                let posted_account = account.post_amount(self.amount);
-                let balance = posted_account.balance();
-                Change::from((posted_account, balance))
-            }
-        }
-    }
+    use tokio::task::yield_now;
 
     #[test]
     fn a_repository_outside_a_runtime_is_an_error() {
         let account_repository = AccountRepository::try_from(());
 
-        let error = account_repository.err();
-
-        assert!(error.is_some());
+        assert!(account_repository.is_err());
     }
 
     #[test]
-    fn an_account_the_repository_adds_is_read_back_by_its_name() {
+    fn postings_to_one_account_add_up_to_its_balance() {
         let runtime = Builder::new_current_thread().build().unwrap();
-        let account = account_factory();
-        let account_name = account.identity().clone();
-        let account_names = Identities::from_iter([account_name.clone()]);
+        let posting = Posting::from((String::from("cash"), 1250));
 
-        let aggregates = runtime.block_on(async {
+        let account_record = runtime.block_on(async {
             let account_repository = AccountRepository::try_from(()).unwrap();
-            account_repository
-                .try_add_aggregate(&account)
-                .await
-                .unwrap();
-            account_repository
-                .try_read_aggregates(&account_names)
-                .await
-                .unwrap()
+            let posting_outcome = account_repository.try_change_record(posting.clone()).await;
+            posting_outcome.unwrap();
+            let account_record = account_repository.try_change_record(posting).await.unwrap();
+            drop(account_repository);
+            yield_now().await;
+            account_record
         });
 
-        assert_eq!(Vec::from_iter(aggregates), vec![account]);
+        let expectation = AccountRecord::from((String::from("cash"), 2500));
+        assert_eq!(account_record, expectation);
     }
 
     #[test]
-    fn an_account_change_yields_its_outcome_and_is_stored() {
+    fn a_repository_whose_runtime_has_ended_is_an_error() {
+        let actor_runtime = Builder::new_current_thread().build().unwrap();
+        let account_repository = actor_runtime
+            .block_on(async { AccountRepository::try_from(()) })
+            .unwrap();
+        drop(actor_runtime);
         let runtime = Builder::new_current_thread().build().unwrap();
-        let account = account_factory();
-        let account_name = account.identity().clone();
-        let amount = Amount::from(1250);
-        let posting = fixture::Posting { amount };
+        let posting = Posting::from((String::from("cash"), 1250));
 
-        let outcome = runtime.block_on(async {
-            let account_repository = AccountRepository::try_from(()).unwrap();
-            account_repository
-                .try_save_aggregate(&account)
-                .await
-                .unwrap();
-            let dispatch = Dispatch::from((account_name.clone(), posting));
-            account_repository
-                .try_change_aggregate(dispatch)
-                .await
-                .unwrap()
-        });
+        let outcome = runtime.block_on(account_repository.try_change_record(posting));
 
-        assert_eq!(outcome, amount);
-    }
-
-    #[test]
-    fn a_deleted_account_is_gone_from_the_repository() {
-        let runtime = Builder::new_current_thread().build().unwrap();
-        let account = account_factory();
-        let account_name = account.identity().clone();
-
-        let absence = runtime.block_on(async {
-            let account_repository = AccountRepository::try_from(()).unwrap();
-            account_repository
-                .try_add_aggregate(&account)
-                .await
-                .unwrap();
-            account_repository
-                .try_delete_aggregate(&account_name)
-                .await
-                .unwrap();
-            account_repository
-                .try_read_aggregate(&account_name)
-                .await
-                .unwrap_err()
-        });
-
-        let identity = account_name;
-        assert_eq!(absence, AccountRepositoryError::Absence { identity });
+        assert_eq!(outcome, Err(ActorAbsence));
     }
 }

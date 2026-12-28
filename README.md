@@ -25,7 +25,7 @@ A project contains no copy of what every project shares. It links each repositor
 | Repository | What it is | Linked by | Newest commit |
 |---|---|---|---|
 | `rust-harness-gates` | the gates: rules and words as data, and one program that reads them, which the dev shell provides | an input of `flake.nix` | `nix flake update rust-harness-gates` |
-| `ddd` | the building blocks of domain driven design as traits, and the generic repository in memory | the root `Cargo.toml` | `cargo update --package domain_driven_design_core` |
+| `ddd` | the building blocks of domain driven design as traits | the root `Cargo.toml` | `cargo update --package domain_driven_design_application` |
 
 Both repositories are public, so the first build of a project fetches them over https without a key.
 

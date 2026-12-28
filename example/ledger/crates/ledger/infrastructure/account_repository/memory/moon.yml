@@ -8,6 +8,3 @@ tags: ['crate', 'ledger', 'infrastructure']
 
 dependsOn:
   - 'ledger_application'
-  - 'ledger_core_account'
-  - id: 'ledger_core_amount'
-    scope: 'development'

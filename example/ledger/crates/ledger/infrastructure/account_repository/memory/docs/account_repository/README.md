@@ -1,5 +1,5 @@
 # The repository of the accounts
 
-`AccountRepository` reads, adds, saves, changes and deletes accounts by their names, each through
-the repository in memory it owns, and its error is the error of that repository: a channel to the
-actor that closed.
+`AccountRepository` sends every posting to an actor, the one owner of the records. The actor
+changes the record of the account and answers with it. `ActorAbsence` is the error when the actor
+has ended with its runtime.

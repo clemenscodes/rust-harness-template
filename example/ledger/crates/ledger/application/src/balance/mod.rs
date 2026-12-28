@@ -1,5 +1,5 @@
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
-use ledger_core_amount::Amount;
+use crate::record::AccountRecord;
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
@@ -17,9 +17,9 @@ impl Balance {
     }
 }
 
-impl From<Amount> for Balance {
-    fn from(amount: Amount) -> Self {
-        let minor_unit_count = amount.minor_unit_count();
+impl From<&AccountRecord> for Balance {
+    fn from(account_record: &AccountRecord) -> Self {
+        let minor_unit_count = account_record.minor_unit_count();
         Self { minor_unit_count }
     }
 }
@@ -35,10 +35,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_balance_contains_the_minor_units_in_its_amount_and_reads_as_them() {
-        let amount = Amount::from(-1250);
+    fn a_balance_contains_the_minor_units_of_its_record_and_reads_as_them() {
+        let account_record = AccountRecord::from((String::from("cash"), -1250));
 
-        let balance = Balance::from(amount);
+        let balance = Balance::from(&account_record);
 
         assert_eq!(balance.minor_unit_count(), -1250);
         assert_eq!(balance.to_string(), "-1250");

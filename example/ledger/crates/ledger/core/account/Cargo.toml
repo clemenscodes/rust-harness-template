@@ -16,4 +16,4 @@ fixture = []
 
 [dependencies]
 ledger_core_amount.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true

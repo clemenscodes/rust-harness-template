@@ -1,7 +1,9 @@
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
-use std::fmt;
-use std::ops::Add;
+#![no_std]
+
+use core::fmt;
+use core::ops::Add;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Default)]
 pub struct Amount {
@@ -43,7 +45,10 @@ impl fmt::Display for Amount {
 
 #[cfg(test)]
 mod tests {
+    extern crate alloc;
+
     use super::*;
+    use alloc::string::ToString;
 
     #[test]
     fn an_amount_yields_its_minor_unit_count() {

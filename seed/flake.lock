@@ -86,11 +86,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798402240,
-        "narHash": "sha256-a6Db2CgYE87iRBzSRk4g2miTBuiZkaqzkm0q31+jWEc=",
+        "lastModified": 1798462627,
+        "narHash": "sha256-NdjBuGr40EH+7LriJvFrP6ymUeKdWJUhlz/uY5qHQjw=",
         "owner": "clemenscodes",
         "repo": "rust-harness-gates",
-        "rev": "69e3d0c8971146a75f4035aae5f5892c923477c7",
+        "rev": "bdbfd1b93660d430a800e8c844e13ba158292f78",
         "type": "github"
       },
       "original": {

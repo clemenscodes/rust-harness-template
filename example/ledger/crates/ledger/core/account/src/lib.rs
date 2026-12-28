@@ -1,8 +1,12 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod name;
 
-use domain_driven_design_core::aggregate_root::AggregateRoot;
-use domain_driven_design_core::entity::Entity;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
+use domain_driven_design_application::aggregate_root::AggregateRoot;
+use domain_driven_design_application::entity::Entity;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
 use ledger_core_amount::Amount;
 use name::AccountName;
 
@@ -58,10 +62,13 @@ impl From<AccountName> for Account {
 pub mod tests {
     #[cfg(test)]
     use super::*;
+    #[cfg(test)]
+    use alloc::string::String;
 
     pub mod fixture {
         use crate::Account;
         use crate::name::AccountName;
+        use alloc::string::String;
 
         pub fn account_factory() -> Account {
             let account_name = AccountName::from(String::from("cash"));

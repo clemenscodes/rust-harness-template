@@ -16,5 +16,5 @@ workspace = true
 clap.workspace = true
 ledger_infrastructure_account_repository_memory.workspace = true
 ledger_application.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread"] }

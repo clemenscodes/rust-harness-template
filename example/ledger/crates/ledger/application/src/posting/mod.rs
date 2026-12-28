@@ -1,6 +1,5 @@
-use domain_driven_design_core::change::Change;
-use domain_driven_design_core::command::Command;
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
+use crate::record::AccountRecord;
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
 use ledger_core_account::Account;
 use ledger_core_account::name::AccountName;
 use ledger_core_amount::Amount;
@@ -16,8 +15,21 @@ impl Layer for Posting {
 }
 
 impl Posting {
-    pub(crate) fn account_name(&self) -> &AccountName {
-        &self.account_name
+    pub fn account_name(&self) -> &str {
+        self.account_name.text()
+    }
+
+    pub fn change_record(self, account_record: Option<AccountRecord>) -> AccountRecord {
+        let Self {
+            account_name,
+            amount,
+        } = self;
+        let account = match account_record {
+            Some(stored_record) => Account::from(stored_record),
+            None => Account::from(account_name),
+        };
+        let posted_account = account.post_amount(amount);
+        AccountRecord::from(&posted_account)
     }
 }
 
@@ -32,31 +44,29 @@ impl From<(String, i64)> for Posting {
     }
 }
 
-impl Command<Account> for Posting {
-    type Outcome = Amount;
-
-    fn change_aggregate(self, account: Account) -> Change<Account, Self::Outcome> {
-        let Self { amount, .. } = self;
-        let posted_account = account.post_amount(amount);
-        let balance = posted_account.balance();
-        Change::from((posted_account, balance))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn a_posting_adds_its_amount_to_the_account_and_yields_the_new_balance() {
-        let account_name = AccountName::from(String::from("cash"));
-        let account = Account::from(account_name.clone());
+    fn a_posting_opens_the_account_that_has_no_record() {
         let posting = Posting::from((String::from("cash"), 1250));
+        assert_eq!(posting.account_name(), "cash");
 
-        let change = posting.clone().change_aggregate(account);
+        let account_record = posting.change_record(None);
 
-        assert_eq!(posting.account_name(), &account_name);
-        assert_eq!(change.aggregate().balance(), Amount::from(1250));
-        assert_eq!(change.outcome(), Amount::from(1250));
+        let expectation = AccountRecord::from((String::from("cash"), 1250));
+        assert_eq!(account_record, expectation);
+    }
+
+    #[test]
+    fn a_posting_adds_its_amount_to_the_recorded_balance() {
+        let posting = Posting::from((String::from("cash"), -250));
+        let stored_record = AccountRecord::from((String::from("cash"), 1250));
+
+        let account_record = posting.change_record(Some(stored_record));
+
+        let expectation = AccountRecord::from((String::from("cash"), 1000));
+        assert_eq!(account_record, expectation);
     }
 }

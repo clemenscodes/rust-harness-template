@@ -4,7 +4,7 @@ id: 'ledger_core_account'
 language: 'rust'
 stack: 'systems'
 layer: 'library'
-tags: ['crate', 'ledger', 'domain']
+tags: ['crate', 'ledger', 'domain', 'nostd']
 
 dependsOn:
   - 'ledger_core_amount'

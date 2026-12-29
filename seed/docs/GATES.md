@@ -244,3 +244,6 @@ nix develop --command gates check
 nix develop --command gates coverage <crate>
 nix build --print-build-logs .#checks.x86_64-linux.gates
 ```
+
+Only the last of them knows the outputs of the flake. Whoever changes a check of the flake or
+`docs/OUTPUTS.md` runs it before the full gate.
